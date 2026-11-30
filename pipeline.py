@@ -789,7 +789,7 @@ def _soft_contrast(img, strip=512):
     """HSH look (measured from HSH/AutoHDR finals): whites sit around 80-85 L* with their
     shading kept instead of washing out to paper-white; dark floors a bit lighter."""
     xs = np.array([0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 95, 100], np.float32)
-    ys = np.array([0, 15, 29, 40, 49, 56, 63, 70, 77.5, 80.5, 84, 89, 96], np.float32)
+    ys = np.array([0.0, 9.7, 19.7, 29.8, 40.0, 49.3, 62.1, 72.8, 79.0, 81.3, 84.2, 87.8, 93.7], np.float32)  # fitted to HSH finals
     out = np.empty_like(img)
     for y0 in range(0, img.shape[0], strip):
         lab = cv2.cvtColor(np.clip(img[y0:y0 + strip], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
@@ -978,6 +978,274 @@ def _wood(img, chroma=0.85, dl=9.0, lift=24.0, strip=512):
 
 # ------------------------------------------------------------------ public --
 
+
+# ------------------------------------------------------------- exteriors --
+# Outdoors the brackets are only 1-2 stops apart and the sky is the brightest thing in the
+# frame. Interior tricks (local tone, window recovery, neutralising cool/warm whites) wash
+# the sky out and draw halos around palms and roofs, so exteriors get their own path:
+# per-pixel merge + global tone curve (no halos), true colour, blue sky.
+
+INTERIOR_V2 = True
+DEBUG_WIN = False
+
+
+def _is_exterior(items):
+    e = items[0].get('exposure') or 0
+    return 0 < e < 0.02
+
+
+def _merge_ext(frames):
+    """Per-pixel HDR merge (no blurred masks -> no halos). Returns linear light."""
+    frames = sorted(frames, key=lambda f: -float(f.mean()))
+    if len(frames) == 1:
+        return _srgb_lin(frames[0])
+    sm = [cv2.resize(f, (800, int(800 * f.shape[0] / f.shape[1])), interpolation=cv2.INTER_AREA) for f in frames]
+    out = _srgb_lin(frames[0])
+    clip = frames[0].max(2)
+    scale = 1.0
+    for k in range(1, len(frames)):
+        va, vb = sm[k - 1].max(2), sm[k].max(2)
+        m = (va < 0.9) & (va > 0.15) & (vb > 0.04)
+        la, lb = _srgb_lin(sm[k - 1]).mean(2), _srgb_lin(sm[k]).mean(2)
+        r = float(np.median(la[m] / np.maximum(lb[m], 1e-5))) if m.sum() > 200 else 3.0
+        scale *= max(r, 1.0)
+        wgt = np.clip((clip - 0.80) / 0.15, 0, 1)[..., None]
+        out = out * (1 - wgt) + _srgb_lin(frames[k]) * scale * wgt
+        clip = np.where(wgt[..., 0] > 0.5, frames[k].max(2), np.minimum(clip, 0.5))
+    return out
+
+
+_EXT_Q = np.array([1, 10, 50, 90, 99], np.float32)
+_EXT_TARGET = np.array([6, 23, 56, 78, 92], np.float32)   # HSH exterior finals (L*)
+
+
+def _tone_ext(lin):
+    s = cv2.resize(lin, None, fx=0.1, fy=0.1, interpolation=cv2.INTER_AREA).mean(2)
+    k = 0.20 / max(float(np.median(s)), 1e-6)
+    W = float(np.clip(np.percentile(s * k, 99.7) * 1.05, 1.0, 16.0))
+    x = lin * k
+    Y = np.maximum(x.mean(2), 1e-7)
+    Yt = Y * (1 + Y / (W * W)) / (1 + Y) * (1 + 1 / W)
+    x = x * (Yt / Y)[..., None]
+    img = np.clip(_srgb_gamma(np.clip(x, 0, 1)), 0, 1).astype(np.float32)
+    # L* curve towards the HSH exterior look: deep blacks, bright clean mids, no clipping
+    lab = cv2.cvtColor(cv2.resize(img, None, fx=0.15, fy=0.15, interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB)
+    q = np.percentile(lab[..., 0], _EXT_Q)
+    tgt = 0.25 * q + 0.75 * _EXT_TARGET
+    xs = np.concatenate([[0], q, [100]]); ys = np.concatenate([[0], tgt, [max(tgt[-1] + 1, 97)]])
+    xs, idx = np.unique(xs, return_index=True); ys = np.maximum.accumulate(ys[idx])
+    return img, xs, ys
+
+
+def _color_ext(img, xs, ys, strip=512):
+    out = np.empty_like(img)
+    for y0 in range(0, img.shape[0], strip):
+        lab = cv2.cvtColor(np.clip(img[y0:y0 + strip], 0, 1), cv2.COLOR_RGB2LAB)
+        L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+        Ln = np.interp(L, xs, ys)
+        C = np.hypot(a, b)
+        hue = np.degrees(np.arctan2(b, a))
+        # sky: blue hues get deep and clean; foliage and flowers richer; whites stay white
+        sky = np.clip(1 - np.abs(hue + 100) / 45, 0, 1) * np.clip((L - 35) / 15, 0, 1) * np.clip((C - 3) / 5, 0, 1)
+        g = 1.18 + 0.6 * sky
+        g = g * (1 - 0.5 * np.clip((8 - C) / 6, 0, 1) * (1 - sky))   # near-neutral stucco: keep clean
+        Cn = np.minimum(C * g, 70)
+        f = Cn / np.maximum(C, 1e-4)
+        lab[..., 0] = Ln - 6 * sky * np.clip((Ln - 60) / 20, 0, 1)
+        lab[..., 1] = a * f
+        lab[..., 2] = b * f
+        out[y0:y0 + strip] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    return out
+
+
+def _process_exterior(frames, items):
+    lin = _merge_ext(frames)
+    img, xs, ys = _tone_ext(lin)
+    del lin
+    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'))
+    if lp:
+        img = _lens(img, *lp)
+    # white balance: half-way towards neutral stucco/trim (keeps warm sun, removes casts)
+    s, m = _whites(img, lum_q=45)
+    ref = s[m].mean(0)
+    gwb = ref.mean() / np.maximum(ref, 1e-4)
+    gwb = 1 + 0.8 * (gwb - 1)
+    img = np.clip(img * (gwb / gwb.mean()).astype(np.float32)[None, None, :], 0, 1)
+    img = _color_ext(img, xs, ys)
+    img = _sharpen(img, amt=0.5, lc=0.08)
+    img, Mw = _verticals(img)
+
+    def geometry(other):
+        o = _lens(other, *lp) if lp else other
+        if Mw is not None:
+            o = cv2.warpPerspective(o, Mw, (o.shape[1], o.shape[0]), flags=cv2.INTER_LINEAR,
+                                    borderMode=cv2.BORDER_REFLECT)
+        return o
+    return img, geometry
+
+
+
+# ------------------------------------------------------------ interiors v2 --
+# How HSH editors do it: the room comes from the brightest bracket (true colour, soft light),
+# blown spots are filled from the darker brackets pixel by pixel (no blurred masks, no halos),
+# then window views are pulled from the bracket that shows them, with an edge-aware mask.
+
+_INT_Q = np.array([1, 10, 50, 90, 99], np.float32)
+_INT_TARGET = np.array([12, 44, 76, 86, 92], np.float32)   # HSH interior finals (L*)
+
+
+def _tone_int(lin):
+    s = cv2.resize(lin, None, fx=0.1, fy=0.1, interpolation=cv2.INTER_AREA).mean(2)
+    k = 0.30 / max(float(np.median(s)), 1e-6)
+    W = float(np.clip(np.percentile(s * k, 97) * 1.3, 1.0, 6.0))
+    out = np.empty_like(lin)
+    for y0 in range(0, lin.shape[0], 512):
+        x = lin[y0:y0 + 512] * k
+        Y = np.maximum(x.mean(2), 1e-7)
+        Yt = Y * (1 + Y / (W * W)) / (1 + Y) * (1 + 1 / W)
+        out[y0:y0 + 512] = np.clip(_srgb_gamma(np.clip(x * (Yt / Y)[..., None], 0, 1)), 0, 1)
+    return out
+
+
+def _curve_to(img, q, target, mix, strip=512, chroma=1.0):
+    lab = cv2.cvtColor(cv2.resize(img, None, fx=0.15, fy=0.15, interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB)
+    qq = np.percentile(lab[..., 0], q)
+    tgt = (1 - mix) * qq + mix * target
+    xs = np.concatenate([[0], qq, [100]]); ys = np.concatenate([[0], tgt, [max(tgt[-1] + 2, 96)]])
+    xs, idx = np.unique(xs, return_index=True); ys = np.maximum.accumulate(ys[idx])
+    out = np.empty_like(img)
+    for y0 in range(0, img.shape[0], strip):
+        lab = cv2.cvtColor(np.clip(img[y0:y0 + strip], 0, 1), cv2.COLOR_RGB2LAB)
+        lab[..., 0] = np.interp(lab[..., 0], xs, ys)
+        lab[..., 1] *= chroma
+        lab[..., 2] *= chroma
+        out[y0:y0 + strip] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    return out
+
+
+def _window_pull(img, frames, rad):
+    """Blown windows -> view from the bracket that shows it, edge-aware mask (no halos)."""
+    base = frames[0]
+    h, w = base.shape[:2]
+    sw = 1500; sh = int(round(sw * h / w))
+    b_s = cv2.resize(base.max(2), (sw, sh), interpolation=cv2.INTER_AREA)
+    R = cv2.resize(rad, (sw, sh), interpolation=cv2.INTER_AREA)
+    Rm = float(np.median(R))
+    # windows: blown in the base AND several times brighter than the room (lit ceilings near
+    # bulbs are blown too, but only ~2-3x the room)
+    seed = ((b_s > 0.97) & (R > 6 * Rm)).astype(np.uint8)
+    n, lab_, st, _ = cv2.connectedComponentsWithStats(seed)
+    keep = np.zeros_like(seed)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] > sw * sh * 0.0015:
+            keep[lab_ == i] = 1
+    if keep.sum() == 0:
+        return img
+    # choose the bracket whose window area is best exposed
+    best, bk = None, 1e9
+    for f in frames[1:]:
+        v = float(np.median(cv2.resize(f.max(2), (sw, sh), interpolation=cv2.INTER_AREA)[keep > 0]))
+        if abs(v - 0.42) < bk and v < 0.9:
+            best, bk = f, abs(v - 0.42)
+    if best is None:
+        return img
+    view_s = cv2.resize(best, (sw, sh), interpolation=cv2.INTER_AREA)
+    vm = view_s.max(2)
+    # whole window opening: blown areas joined up (trees, mullions inside are included),
+    # holes filled; the edge follows the real frame via an edge-aware filter
+    ks = max(3, sw // 60) | 1
+    op = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (ks, ks)))
+    ff = np.pad(op, 1); mask_ff = np.zeros((sh + 4, sw + 4), np.uint8)
+    cv2.floodFill(ff, mask_ff, (0, 0), 1)
+    op = op | (1 - ff[1:-1, 1:-1])
+    # only where the view frame is brighter than the room around (glass, not wall)
+    room = float(np.median(vm[op == 0])) if (op == 0).any() else 0.1
+    op = op * ((cv2.GaussianBlur(vm, (0, 0), 3) > room * 1.6) | (R > 4 * Rm)).astype(np.uint8)
+    # each opening on its own: must be window-shaped and show a real view (texture), and gets
+    # its own brightness so small or shaded windows are not dark holes; glare on walls,
+    # lamps and reflections (smooth) are left as they were
+    hp = np.abs(vm - cv2.GaussianBlur(vm, (0, 0), 2))
+    n2, l2, st2, _ = cv2.connectedComponentsWithStats(op.astype(np.uint8))
+    gmap = np.zeros((sh, sw), np.float32)
+    op2 = np.zeros((sh, sw), np.float32)
+    for i in range(1, n2):
+        x, y, bw, bh, ar = st2[i]
+        if ar < sw * sh * 0.0015 or ar / float(bw * bh) < 0.55:
+            continue
+        sel = l2 == i
+        med = float(np.median(vm[sel]))
+        tex = float(hp[sel].mean()) / max(med, 1e-3)
+        if DEBUG_WIN: print('win', x, y, bw, bh, round(ar / float(bw * bh), 2), 'med', round(med, 3), 'tex', round(tex, 3))
+        # glass tables / floor reflections sit low in the frame; windows don't
+        if tex < 0.08 or med < 0.03 or y > 0.66 * sh:
+            continue
+        op2[sel] = 1
+        gmap[sel] = float(np.clip(0.62 / max(med, 1e-3), 0.7, 6.0))
+    if op2.sum() == 0:
+        return img
+    # an opening that is largely smooth and darker than the room photo (blinds, glare on a floor
+    # under a door, a far hallway) is not a clean view: leave that whole opening as it was
+    Yv = cv2.GaussianBlur(view_s.mean(2) * np.maximum(gmap, 1.0), (0, 0), 2)
+    ltex = cv2.GaussianBlur(hp, (0, 0), 4) / np.maximum(cv2.GaussianBlur(vm, (0, 0), 4), 1e-3)
+    Yr = cv2.GaussianBlur(cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA).mean(2), (0, 0), 2)
+    flat_dark = (Yv < 0.85 * Yr - 0.05) & (ltex < 0.07)
+    n3, l3 = cv2.connectedComponents((op2 > 0).astype(np.uint8))
+    for i in range(1, n3):
+        sel = l3 == i
+        fr = float(flat_dark[sel].mean())
+        if DEBUG_WIN: print('  opening flat-dark share', round(fr, 2))
+        if fr > 0.12:
+            op2[sel] = 0
+    if op2.sum() == 0:
+        return img
+    m = op2
+    guide = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA).mean(2).astype(np.float32)
+    m = np.clip(_gf(guide, m, 2, 1e-4), 0, 1)
+    gk = cv2.dilate(gmap, np.ones((9, 9), np.uint8))
+    gmap = np.where(gmap > 0, gmap, gk)
+    gmap = cv2.resize(gmap, (w, h), interpolation=cv2.INTER_NEAREST)
+    m = cv2.resize(m, (w, h), interpolation=cv2.INTER_LINEAR)
+    view = np.clip(best * gmap[..., None], 0, 1)
+    Y = view.mean(2, keepdims=True)
+    view = np.clip(Y + (view - Y) * 1.25, 0, 1)
+    return img * (1 - m[..., None]) + view * m[..., None]
+
+
+def _process_interior(frames, items):
+    frames = sorted(frames, key=lambda f: -float(f.mean()))
+    lin = _merge_ext(frames)
+    hl_detail = _radiance_detail(lin)
+    rad = cv2.resize(lin, (1500, int(1500 * lin.shape[0] / lin.shape[1])), interpolation=cv2.INTER_AREA).mean(2)
+    img = _tone_int(lin).astype(np.float32)
+    del lin
+    if len(frames) > 1:
+        try:
+            img = _window_pull(img, frames, rad)
+        except Exception:
+            pass
+    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'))
+    if lp:
+        img = _lens(img, *lp)
+    img = _white_balance(img, target=(1.0, 0.996, 0.99))
+    img = _curve_to(img, _INT_Q, _INT_TARGET, 0.7, chroma=1.12)
+    img = _white_balance(img, target=(1.0, 0.997, 0.992))
+    img = _clean(img)
+    img = _sharpen(img)
+    img, Mw = _verticals(img)
+
+    def geometry(other):
+        o = _lens(other, *lp) if lp else other
+        if Mw is not None:
+            o = cv2.warpPerspective(o, Mw, (o.shape[1], o.shape[0]), flags=cv2.INTER_LINEAR,
+                                    borderMode=cv2.BORDER_REFLECT)
+        return o
+    try:
+        img = _apply_highlight_detail(img, geometry, hl_detail)
+    except Exception:
+        pass
+    return img, geometry
+
+
 def process_set(bracket_set, preview_width=1200):
     """bracket_set: list of dicts from group_brackets().
 
@@ -995,6 +1263,20 @@ def process_set(bracket_set, preview_width=1200):
     w = min(f.shape[1] for f in frames)
     frames = [f[:h, :w] for f in frames]
     mid = frames[len(frames) // 2].copy()
+    if _is_exterior(items):
+        if len(frames) > 1:
+            frames = _align(frames)
+        img, geometry = _process_exterior(frames, items)
+        del frames
+        gc.collect()
+        return _outputs(img, geometry, mid, h, w, preview_width)
+    if INTERIOR_V2:
+        if len(frames) > 1:
+            frames = _align(frames)
+        img, geometry = _process_interior(frames, items)
+        del frames
+        gc.collect()
+        return _outputs(img, geometry, mid, h, w, preview_width)
     bright = dark_lin = None
     hl_detail = None
     if len(frames) > 1:
@@ -1049,9 +1331,12 @@ def process_set(bracket_set, preview_width=1200):
         pass
     img = _white_surfaces(img)
     img = _wall_marks(img)
+    return _outputs(img, geometry, mid, h, w, preview_width)
+
+
+def _outputs(img, geometry, mid, h, w, preview_width):
     before = cv2.resize(geometry(mid), (preview_width, int(preview_width * h / w)), interpolation=cv2.INTER_AREA)
-    del mid
-    out = (img * 255 + 0.5).astype(np.uint8)
+    out = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
     after = cv2.resize(out, (preview_width, int(preview_width * out.shape[0] / out.shape[1])),
                        interpolation=cv2.INTER_AREA)
     return out, (before * 255 + 0.5).astype(np.uint8), after
