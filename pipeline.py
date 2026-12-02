@@ -1268,7 +1268,7 @@ def _process_exterior(frames, items):
 # then window views are pulled from the bracket that shows them, with an edge-aware mask.
 
 _INT_Q = np.array([1, 10, 50, 90, 99], np.float32)
-_INT_TARGET = np.array([12, 44, 76, 86, 92], np.float32)   # HSH interior finals (L*)
+_INT_TARGET = np.array([4, 40, 79, 88, 93], np.float32)   # HSH interior finals (L*)
 
 
 def _tone_int(lin):
@@ -1310,8 +1310,9 @@ def _curve_to(img, q, target, mix, strip=512, chroma=1.0):
     return out
 
 
-def _window_pull(img, frames, rad):
+def _window_pull(img, frames, rad, lin=None):
     """Blown windows -> view from the bracket that shows it, edge-aware mask (no halos)."""
+    _window_pull.mask = None
     base = frames[0]
     h, w = base.shape[:2]
     sw = 1500; sh = int(round(sw * h / w))
@@ -1325,6 +1326,9 @@ def _window_pull(img, frames, rad):
     mid_s = cv2.resize(frames[min(1, len(frames) - 1)].max(2), (sw, sh), interpolation=cv2.INTER_AREA)
     det = cv2.blur(np.abs(mid_s - cv2.GaussianBlur(mid_s, (0, 0), 1.5)), (15, 15)) / np.maximum(cv2.blur(mid_s, (15, 15)), 0.05)
     seed = ((b_s > 0.90) & ((R > 6 * Rm) | ((R > 1.6 * Rm) & (det > 0.035)))).astype(np.uint8)
+    # shutters / mullions cut a window into many small bright pieces: join them first
+    kj = max(3, sw // 150) | 1
+    seed = cv2.morphologyEx(seed, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (kj, kj)))
     n, lab_, st, _ = cv2.connectedComponentsWithStats(seed)
     keep = np.zeros_like(seed)
     for i in range(1, n):
@@ -1362,10 +1366,14 @@ def _window_pull(img, frames, rad):
     hp = np.abs(vm - cv2.GaussianBlur(vm, (0, 0), 2))
     n2, l2, st2, _ = cv2.connectedComponentsWithStats(op.astype(np.uint8))
     gmap = np.zeros((sh, sw), np.float32)
+    ghi = np.zeros((sh, sw), np.float32)
+    shut = np.zeros((sh, sw), np.float32)
     op2 = np.zeros((sh, sw), np.float32)
+    gyv = np.abs(cv2.Sobel(vm, cv2.CV_32F, 0, 1, ksize=3))
+    gxv = np.abs(cv2.Sobel(vm, cv2.CV_32F, 1, 0, ksize=3))
     for i in range(1, n2):
         x, y, bw, bh, ar = st2[i]
-        if ar < sw * sh * 0.0015 or ar / float(bw * bh) < 0.55:
+        if ar < sw * sh * 0.0015 or ar / float(bw * bh) < 0.45:
             continue
         sel = l2 == i
         med = float(np.median(vm[sel]))
@@ -1375,7 +1383,20 @@ def _window_pull(img, frames, rad):
         if tex < 0.08 or med < 0.03 or y > 0.66 * sh:
             continue
         op2[sel] = 1
-        gmap[sel] = float(np.clip(0.62 / max(med, 1e-3), 0.7, 6.0))
+        if lin is not None:
+            # expose so the middle of the view sits like HSH finals (trees ~ mid grey) but the
+            # bright part (sky) never blows out
+            p50 = float(np.percentile(R[sel], 50)); p97 = float(np.percentile(R[sel], 97))
+            gmap[sel] = min(0.42 / max(p50, 1e-6), 2.2 / max(p97, 1e-6))
+            # second exposure for white shutters / frames inside the opening (the room side)
+            ghi[sel] = 0.80 / max(float(np.percentile(R[sel], 40)), 1e-6)
+        else:
+            gmap[sel] = float(np.clip(0.62 / max(med, 1e-3), 0.7, 6.0))
+        # shutters / blinds: strongly horizontal structure (slats); trees and views are not
+        hv = float(gyv[sel].mean()) / max(float(gxv[sel].mean()), 1e-6)
+        if DEBUG_WIN: print('  h/v edge ratio', round(hv, 2))
+        if hv > 1.25:
+            shut[sel] = 1
     if op2.sum() == 0:
         return img
     # an opening that is largely smooth and darker than the room photo (blinds, glare on a floor
@@ -1402,7 +1423,13 @@ def _window_pull(img, frames, rad):
     # (branches, mullions) are filled back in, and the edge follows the real-light edge
     rr = R / max(Rm, 1e-6)
     glass = np.clip((rr - 2.2) / 1.0, 0, 1) * op2
-    glass = cv2.morphologyEx(glass, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8)) * op2
+    if DEBUG_WIN:
+        print('  slat/frame rr pct', np.percentile(rr[op2 > 0], [10, 30, 50, 70, 90]).round(1))
+    # fill small dark bits of the view (branches) but not shutter slats / mullion grids:
+    # those are lit by the room and must stay as the room photo (white slats, sky between)
+    dense = cv2.blur((glass > 0.5).astype(np.float32), (25, 25))
+    closed = cv2.morphologyEx(glass, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
+    glass = np.where(dense > 0.75, closed, glass) * op2
     m = cv2.erode(glass, np.ones((3, 3), np.uint8))
     guide = np.log(np.maximum(R, 1e-5)).astype(np.float32)
     guide = (guide - guide.min()) / max(float(guide.max() - guide.min()), 1e-6)
@@ -1410,11 +1437,51 @@ def _window_pull(img, frames, rad):
     m = np.clip((m - 0.25) / 0.5, 0, 1)  # crisp edge: no grey halo onto the trim
     gk = cv2.dilate(gmap, np.ones((9, 9), np.uint8))
     gmap = np.where(gmap > 0, gmap, gk)
+    ghi = np.maximum(ghi, cv2.dilate(ghi, np.ones((9, 9), np.uint8)) * (ghi == 0))
+    ghi = cv2.resize(ghi, (w, h), interpolation=cv2.INTER_NEAREST)
     gmap = cv2.resize(gmap, (w, h), interpolation=cv2.INTER_NEAREST)
+    shut = cv2.resize(cv2.dilate(shut, np.ones((9, 9), np.uint8)), (w, h), interpolation=cv2.INTER_NEAREST)
     m = cv2.resize(m, (w, h), interpolation=cv2.INTER_LINEAR)
-    view = np.clip(best * gmap[..., None], 0, 1)
-    Y = view.mean(2, keepdims=True)
-    view = np.clip(Y + (view - Y) * 1.25, 0, 1)
+    if lin is not None:
+        view = np.empty_like(img)
+
+        def rend(x):
+            Yl = np.maximum(x.mean(2, keepdims=True), 1e-7)
+            Yt = Yl * (1 + Yl / 4.0) / (1 + Yl) * 1.5          # soft shoulder: bright sky keeps colour
+            return np.clip(_srgb_gamma(np.clip(x * (Yt / Yl), 0, 1)), 0, 1)
+        for y0 in range(0, h, 512):
+            L_ = lin[y0:y0 + 512]
+            lo = rend(L_ * gmap[y0:y0 + 512, :, None])
+            Y = lo.mean(2, keepdims=True)
+            lo = np.clip(Y + (lo - Y) * 1.35, 0, 1)
+            lo = np.clip(0.5 + (lo - 0.5) * 1.12 - 0.02, 0, 1)        # crisp, less hazy view
+            # colourful parts (sky, trees, flowers) use the sky exposure; neutral white parts
+            # (shutters, frames, stucco) use the brighter one so they stay white, not grey
+            lab = cv2.cvtColor(lo.astype(np.float32), cv2.COLOR_RGB2LAB)
+            C = np.hypot(lab[..., 1], lab[..., 2])
+            neutral = np.clip((12 - C) / 6, 0, 1) * np.clip((lab[..., 0] - 35) / 15, 0, 1)
+            neutral = cv2.GaussianBlur(neutral, (0, 0), 1.5)[..., None] * shut[y0:y0 + 512, :, None]
+            hi = rend(L_ * ghi[y0:y0 + 512, :, None])
+            vv = lo * (1 - neutral) + hi * neutral
+            # outside views: deeper darks and crisper mids (trees, street, roofs), like HSH finals
+            vlab = cv2.cvtColor(vv.astype(np.float32), cv2.COLOR_RGB2LAB)
+            Lv = vlab[..., 0]
+            vlab[..., 0] = np.clip(np.interp(Lv, [0, 20, 40, 60, 80, 100], [0, 17, 39, 61, 83, 100]), 0, 100)
+            vlab[..., 1:] *= 1.12
+            view[y0:y0 + 512] = np.clip(cv2.cvtColor(vlab, cv2.COLOR_LAB2RGB), 0, 1)
+            # backlit shutter slats / frames are dark and grey in the view: they keep the room
+            # photo (white); only real outside things (sky, trees, street) come from the view
+            Lh = cv2.cvtColor(view[y0:y0 + 512].astype(np.float32), cv2.COLOR_RGB2LAB)[..., 0]
+            Lr = cv2.cvtColor(np.clip(img[y0:y0 + 512], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)[..., 0]
+            vl = cv2.cvtColor(view[y0:y0 + 512].astype(np.float32), cv2.COLOR_RGB2LAB)
+            green = np.clip((-vl[..., 1] - 6) / 6, 0, 1)            # foliage stays from the view
+            slat = np.clip((55 - Lh) / 10, 0, 1) * np.clip((Lr - Lh - 20) / 10, 0, 1) * (1 - green) * shut[y0:y0 + 512]
+            m[y0:y0 + 512] *= 1 - cv2.GaussianBlur(slat.astype(np.float32), (0, 0), 1.0)
+    else:
+        view = np.clip(best * gmap[..., None], 0, 1)
+        Y = view.mean(2, keepdims=True)
+        view = np.clip(Y + (view - Y) * 1.25, 0, 1)
+    _window_pull.mask = m.astype(np.float32)
     return img * (1 - m[..., None]) + view * m[..., None]
 
 
@@ -1566,25 +1633,35 @@ def _process_interior(frames, items):
         lmask = _light_mask(rad, img.shape)
     except Exception:
         lmask = None
-    del lin
+    wmask = None
     if len(frames) > 1:
         try:
-            img = _window_pull(img, frames, rad)
+            img = _window_pull(img, frames, rad, lin)
+            wmask = getattr(_window_pull, 'mask', None)
         except Exception:
             pass
+    if lmask is not None and wmask is not None:
+        lmask = lmask * (1 - np.clip(cv2.dilate(wmask, np.ones((25, 25), np.uint8)) * 2, 0, 1))
+    del lin
     lp = _lens_params(items[0].get('model', ''), items[0].get('focal'))
     if lp:
         img = _lens(img, *lp)
     img = _white_balance(img, target=(1.0, 0.996, 0.99))
-    img = _curve_to(img, _INT_Q, _INT_TARGET, 0.7, chroma=1.12)
-    img = _neutral_highlights(img)
+    img = _curve_to(img, _INT_Q, _INT_TARGET, 0.75, chroma=1.10)
+    # window views keep their colour: blue sky and green trees must not be neutralised
+    if wmask is not None:
+        wm = _lens(np.repeat(wmask[..., None], 3, 2), *lp)[..., 0] if lp else wmask
+        wm = np.clip(wm, 0, 1)[..., None]
+        img = _neutral_highlights(img) * (1 - wm) + img * wm
+    else:
+        img = _neutral_highlights(img)
     try:
         img = _remove_dust(img)
     except Exception:
         pass
     img = _white_balance(img, target=(1.0, 0.997, 0.992))
     img = _clean(img)
-    img = _sharpen(img)
+    img = _sharpen(img, lc=0.06)
     img, Mw = _verticals(img)
 
     def geometry(other):
