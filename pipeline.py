@@ -1009,9 +1009,11 @@ def _merge_ext(frames):
         la, lb = _srgb_lin(sm[k - 1]).mean(2), _srgb_lin(sm[k]).mean(2)
         r = float(np.median(la[m] / np.maximum(lb[m], 1e-5))) if m.sum() > 200 else 3.0
         scale *= max(r, 1.0)
-        wgt = np.clip((clip - 0.80) / 0.15, 0, 1)[..., None]
+        # take a pixel from the darker bracket well before it is fully blown: near bulbs the
+        # red channel clips first and the glow turns cyan/blue in the bright frame
+        wgt = np.clip((clip - 0.62) / 0.22, 0, 1)[..., None]
         out = out * (1 - wgt) + _srgb_lin(frames[k]) * scale * wgt
-        clip = np.where(wgt[..., 0] > 0.5, frames[k].max(2), np.minimum(clip, 0.5))
+        clip = np.where(wgt[..., 0] > 0.5, frames[k].max(2), np.minimum(clip, 0.4))
     return out
 
 
@@ -1058,6 +1060,170 @@ def _color_ext(img, xs, ys, strip=512):
     return out
 
 
+
+# ------------------------------------------------------------------ sky --
+# A grey, hazy or blown-out sky gets replaced with a clean blue sky. A sky that is already blue
+# is kept (and enriched by the exterior colour step). Real sky photos can be dropped into a
+# "skies" folder next to this file and are used instead of the generated sky.
+
+SKY_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skies')
+
+
+def _fbm(h, w, rng, octaves=6, stretch=3.0):
+    acc = np.zeros((h, w), np.float32); amp = 1.0; tot = 0.0
+    for o in range(octaves):
+        gh = max(2, int(2 * 2 ** o) * 2); gw = max(2, int(gh * w / max(h, 1) / stretch))
+        n = rng.standard_normal((gh, gw)).astype(np.float32)
+        acc += amp * cv2.resize(n, (w, h), interpolation=cv2.INTER_CUBIC); tot += amp; amp *= 0.55
+    acc /= tot
+    return (acc - acc.mean()) / (acc.std() + 1e-6)
+
+
+def _make_sky(h, w, seed):
+    """Clear California-blue sky, paler toward the horizon, with thin high wispy clouds."""
+    rng = np.random.default_rng(seed)
+    y = np.linspace(0, 1, h, dtype=np.float32)[:, None]
+    top = np.array([0.22, 0.47, 0.84], np.float32); hor = np.array([0.74, 0.85, 0.96], np.float32)
+    t = np.clip(y, 0, 1) ** 0.75
+    sky = top[None, None, :] * (1 - t[..., None]) + hor[None, None, :] * t[..., None]
+    sky = np.broadcast_to(sky, (h, w, 3)).copy()
+    sw_, sh_ = 768, max(64, int(768 * h / w))
+    n1 = _fbm(sh_, sw_, rng, octaves=7, stretch=9.0)
+    n2 = _fbm(sh_, sw_, rng, octaves=5, stretch=4.0)
+    ridge = 1 - np.abs(np.tanh(n1 * 0.9))
+    c = np.clip((ridge - 0.45) / 0.55, 0, 1) ** 1.4 * np.clip((n2 + 0.5) / 1.2, 0, 1)
+    c = cv2.GaussianBlur(c, (0, 0), sigmaX=2.5, sigmaY=0.8)
+    c *= np.clip(0.35 + 0.9 * np.linspace(0, 1, sh_)[:, None], 0, 1)
+    c = cv2.resize(c, (w, h), interpolation=cv2.INTER_CUBIC)[..., None]
+    sky = sky * (1 - 0.8 * c) + np.array([0.97, 0.97, 0.98], np.float32) * 0.8 * c
+    sky += rng.normal(0, 0.004, sky.shape).astype(np.float32)
+    return np.clip(sky, 0, 1).astype(np.float32)
+
+
+def _load_sky(h, w, seed):
+    try:
+        files = sorted(f for f in os.listdir(SKY_DIR) if f.lower().endswith(('.jpg', '.jpeg', '.png')))
+    except Exception:
+        files = []
+    if files:
+        im = cv2.imread(os.path.join(SKY_DIR, files[seed % len(files)]))
+        if im is not None:
+            im = im[..., ::-1].astype(np.float32) / 255
+            sc = max(w / im.shape[1], h / im.shape[0])
+            im = cv2.resize(im, (int(im.shape[1] * sc + 1), int(im.shape[0] * sc + 1)), interpolation=cv2.INTER_AREA)
+            x0 = (im.shape[1] - w) // 2
+            return im[:h, x0:x0 + w].copy()
+    return _make_sky(h, w, seed)
+
+
+def _sky_mask(img):
+    """Find a grey/blown sky (smooth, bright, touching the top, not a wall) at low resolution."""
+    h, w = img.shape[:2]
+    sw = 1000; sh = int(round(sw * h / w))
+    sm = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
+    lab = cv2.cvtColor(sm, cv2.COLOR_RGB2LAB)
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    Y = sm.mean(2)
+    tex = cv2.blur(np.abs(Y - cv2.GaussianBlur(Y, (0, 0), 1.5)), (9, 9))
+    skyish = (L > 68) & (tex < 0.018) & ((np.hypot(a, b) < 14) | (b < -8)) & (a < 6)
+    n, lbl, st, _ = cv2.connectedComponentsWithStats(skyish.astype(np.uint8), connectivity=4)
+    core = np.zeros((sh, sw), np.uint8)
+    for i in range(1, n):
+        x, y, bw, bh, ar = st[i]
+        if y <= 2 and ar > sw * sh * 0.01:
+            sel = lbl == i
+            # a sky never runs down to the ground and is never warm like sunlit stucco/walls
+            mL, mb = float(np.median(L[sel])), float(np.median(b[sel]))
+            if y + bh > 0.80 * sh or mb > 3 or float(np.median(a[sel])) > 3:
+                continue
+            # an overcast/blown sky is the brightest thing in the shot; a shaded wall is not
+            if mb > -6 and mL < 78:
+                continue
+            core[sel] = 1
+    if core.sum() < sw * sh * 0.05:
+        return None, None
+    rows = np.nonzero(core.any(1))[0]
+    info = {'L': float(np.median(L[core > 0])), 'b': float(np.median(b[core > 0])),
+            'C': float(np.median(np.hypot(a, b)[core > 0])), 'frac': float(core.mean()),
+            'bottom': float(rows.max() / sh)}
+    return core, info
+
+
+def _sky_alpha(img, core):
+    """Soft, natural matte: open sky = 1, leaves/branches partially see-through by how much
+    sky shows in each pixel (no hard cut-out edge). Also returns the old sky colour field."""
+    h, w = img.shape[:2]
+    sw = 2000; sh = int(round(sw * h / w))
+    sm = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
+    c = cv2.resize(core.astype(np.float32), (sw, sh), interpolation=cv2.INTER_LINEAR)
+    c = (c > 0.5).astype(np.float32)
+    Y = sm.mean(2)
+    # old sky colour, spread smoothly into the trees from the open sky around them
+    sig = 40
+    den = cv2.GaussianBlur(c, (0, 0), sig) + 1e-4
+    sold = np.stack([cv2.GaussianBlur(sm[..., i] * c, (0, 0), sig) / den for i in range(3)], 2)
+    far = den < 0.02
+    if far.any():
+        med = np.array([np.median(sm[..., i][c > 0]) for i in range(3)], np.float32)
+        sold[far] = med
+    Ys = sold.mean(2)
+    # local foreground level: the darkest nearby leaf/branch
+    fg = cv2.erode(Y, np.ones((9, 9), np.uint8))
+    fg = np.minimum(cv2.GaussianBlur(fg, (0, 0), 3), Ys - 0.12)
+    alpha = np.clip((Y - fg) / np.maximum(Ys - fg, 0.05), 0, 1)
+    # only around the sky and above the horizon; never on solid bright things away from it
+    # sky seen through a tree can be anywhere above the horizon, not only next to open sky
+    near = np.maximum(cv2.GaussianBlur(cv2.dilate(c, np.ones((241, 241), np.uint8)), (0, 0), 20),
+                      np.clip((Y - (Ys - 0.04)) / 0.04, 0, 1))
+    bottom = int(np.nonzero(c.any(1))[0].max()) if c.any() else 0
+    ramp = np.clip((bottom + 20 - np.arange(sh, dtype=np.float32)) / 40, 0, 1)[:, None]
+    lab = cv2.cvtColor(sm, cv2.COLOR_RGB2LAB)
+    colourful = np.clip((np.hypot(lab[..., 1], lab[..., 2]) - 14) / 10, 0, 1) * (lab[..., 2] > -6)
+    alpha = alpha * near * ramp * (1 - colourful)
+    alpha = np.maximum(alpha, cv2.GaussianBlur(c, (0, 0), 1.5))
+    # big smooth bright things that are not the sky (a white roof/fascia) stay as they are
+    tex = cv2.blur(np.abs(Y - cv2.GaussianBlur(Y, (0, 0), 1.5)), (15, 15))
+    solid = ((tex < 0.01) & (c < 0.5) & (Y > 0.5) & (Y < Ys - 0.08)).astype(np.uint8)
+    solid = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((15, 15), np.uint8))
+    alpha *= 1 - cv2.GaussianBlur(solid.astype(np.float32), (0, 0), 2)
+    # bring to full size following the fine detail of leaves and fronds
+    alpha = cv2.resize(alpha.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    sold = cv2.resize(sold.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    return np.clip(alpha, 0, 1), sold
+
+
+def _sky_replace(img, seed=0):
+    core, info = _sky_mask(img)
+    if core is None:
+        return img
+    if DEBUG_WIN:
+        print('sky', {k: round(v, 2) for k, v in info.items()})
+    if info['b'] < -14 and info['L'] < 90:      # a real blue sky stays
+        return img
+    alpha, sold = _sky_alpha(img, core)
+    h, w = img.shape[:2]
+    hs = max(8, int(h * min(1.0, info['bottom'] + 0.08)))
+    sky = _load_sky(hs, w, seed)
+    full = np.empty_like(img); full[:hs] = sky; full[hs:] = sky[-1:]
+    # swap only the sky's share of each pixel: leaf edges keep their own colour, thin twigs
+    # and fronds stay crisp, and there is no cut-out line
+    # where a pixel is (almost) all sky, any extra brightness of the old sky must go too
+    a3 = alpha[..., None]
+    sold = sold + a3 ** 3 * np.maximum(img - sold, 0)
+    out = img + a3 * (full - sold)
+    return np.clip(out, 0, 1).astype(np.float32)
+
+
+def _l_curve(img, xs, ys, strip=512):
+    xs = np.asarray(xs, np.float32); ys = np.asarray(ys, np.float32)
+    out = np.empty_like(img)
+    for y0 in range(0, img.shape[0], strip):
+        lab = cv2.cvtColor(np.clip(img[y0:y0 + strip], 0, 1), cv2.COLOR_RGB2LAB)
+        lab[..., 0] = np.interp(lab[..., 0], xs, ys)
+        out[y0:y0 + strip] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    return out
+
+
 def _process_exterior(frames, items):
     lin = _merge_ext(frames)
     img, xs, ys = _tone_ext(lin)
@@ -1072,7 +1238,18 @@ def _process_exterior(frames, items):
     gwb = 1 + 0.8 * (gwb - 1)
     img = np.clip(img * (gwb / gwb.mean()).astype(np.float32)[None, None, :], 0, 1)
     img = _color_ext(img, xs, ys)
+    # HSH exterior finish (Vanessa's Photoshop pass on update 9: brightness +2, contrast +3)
+    img = _l_curve(
+        img, [0, 6.7, 21.6, 31.4, 55.3, 62.7, 71.8, 79.2, 100], [0, 9.2, 25.9, 36.1, 61.0, 67.6, 76.8, 83.6, 100])
     img = _sharpen(img, amt=0.5, lc=0.08)
+    try:
+        img = _remove_dust(img)
+    except Exception:
+        pass
+    try:
+        img = _sky_replace(img, seed=sum(map(ord, os.path.basename(items[0].get('path', 'x')))))
+    except Exception:
+        pass
     img, Mw = _verticals(img)
 
     def geometry(other):
@@ -1098,12 +1275,22 @@ def _tone_int(lin):
     s = cv2.resize(lin, None, fx=0.1, fy=0.1, interpolation=cv2.INTER_AREA).mean(2)
     k = 0.30 / max(float(np.median(s)), 1e-6)
     W = float(np.clip(np.percentile(s * k, 97) * 1.3, 1.0, 6.0))
+
+    def rein(Y):
+        return Y * (1 + Y / (W * W)) / (1 + Y) * (1 + 1 / W)
+    # gentle top end: light fixtures and the glow around them keep their shape instead of
+    # flattening to pure white (global curve, so no halos)
+    knee = 0.72
+    ymax = float(rein(max(float(np.percentile(s * k, 99.97)), W)))
+    sc = max((ymax - knee) / 3.0, 0.02)
     out = np.empty_like(lin)
     for y0 in range(0, lin.shape[0], 512):
         x = lin[y0:y0 + 512] * k
         Y = np.maximum(x.mean(2), 1e-7)
-        Yt = Y * (1 + Y / (W * W)) / (1 + Y) * (1 + 1 / W)
-        out[y0:y0 + 512] = np.clip(_srgb_gamma(np.clip(x * (Yt / Y)[..., None], 0, 1)), 0, 1)
+        Yt = rein(Y)
+        Yt = np.where(Yt > knee, knee + (0.985 - knee) * (1 - np.exp(-(Yt - knee) / sc)), Yt)
+        xt = x * (Yt / Y)[..., None]
+        out[y0:y0 + 512] = np.clip(_srgb_gamma(np.clip(xt, 0, 1)), 0, 1)
     return out
 
 
@@ -1133,7 +1320,11 @@ def _window_pull(img, frames, rad):
     Rm = float(np.median(R))
     # windows: blown in the base AND several times brighter than the room (lit ceilings near
     # bulbs are blown too, but only ~2-3x the room)
-    seed = ((b_s > 0.97) & (R > 6 * Rm)).astype(np.uint8)
+    # windows are blown in the bright frame and either far brighter than the room (sky) or full
+    # of detail in a darker frame (trees, a shaded view); blown walls/ceilings are smooth there
+    mid_s = cv2.resize(frames[min(1, len(frames) - 1)].max(2), (sw, sh), interpolation=cv2.INTER_AREA)
+    det = cv2.blur(np.abs(mid_s - cv2.GaussianBlur(mid_s, (0, 0), 1.5)), (15, 15)) / np.maximum(cv2.blur(mid_s, (15, 15)), 0.05)
+    seed = ((b_s > 0.90) & ((R > 6 * Rm) | ((R > 1.6 * Rm) & (det > 0.035)))).astype(np.uint8)
     n, lab_, st, _ = cv2.connectedComponentsWithStats(seed)
     keep = np.zeros_like(seed)
     for i in range(1, n):
@@ -1161,6 +1352,10 @@ def _window_pull(img, frames, rad):
     # only where the view frame is brighter than the room around (glass, not wall)
     room = float(np.median(vm[op == 0])) if (op == 0).any() else 0.1
     op = op * ((cv2.GaussianBlur(vm, (0, 0), 3) > room * 1.6) | (R > 4 * Rm)).astype(np.uint8)
+    # thin bright strips (under-cabinet lights, lit edges) are not windows: trim them off so
+    # they don't merge with a real window next to them
+    kt = max(5, sw // 110) | 1
+    op = cv2.morphologyEx(op.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (kt, kt)))
     # each opening on its own: must be window-shaped and show a real view (texture), and gets
     # its own brightness so small or shaded windows are not dark holes; glare on walls,
     # lamps and reflections (smooth) are left as they were
@@ -1188,7 +1383,11 @@ def _window_pull(img, frames, rad):
     Yv = cv2.GaussianBlur(view_s.mean(2) * np.maximum(gmap, 1.0), (0, 0), 2)
     ltex = cv2.GaussianBlur(hp, (0, 0), 4) / np.maximum(cv2.GaussianBlur(vm, (0, 0), 4), 1e-3)
     Yr = cv2.GaussianBlur(cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA).mean(2), (0, 0), 2)
-    flat_dark = (Yv < 0.85 * Yr - 0.05) & (ltex < 0.07)
+    vlab = cv2.cvtColor(np.clip(view_s * np.maximum(gmap, 1.0)[..., None], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+    va, vb_ = vlab[..., 1], vlab[..., 2]
+    foliage = (va < -6) & (np.hypot(va, vb_) > 15)
+    skyv = (vb_ < -10) & (vlab[..., 0] > 58) & (va < 3)
+    flat_dark = (Yv < 0.85 * Yr - 0.05) & (ltex < 0.07) & ~foliage & ~skyv
     n3, l3 = cv2.connectedComponents((op2 > 0).astype(np.uint8))
     for i in range(1, n3):
         sel = l3 == i
@@ -1198,9 +1397,17 @@ def _window_pull(img, frames, rad):
             op2[sel] = 0
     if op2.sum() == 0:
         return img
-    m = op2
-    guide = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA).mean(2).astype(np.float32)
+    # glass only: inside each opening keep pixels clearly brighter than the room (the white
+    # frame and trim around the glass stay as the room photo), small dark bits of the view
+    # (branches, mullions) are filled back in, and the edge follows the real-light edge
+    rr = R / max(Rm, 1e-6)
+    glass = np.clip((rr - 2.2) / 1.0, 0, 1) * op2
+    glass = cv2.morphologyEx(glass, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8)) * op2
+    m = cv2.erode(glass, np.ones((3, 3), np.uint8))
+    guide = np.log(np.maximum(R, 1e-5)).astype(np.float32)
+    guide = (guide - guide.min()) / max(float(guide.max() - guide.min()), 1e-6)
     m = np.clip(_gf(guide, m, 2, 1e-4), 0, 1)
+    m = np.clip((m - 0.25) / 0.5, 0, 1)  # crisp edge: no grey halo onto the trim
     gk = cv2.dilate(gmap, np.ones((9, 9), np.uint8))
     gmap = np.where(gmap > 0, gmap, gk)
     gmap = cv2.resize(gmap, (w, h), interpolation=cv2.INTER_NEAREST)
@@ -1211,12 +1418,154 @@ def _window_pull(img, frames, rad):
     return img * (1 - m[..., None]) + view * m[..., None]
 
 
+
+def _neutral_highlights(img, strip=512):
+    """Lights, glow around fixtures and blown spots end up clean white (no cyan/blue/pink)."""
+    out = np.empty_like(img)
+    for y0 in range(0, img.shape[0], strip):
+        lab = cv2.cvtColor(np.clip(img[y0:y0 + strip], 0, 1), cv2.COLOR_RGB2LAB)
+        L = lab[..., 0]
+        a, b = lab[..., 1], lab[..., 2]
+        # cool (blue/lilac/cyan) tints on bright walls near fixtures go first; warm stays a bit
+        cool = np.clip(-b / 6, 0, 1)
+        k = 1 - 0.85 * np.clip((L - 84) / 10, 0, 1) - 0.6 * cool * np.clip((L - 70) / 10, 0, 1)
+        k = np.clip(k, 0.12, 1)
+        lab[..., 1] *= k
+        lab[..., 2] *= k
+        out[y0:y0 + strip] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    return out
+
+
+def _remove_dust(img):
+    """Sensor dust: soft round dark dots on smooth surfaces (walls, doors, ceilings, floors, sky).
+    Real details (screws, handles, outlets) sit on textured or edged areas and are left alone."""
+    h, w = img.shape[:2]
+    sw = 2000; sh = int(round(sw * h / w)); f = w / sw
+    sm = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
+    labd = cv2.cvtColor(sm, cv2.COLOR_RGB2LAB)
+    L = labd[..., 0]
+    # background without dark dots: grey closing removes dark features smaller than the kernel
+    bg = cv2.morphologyEx(L, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71)))
+    bg = cv2.GaussianBlur(bg, (0, 0), 6)
+    res = L - bg
+    # the surface around a spot must be smooth
+    tex = cv2.blur(np.abs(L - cv2.GaussianBlur(L, (0, 0), 1.2)), (41, 41))
+    cand = ((res < -2.0) & (tex < 0.8) & (bg > 52)).astype(np.uint8)   # dust shows on light surfaces
+    cand = cv2.morphologyEx(cand, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    Lb = cv2.GaussianBlur(L, (0, 0), 1.0)
+    grad = np.hypot(cv2.Sobel(Lb, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(Lb, cv2.CV_32F, 0, 1, ksize=3)) / 8
+    n, lbl, st, cen = cv2.connectedComponentsWithStats(cand)
+    mask = np.zeros((sh, sw), np.uint8)
+    found = 0
+    for i in range(1, n):
+        x, y, bw, bh, ar = st[i]
+        if not (50 <= ar <= 3000) or max(bw, bh) > 64 or min(bw, bh) < 8:
+            continue
+        if ar / float(bw * bh) < 0.55 or max(bw, bh) / max(min(bw, bh), 1) > 1.7:
+            continue          # dust is a round soft dot; lines, edges, grout are not
+        sel = lbl == i
+        depth = float(res[sel].min())
+        if depth > -5.0 or depth < -40:
+            continue
+        # dust is soft: no sharp edges, no bright highlight in or around it (recessed lights,
+        # hooks, outlets, wood grain and painted detail all have one or the other)
+        p = max(bw, bh) // 2 + 6
+        x0, y0, x1, y1 = max(0, x - p), max(0, y - p), min(sw, x + bw + p), min(sh, y + bh + p)
+        if float(grad[y0:y1, x0:x1].max()) > max(2.2, 0.16 * -depth):
+            continue
+        if float(res[y0:y1, x0:x1].max()) > 2.5:
+            continue
+        ring = cv2.dilate(sel[y0:y1, x0:x1].astype(np.uint8), np.ones((15, 15), np.uint8)) & ~sel[y0:y1, x0:x1]
+        if ring.any() and float(np.std(L[y0:y1, x0:x1][ring > 0])) > 1.6:
+            continue
+        # dust only darkens; it doesn't change the colour (painted detail does)
+        if ring.any():
+            ab = labd[y0:y1, x0:x1, 1:]
+            dc = np.abs(ab[sel[y0:y1, x0:x1]].mean(0) - ab[ring > 0].mean(0)).max()
+            if dc > 3.0:
+                continue
+        mask[sel] = 255; found += 1
+    if DEBUG_WIN:
+        print('dust spots', found)
+    if not found:
+        return img
+    mask = cv2.dilate(mask, np.ones((7, 7), np.uint8))
+    full = cv2.resize(mask, (w, h), interpolation=cv2.INTER_NEAREST)
+    u8 = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+    # inpaint only small tiles around each spot (fast at full size)
+    nf, lf, sf, _ = cv2.connectedComponentsWithStats(full)
+    out = img.copy()
+    pad = int(12 * f) + 6
+    for i in range(1, nf):
+        x, y, bw, bh, _ = sf[i]
+        x0, y0 = max(0, x - pad), max(0, y - pad); x1, y1 = min(w, x + bw + pad), min(h, y + bh + pad)
+        tile = cv2.inpaint(u8[y0:y1, x0:x1], full[y0:y1, x0:x1], 5, cv2.INPAINT_TELEA)
+        mm = cv2.GaussianBlur((full[y0:y1, x0:x1] > 0).astype(np.float32), (0, 0), 1.5)[..., None]
+        out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - mm) + tile.astype(np.float32) / 255 * mm
+    return out
+
+
+
+def _light_mask(rad, shape):
+    """Light fixtures / bulbs: compact areas far brighter than everything else in the room.
+    Each diffuser is outlined with a clean convex shape (straight edges, no ragged corners)."""
+    sh, sw = rad.shape
+    H, W = shape[0], shape[1]
+    fx, fy = W / sw, H / sh
+    Rm = max(float(np.median(rad)), 1e-6)
+    hi = (rad > 14 * Rm).astype(np.uint8)
+    n, lbl, st, _ = cv2.connectedComponentsWithStats(hi)
+    m = np.zeros((H, W), np.uint8)
+    found = False
+    for i in range(1, n):
+        x, y, bw, bh, ar = st[i]
+        if ar < 30 or ar > sw * sh * 0.01:
+            continue
+        sel = lbl == i
+        pk = float(np.percentile(rad[sel], 90))
+        core = (sel & (rad > 0.38 * pk)).astype(np.uint8)
+        core = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        cnts, _ = cv2.findContours(core, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        for c in cnts:
+            if cv2.contourArea(c) < 20:
+                continue
+            hull = cv2.convexHull(c).astype(np.float32)
+            hull[:, 0, 0] = (hull[:, 0, 0] + 0.5) * fx
+            hull[:, 0, 1] = (hull[:, 0, 1] + 0.5) * fy
+            cv2.fillPoly(m, [np.round(hull * 16).astype(np.int32)], 255, lineType=cv2.LINE_AA, shift=4)
+            found = True
+    if not found:
+        return None
+    m = m.astype(np.float32) / 255
+    # the dark separator bars / brackets inside a fixture stay (they are not lit)
+    lit = cv2.resize((rad > 0.35 * float(np.percentile(rad[hi > 0], 90))).astype(np.float32), (W, H),
+                     interpolation=cv2.INTER_LINEAR)
+    m = m * np.clip(lit * 1.5, 0, 1)
+    return cv2.GaussianBlur(m, (0, 0), 0.8)
+
+
+def _clean_lights(img, m):
+    """Lit fixture = clean, bright, smooth white panel (slightly warm), keeping its outline,
+    the gaps between panels and a soft fall-off, instead of a grey blotchy diffuser."""
+    if m is None:
+        return img
+    Y = img.mean(2)
+    sm = cv2.GaussianBlur(Y, (0, 0), max(2.0, img.shape[1] / 600))
+    shade = np.clip(0.955 + 0.045 * (sm - 0.6) / 0.4, 0.93, 1.0)
+    white = np.stack([shade * 1.0, shade * 0.995, shade * 0.982], 2).astype(np.float32)
+    return img * (1 - m[..., None]) + white * m[..., None]
+
+
 def _process_interior(frames, items):
     frames = sorted(frames, key=lambda f: -float(f.mean()))
     lin = _merge_ext(frames)
     hl_detail = _radiance_detail(lin)
     rad = cv2.resize(lin, (1500, int(1500 * lin.shape[0] / lin.shape[1])), interpolation=cv2.INTER_AREA).mean(2)
     img = _tone_int(lin).astype(np.float32)
+    try:
+        lmask = _light_mask(rad, img.shape)
+    except Exception:
+        lmask = None
     del lin
     if len(frames) > 1:
         try:
@@ -1228,6 +1577,11 @@ def _process_interior(frames, items):
         img = _lens(img, *lp)
     img = _white_balance(img, target=(1.0, 0.996, 0.99))
     img = _curve_to(img, _INT_Q, _INT_TARGET, 0.7, chroma=1.12)
+    img = _neutral_highlights(img)
+    try:
+        img = _remove_dust(img)
+    except Exception:
+        pass
     img = _white_balance(img, target=(1.0, 0.997, 0.992))
     img = _clean(img)
     img = _sharpen(img)
@@ -1243,6 +1597,12 @@ def _process_interior(frames, items):
         img = _apply_highlight_detail(img, geometry, hl_detail)
     except Exception:
         pass
+    if lmask is not None:
+        try:
+            mg = geometry(np.repeat(lmask[..., None], 3, 2).astype(np.float32))[..., 0]
+            img = _clean_lights(img, np.clip(mg, 0, 1))
+        except Exception:
+            pass
     return img, geometry
 
 
