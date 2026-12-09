@@ -342,7 +342,13 @@ def _lens(img, k1, k2):
     r2 = x * x + y * y
     f = 1 + k1 * r2 + k2 * r2 * r2
     del r2
-    sc = 1 / (1 + k1 + k2)  # corners map to corners: no empty borders
+    # Zoom just enough that EVERY border pixel samples inside the photo. (Matching only the
+    # corners leaves the middle of each edge reaching past the frame, which BORDER_REFLECT then
+    # fills with a mirror copy: the "folded" cabinet/floor at the bottom edge.)
+    bx = np.concatenate([np.linspace(-cx, cx, 64), np.full(64, cx), np.linspace(-cx, cx, 64), np.full(64, -cx)]) / R
+    by = np.concatenate([np.full(64, -cy), np.linspace(-cy, cy, 64), np.full(64, cy), np.linspace(-cy, cy, 64)]) / R
+    rb = bx * bx + by * by
+    sc = 1 / float(np.max(1 + k1 * rb + k2 * rb * rb))
     mx = (x * f * sc * R + cx).astype(np.float32)
     my = (y * f * sc * R + cy).astype(np.float32)
     del x, y, f
@@ -1032,13 +1038,16 @@ def _merge_ext(frames):
 
 
 _EXT_Q = np.array([1, 10, 50, 90, 99], np.float32)
-_EXT_TARGET = np.array([6, 23, 56, 78, 92], np.float32)   # HSH exterior finals (L*)
+_EXT_TARGET = np.array([float(x) for x in os.environ.get('HSH_EXT_TARGET', '3,14,49,72,95').split(',')], np.float32)   # HSH exterior finals (L*)
+_EXT_FINISH = os.environ.get('HSH_EXT_FINISH', '0') == '1'
+_EXT_POP = [float(x) for x in os.environ.get('HSH_EXT_POP', '0.35,0.18,0.8').split(',')]
+_EXT_W = float(os.environ.get('HSH_EXT_W', '1.25'))
 
 
 def _tone_ext(lin):
     s = cv2.resize(lin, None, fx=0.1, fy=0.1, interpolation=cv2.INTER_AREA).mean(2)
     k = 0.20 / max(float(np.median(s)), 1e-6)
-    W = float(np.clip(np.percentile(s * k, 99.7) * 1.05, 1.0, 16.0))
+    W = float(np.clip(np.percentile(s * k, 99.7) * _EXT_W, 1.0, 16.0))
     x = lin * k
     Y = np.maximum(x.mean(2), 1e-7)
     Yt = Y * (1 + Y / (W * W)) / (1 + Y) * (1 + 1 / W)
@@ -1253,21 +1262,23 @@ def _process_exterior(frames, items):
     img = np.clip(img * (gwb / gwb.mean()).astype(np.float32)[None, None, :], 0, 1)
     img = _color_ext(img, xs, ys)
     # HSH exterior finish (Vanessa's Photoshop pass on update 9: brightness +2, contrast +3)
-    img = _l_curve(
-        img, [0, 6.7, 21.6, 31.4, 55.3, 62.7, 71.8, 79.2, 100], [0, 9.2, 25.9, 36.1, 61.0, 67.6, 76.8, 83.6, 100])
+    if _EXT_FINISH:
+        img = _l_curve(
+            img, [0, 6.7, 21.6, 31.4, 55.3, 62.7, 71.8, 79.2, 100], [0, 9.2, 25.9, 36.1, 61.0, 67.6, 76.8, 83.6, 100])
     img = _sharpen(img, amt=0.5, lc=0.08)
     try:
         img = _remove_dust(img)
     except Exception:
         pass
     try:
-        img = _pop(img, clarity=0.35, vib=0.18, warm=0.8)
+        img = _pop(img, clarity=_EXT_POP[0], vib=_EXT_POP[1], warm=_EXT_POP[2])
     except Exception:
         pass
     try:
         img = _sky_replace(img, seed=sum(map(ord, os.path.basename(items[0].get('path', 'x')))))
     except Exception:
         pass
+    img = _contrast_vibrance(img, _FIN_EXT)
     img, Mw = _verticals(img)
 
     def geometry(other):
@@ -1286,7 +1297,14 @@ def _process_exterior(frames, items):
 # then window views are pulled from the bracket that shows them, with an edge-aware mask.
 
 _INT_Q = np.array([1, 10, 50, 90, 99], np.float32)
-_INT_TARGET = np.array([4, 40, 79, 88, 93], np.float32)   # HSH interior finals (L*)
+def _envf(name, default):
+    v = os.environ.get(name)
+    return [float(x) for x in v.split(',')] if v else default
+
+
+_INT_TARGET = np.array(_envf('HSH_INT_TARGET', [14, 42, 71, 81, 90]), np.float32)   # HSH interior finals (L*)
+_INT_CHROMA = _envf('HSH_INT_CHROMA', [0.85])[0]
+_INT_POP = _envf('HSH_INT_POP', [0.20, 0.12, 0.30])          # clarity, vibrance, warmth
 
 
 def _tone_int(lin):
@@ -1335,8 +1353,8 @@ def _curve_to(img, q, target, mix, strip=512, chroma=1.0, stats_from=None):
 # Used only to guide window recovery; if the model can't load, the rule-based path runs as before.
 SEG_URL = 'https://huggingface.co/Xenova/segformer-b2-finetuned-ade-512-512/resolve/main/onnx/model.onnx'
 AI_WINDOWS = os.environ.get('HSH_AI_WINDOWS', '1') != '0'
-_SEG_OUT = (8, 2, 4, 72, 63, 58, 1, 25, 9, 6, 20, 32, 16, 68, 13, 11, 29, 48, 84, 87, 93)   # window, sky, tree, palm, blind ...
-_SEG_IN = (17, 66, 36, 85, 82, 134, 135, 125, 19, 30, 23, 15, 39, 18, 12, 64, 97)          # plant, flower, lamp, chandelier ...
+_SEG_OUT = (8, 14, 2, 4, 72, 63, 58, 1, 25, 9, 6, 20, 32, 16, 68, 13, 11, 29, 48, 84, 87, 93)   # window, door (glass sliders: only used where the bright frame is blown), sky, tree, palm, blind ...
+_SEG_IN = (17, 66, 36, 85, 82, 134, 135, 125, 19, 30, 23, 15, 39, 18, 12, 64, 97, 0, 3, 5)   # plant, flower, lamp, chandelier ... + wall, floor, ceiling (sunlit room surfaces next to glass)
 _seg_net = None
 
 
@@ -1872,6 +1890,190 @@ def _pop(img, clarity=0.38, vib=0.30, warm=1.0, strip=512):
     return out
 
 
+_WIN_LM = [float(x) for x in os.environ.get('HSH_WIN_LM', '0.65,0.20').split(',')]
+WINDOW_MODE = os.environ.get('HSH_WINDOW_MODE', 'blend')     # 'blend' = editor-style layers, 'pull' = update 17/18
+
+
+def _window_blend(img, frames, rad, lin=None):
+    """Editor-style window blend (how Raj works in Photoshop): the bright exposure is the room,
+    a darker exposure is layered on top inside the windows through a soft luminosity mask
+    (only where the bright frame is blown). Shutter slats, sky and street all come straight from
+    that darker frame, exactly as the camera saw them; plants, lamps and furniture standing in
+    front of the glass (AI labels) keep the bright frame."""
+    _window_pull.mask = None; _window_pull.open = None; _window_pull.sky = None
+    base = frames[0]
+    h, w = base.shape[:2]
+    sw = 1500; sh = int(round(sw * h / w))
+    b_s = cv2.resize(base.max(2), (sw, sh), interpolation=cv2.INTER_AREA)
+    R = cv2.resize(rad, (sw, sh), interpolation=cv2.INTER_AREA)
+    Rm = float(np.median(R))
+    ai = _scene_labels(img, sw, sh)
+    # 1) window regions: blown in the bright frame, well above room brightness, and (if the AI
+    #    is available) recognised as window / outside view
+    blown = (cv2.GaussianBlur(b_s, (0, 0), 2) > 0.85) & (R > 2.5 * Rm)
+    kj = max(3, sw // 100) | 1
+    cand = cv2.morphologyEx(blown.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((kj, kj), np.uint8))
+    n, lab_, st, _ = cv2.connectedComponentsWithStats(cand)
+    region = np.zeros((sh, sw), np.uint8)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] < sw * sh * 0.0008:
+            continue
+        sel = lab_ == i
+        if ai is not None:
+            share = float((ai[0][sel] > 0.35).mean())
+            if share < 0.25:
+                _wlog(f'blend: bright area at ({st[i, 0]},{st[i, 1]}) not a window (AI {share:.2f}) -> room exposure')
+                continue
+        region[sel] = 1
+    if region.sum() == 0:
+        _wlog('blend: no windows')
+        return img
+    if ai is not None:
+        # only the part the AI sees as window / outside (not the sunlit wall or cabinet next to it)
+        aiw = cv2.dilate((ai[0] > 0.3).astype(np.uint8), np.ones((5, 5), np.uint8))
+        region = region & aiw
+    region = cv2.dilate(region, np.ones((3, 3), np.uint8))
+    # 2) the window layer: brightest darker frame whose windows are (almost) not clipped
+    best, best_i = frames[-1], len(frames) - 1
+    for i_f, f in enumerate(frames[1:], 1):
+        vv_ = cv2.resize(f.max(2), (sw, sh), interpolation=cv2.INTER_AREA)[region > 0]
+        clip_ = float((vv_ > 0.97).mean())
+        _wlog(f'blend: frame {i_f} window clipped {100 * clip_:.1f}%')
+        # clipped pixels in this frame are sunlit white slats / frames: fine (they render white);
+        # what matters is that the sky and the view are not clipped
+        if clip_ < 0.25:
+            best, best_i = f, i_f
+            break
+    _wlog(f'blend: window layer = frame {best_i} of {len(frames)}')
+    fs = cv2.resize(best, (sw, sh), interpolation=cv2.INTER_AREA).mean(2)[region > 0]
+    # exposure of the layer: the view's mid-tones at a normal photo level, highlights not pushed
+    k = min(float(os.environ.get("HSH_WIN_MID", "0.34")) / max(float(np.percentile(fs, 50)), 1e-4), 1.3 / max(float(np.percentile(fs, 97)), 1e-4))
+    # a view that is partly clipped (sunlit white walls, stucco) must not be pulled down: clipped
+    # white would turn flat gray
+    if clip_ > 0.08:
+        k = max(k, 0.95)
+    k = float(np.clip(k, 0.4, 4.0))
+    # window grids and frames: thin straight dark lines in the window layer (backlit mullions).
+    # The editor keeps them white from the room exposure; the view shows only between them.
+    vs = cv2.resize(best, (sw, sh), interpolation=cv2.INTER_AREA).mean(2).astype(np.float32) * k
+    vs = np.sqrt(np.clip(vs, 0, 1))
+    Lk = max(15, sw // 40)
+    grid = np.zeros((sh, sw), np.float32)
+    for ker in (np.ones((1, Lk), np.uint8), np.ones((Lk, 1), np.uint8)):
+        bh = cv2.morphologyEx(vs, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7)))
+        line = cv2.morphologyEx(bh, cv2.MORPH_OPEN, ker)          # only long straight dark runs survive
+        grid = np.maximum(grid, line)
+    grid = np.clip((grid - 0.06) / 0.08, 0, 1) * (region > 0)
+    grid = cv2.dilate(grid, np.ones((3, 3), np.uint8))
+    _wlog(f'blend: window grid/frame lines kept white: {100 * float((grid > 0.5).sum()) / max(1, int(region.sum())):.1f}% of window')
+    grid_f = cv2.resize(cv2.GaussianBlur(grid, (0, 0), 0.7), (w, h), interpolation=cv2.INTER_LINEAR)
+    # 3) masks at full resolution
+    reg_f = cv2.resize(cv2.GaussianBlur(region.astype(np.float32), (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)
+    ind_f = None
+    if ai is not None:
+        ind_ = np.clip((ai[1] - 0.35) / 0.3, 0, 1) * np.clip((0.75 - ai[0]) / 0.3, 0, 1)
+        ind_f = cv2.resize(ind_.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    m = np.empty((h, w), np.float32)
+    out = np.empty_like(img)
+    sig = max(1.0, w / 3000.0)
+    for y0 in range(0, h, 512):
+        y1 = min(h, y0 + 512)
+        p0 = max(0, y0 - 16); p1 = min(h, y1 + 16)
+        bmax = base[p0:p1].max(2)
+        # luminosity mask: only where the bright frame is (nearly) blown
+        lm = np.clip((bmax - _WIN_LM[0]) / _WIN_LM[1], 0, 1).astype(np.float32)
+        lm = cv2.GaussianBlur(lm, (0, 0), sig)[y0 - p0:y0 - p0 + (y1 - y0)]
+        vdark = np.clip((0.06 - (best[y0:y1] * k).mean(2)) / 0.04, 0, 1) * np.clip((0.97 - base[y0:y1].max(2)) / 0.05, 0, 1)
+        mm = lm * reg_f[y0:y1] * (1 - grid_f[y0:y1]) * (1 - vdark)
+        if ind_f is not None:
+            mm = mm * (1 - ind_f[y0:y1])
+        m[y0:y1] = mm
+        # window layer, rendered like a normal photo of that exposure
+        x = best[y0:y1] * k
+        Y = np.maximum(x.mean(2), 1e-7)
+        Yt = Y * (1 + Y / 4.0) / (1 + Y) * 1.25            # soft shoulder, sky keeps its colour
+        v = np.clip(_srgb_gamma(np.clip(x * (Yt / Y)[..., None], 0, 1)), 0, 1)
+        Yv = v.mean(2, keepdims=True)
+        v = np.clip(Yv + (v - Yv) * 1.25, 0, 1)                  # colour, like Raj
+        # editor's curve on the window layer: deeper mid-tones and shadows (street, trees, roofs
+        # get contrast and colour), whites stay white (slats, frames)
+        Yv = np.maximum(v.mean(2, keepdims=True), 1e-4)
+        Yc = np.interp(Yv, [0, 0.25, 0.5, 0.75, 0.9, 1.0], [0, 0.17, 0.41, 0.70, 0.88, 1.0])
+        v = np.clip(v * (Yc / Yv), 0, 1)
+        Yv = v.mean(2, keepdims=True)
+        v = np.clip(Yv + (v - Yv) * 1.15, 0, 1)
+        out[y0:y1] = img[y0:y1] * (1 - mm[..., None]) + v * mm[..., None]
+    _wlog(f'blend: window layer covers {100 * float((m > 0.5).mean()):.2f}% of frame, gain {k:.2f}')
+    _window_pull.mask = m
+    _window_pull.open = reg_f
+    if lin is not None:
+        sky = np.zeros((h, w), np.float32)
+        for y0 in range(0, h, 512):
+            L_ = lin[y0:y0 + 512]
+            r_, g_, b_ = L_[..., 0], L_[..., 1], L_[..., 2]
+            Yl = np.maximum(L_.mean(2), 1e-7)
+            blue = np.clip((b_ / np.maximum(r_, 1e-7) - 1.15) / 0.25, 0, 1) * (b_ >= g_)
+            bright = np.clip((Yl / max(Rm, 1e-6) - 3.0) / 3.0, 0, 1)
+            sky[y0:y0 + 512] = blue * bright * m[y0:y0 + 512]
+        _window_pull.sky = sky
+    return out
+
+
+# Vanessa's finishing pass (Photoshop on update 20, front exterior): contrast +10, vibrance +10.
+# Measured on her before/after: L* quantiles in -> out, and ~14% more colour (a bit more on
+# muted colours, less on already strong ones).
+_VAN_L_IN = [0, 5.9, 10.6, 23.5, 38.8, 48.6, 56.1, 63.9, 83.5, 91.4, 100]
+_VAN_L_OUT = [0, 3.1, 7.5, 21.2, 36.5, 47.1, 53.3, 60.8, 81.2, 89.4, 100]
+_FIN_EXT = float(os.environ.get('HSH_FINISH_EXT', '1.0'))
+_FIN_INT = float(os.environ.get('HSH_FINISH_INT', '0.6'))
+
+
+def _contrast_vibrance(img, strength=1.0, strip=512):
+    if strength <= 0:
+        return img
+    xs = np.array(_VAN_L_IN, np.float32); ys = np.array(_VAN_L_OUT, np.float32)
+    ys = xs + strength * (ys - xs)
+    out = np.empty_like(img)
+    for y0 in range(0, img.shape[0], strip):
+        lab = cv2.cvtColor(np.clip(img[y0:y0 + strip], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+        L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+        C = np.hypot(a, b)
+        g = 1 + strength * (0.17 - 0.06 * np.clip((C - 15) / 45, 0, 1))      # vibrance: muted colours gain most
+        g = np.where(C < 4, 1 + (g - 1) * C / 4, g)                         # whites and greys stay neutral
+        lab[..., 0] = np.interp(L, xs, ys)
+        lab[..., 1] = a * g; lab[..., 2] = b * g
+        out[y0:y0 + strip] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    return out
+
+
+def _view_wb(img, wm, strength=0.85):
+    """The outside view is lit by daylight, not by the room's light: after the room's white balance
+    it comes out blue. Neutralise it on its own light-neutral surfaces (white houses, garage doors,
+    concrete), the way an editor balances the window layer separately."""
+    h, w = img.shape[:2]
+    sw = 1000; sh = int(round(sw * h / w))
+    s = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
+    ms = cv2.resize(np.clip(wm, 0, 1).astype(np.float32), (sw, sh), interpolation=cv2.INTER_AREA) > 0.7
+    if ms.sum() < 300:
+        return img
+    lab = cv2.cvtColor(np.clip(s, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+    L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
+    sel = ms & (L > np.percentile(L[ms], 55)) & (L < 97) & (C < np.percentile(C[ms], 40))
+    if sel.sum() < 100:
+        return img
+    ref = s[sel].mean(0)
+    g = ref.mean() / np.maximum(ref, 1e-4)
+    g = 1 + strength * (np.clip(g, 0.7, 1.4) - 1)
+    g = g * np.array([1.02, 1.0, 0.95])        # daylight views read slightly warm in HSH finals, never blue
+    g = (g / g.mean()).astype(np.float32)
+    _wlog(f'view white balance: gains {np.round(g, 3).tolist()} on {int(sel.sum())} neutral view pixels')
+    m3 = np.clip(wm, 0, 1)[..., None].astype(np.float32)
+    out = np.empty_like(img)
+    for y0 in range(0, h, 512):
+        out[y0:y0 + 512] = img[y0:y0 + 512] * (1 - m3[y0:y0 + 512]) + np.clip(img[y0:y0 + 512] * g, 0, 1) * m3[y0:y0 + 512]
+    return out
+
+
 def _process_interior(frames, items):
     frames = sorted(frames, key=lambda f: -float(f.mean()))
     lin = _merge_ext(frames)
@@ -1890,7 +2092,7 @@ def _process_interior(frames, items):
     room_s = cv2.resize(img, (1500, int(round(1500 * img.shape[0] / img.shape[1]))), interpolation=cv2.INTER_AREA)
     if len(frames) > 1:
         try:
-            img = _window_pull(img, frames, rad, lin)
+            img = (_window_blend if WINDOW_MODE == 'blend' else _window_pull)(img, frames, rad, lin)
             wmask = getattr(_window_pull, 'mask', None)
             wopen = getattr(_window_pull, 'sky', None)
         except Exception as e:
@@ -1904,8 +2106,10 @@ def _process_interior(frames, items):
         room_s = _lens(room_s, *lp)
     img = _white_balance(img, target=(1.0, 0.996, 0.99), stats_from=room_s)
     room_s = room_s * _white_balance.last_gain[None, None, :]
-    img = _curve_to(img, _INT_Q, _INT_TARGET, 0.75, chroma=1.10, stats_from=room_s)
-    room_s = _curve_to(room_s, _INT_Q, _INT_TARGET, 0.75, chroma=1.10)
+    if wmask is not None and WINDOW_MODE == 'blend':
+        img = _view_wb(img, _lens(np.repeat(wmask[..., None], 3, 2), *lp)[..., 0] if lp else wmask)
+    img = _curve_to(img, _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA, stats_from=room_s)
+    room_s = _curve_to(room_s, _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA)
     # window views keep their colour: blue sky and green trees must not be neutralised
     if wmask is not None:
         wm = _lens(np.repeat(wmask[..., None], 3, 2), *lp)[..., 0] if lp else wmask
@@ -1936,9 +2140,10 @@ def _process_interior(frames, items):
     except Exception:
         pass
     try:
-        img = _pop(img)
+        img = _pop(img, clarity=_INT_POP[0], vib=_INT_POP[1], warm=_INT_POP[2])
     except Exception:
         pass
+    img = _contrast_vibrance(img, _FIN_INT)
     if lmask is not None:
         try:
             mg = geometry(np.repeat(lmask[..., None], 3, 2).astype(np.float32))[..., 0]
