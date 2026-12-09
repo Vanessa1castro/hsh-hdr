@@ -1018,6 +1018,10 @@ def _merge_ext(frames):
     """Per-pixel HDR merge (no blurred masks -> no halos). Returns linear light."""
     frames = sorted(frames, key=lambda f: -float(f.mean()))
     if len(frames) == 1:
+        sl = getattr(_merge_ext, 'single_lin', None)
+        if sl is not None and sl.shape[:2] == frames[0].shape[:2]:
+            _merge_ext.single_lin = None
+            return sl
         return _srgb_lin(frames[0])
     sm = [cv2.resize(f, (800, int(800 * f.shape[0] / f.shape[1])), interpolation=cv2.INTER_AREA) for f in frames]
     out = _srgb_lin(frames[0])
@@ -1038,9 +1042,9 @@ def _merge_ext(frames):
 
 
 _EXT_Q = np.array([1, 10, 50, 90, 99], np.float32)
-_EXT_TARGET = np.array([float(x) for x in os.environ.get('HSH_EXT_TARGET', '3,14,49,72,95').split(',')], np.float32)   # HSH exterior finals (L*)
+_EXT_TARGET = np.array([float(x) for x in os.environ.get('HSH_EXT_TARGET', '3,16,53,76,95').split(',')], np.float32)   # HSH exterior finals (L*)
 _EXT_FINISH = os.environ.get('HSH_EXT_FINISH', '0') == '1'
-_EXT_POP = [float(x) for x in os.environ.get('HSH_EXT_POP', '0.35,0.18,0.8').split(',')]
+_EXT_POP = [float(x) for x in os.environ.get('HSH_EXT_POP', '0.15,0.10,0.2').split(',')]
 _EXT_W = float(os.environ.get('HSH_EXT_W', '1.25'))
 
 
@@ -1052,6 +1056,14 @@ def _tone_ext(lin):
     Y = np.maximum(x.mean(2), 1e-7)
     Yt = Y * (1 + Y / (W * W)) / (1 + Y) * (1 + 1 / W)
     x = x * (Yt / Y)[..., None]
+    # a channel over white must not be cut on its own (warm stucco would lose its red and turn
+    # yellow-green): bring the whole pixel down so its colour is kept
+    # smooth shoulder on the brightest channel (monotonic: a brighter bump never ends up darker
+    # than its neighbour, so stucco texture stays even)
+    mx = np.maximum(x.max(2, keepdims=True), 1e-6)
+    kn = 0.80
+    mxn = np.where(mx > kn, kn + (1 - kn) * (1 - np.exp(-(mx - kn) / (1 - kn))), mx)
+    x = x * (mxn / mx)
     img = np.clip(_srgb_gamma(np.clip(x, 0, 1)), 0, 1).astype(np.float32)
     # L* curve towards the HSH exterior look: deep blacks, bright clean mids, no clipping
     lab = cv2.cvtColor(cv2.resize(img, None, fx=0.15, fy=0.15, interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB)
@@ -1072,11 +1084,13 @@ def _color_ext(img, xs, ys, strip=512):
         hue = np.degrees(np.arctan2(b, a))
         # sky: blue hues get deep and clean; foliage and flowers richer; whites stay white
         sky = np.clip(1 - np.abs(hue + 100) / 45, 0, 1) * np.clip((L - 35) / 15, 0, 1) * np.clip((C - 3) / 5, 0, 1)
-        g = 1.18 + 0.6 * sky
+        g = 1.05 + 0.45 * sky
         g = g * (1 - 0.5 * np.clip((8 - C) / 6, 0, 1) * (1 - sky))   # near-neutral stucco: keep clean
+        # warm light surfaces (cream stucco, beige paving) are not pushed further: they turn golden
+        g = np.where((hue > 40) & (hue < 110) & (L > 55), np.minimum(g, float(os.environ.get("HSH_EXT_WARMCAP", "0.70"))), g)
         Cn = np.minimum(C * g, 70)
         f = Cn / np.maximum(C, 1e-4)
-        lab[..., 0] = Ln - 6 * sky * np.clip((Ln - 60) / 20, 0, 1)
+        lab[..., 0] = Ln - 3 * sky * np.clip((Ln - 60) / 20, 0, 1)
         lab[..., 1] = a * f
         lab[..., 2] = b * f
         out[y0:y0 + strip] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
@@ -1162,6 +1176,12 @@ def _sky_mask(img):
             # an overcast/blown sky is the brightest thing in the shot; a shaded wall is not
             if mb > -6 and mL < 78:
                 continue
+            ai_sky = getattr(_sky_mask, 'ai_sky', None)
+            if ai_sky is not None:
+                sk = float(cv2.resize(ai_sky, (sw, sh), interpolation=cv2.INTER_LINEAR)[sel].mean())
+                if sk < 0.5:
+                    _wlog(f'sky: bright smooth area at top is not sky (AI {sk:.2f}) -> kept (wall/building)')
+                    continue
             core[sel] = 1
     if core.sum() < sw * sh * 0.05:
         return None, None
@@ -1247,6 +1267,29 @@ def _l_curve(img, xs, ys, strip=512):
     return out
 
 
+def _colour_nr(img, strip=512):
+    """Colour noise reduction (like Lightroom's Color slider): small specks whose colour differs
+    from the surface around them (pale flecks on sunlit stucco) take the surrounding colour.
+    Brightness and texture are untouched; colours only spread a few pixels."""
+    h, w = img.shape[:2]
+    sig = max(1.5, w / 2000.0)
+    pad = int(4 * sig) + 2
+    out = np.empty_like(img)
+    for y0 in range(0, h, strip):
+        a, b = max(0, y0 - pad), min(h, y0 + strip + pad)
+        lab = cv2.cvtColor(np.clip(img[a:b], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+        L = lab[..., 0]
+        # don't carry colour across real edges (roof line against sky)
+        edge = cv2.GaussianBlur(np.abs(cv2.Laplacian(cv2.GaussianBlur(L, (0, 0), 1.5), cv2.CV_32F)), (0, 0), 2)
+        wgt = np.clip((6.0 - edge) / 4.0, 0, 1)
+        for c in (1, 2):
+            sm = cv2.GaussianBlur(lab[..., c], (0, 0), sig)
+            lab[..., c] = lab[..., c] * (1 - wgt) + sm * wgt
+        res = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
+        out[y0:y0 + strip] = np.clip(res[y0 - a:y0 - a + min(strip, h - y0)], 0, 1)
+    return out
+
+
 def _process_exterior(frames, items):
     lin = _merge_ext(frames)
     img, xs, ys = _tone_ext(lin)
@@ -1258,14 +1301,16 @@ def _process_exterior(frames, items):
     s, m = _whites(img, lum_q=45)
     ref = s[m].mean(0)
     gwb = ref.mean() / np.maximum(ref, 1e-4)
-    gwb = 1 + 0.8 * (gwb - 1)
+    gwb = 1 + float(os.environ.get('HSH_EXT_WB', '0.75')) * (gwb - 1)   # mostly neutral; cream stucco keeps a little warmth
+    gwb = gwb * np.array([1.0, 1.0, 0.975])
     img = np.clip(img * (gwb / gwb.mean()).astype(np.float32)[None, None, :], 0, 1)
     img = _color_ext(img, xs, ys)
+    img = _colour_nr(img)
     # HSH exterior finish (Vanessa's Photoshop pass on update 9: brightness +2, contrast +3)
     if _EXT_FINISH:
         img = _l_curve(
             img, [0, 6.7, 21.6, 31.4, 55.3, 62.7, 71.8, 79.2, 100], [0, 9.2, 25.9, 36.1, 61.0, 67.6, 76.8, 83.6, 100])
-    img = _sharpen(img, amt=0.5, lc=0.08)
+    img = _sharpen(img, amt=0.45, lc=0.03)
     try:
         img = _remove_dust(img)
     except Exception:
@@ -1275,9 +1320,23 @@ def _process_exterior(frames, items):
     except Exception:
         pass
     try:
+        _sky_mask.ai_sky = None
+        net = _seg_load()
+        if net is not None:
+            global _seg_net
+            hh, ww = img.shape[:2]
+            W = 768; H = max(32, int(round(hh * W / ww / 32)) * 32)
+            x = cv2.resize(np.clip(img, 0, 1).astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
+            x = (x - np.float32([0.485, 0.456, 0.406])) / np.float32([0.229, 0.224, 0.225])
+            net.setInput(np.ascontiguousarray(x.transpose(2, 0, 1)[None], np.float32))
+            lg = net.forward()[0].astype(np.float32)
+            _seg_net = None; del net; gc.collect()
+            lg -= lg.max(0, keepdims=True); pr = np.exp(lg); pr /= pr.sum(0, keepdims=True)
+            _sky_mask.ai_sky = pr[2].astype(np.float32)
+            del lg, pr
         img = _sky_replace(img, seed=sum(map(ord, os.path.basename(items[0].get('path', 'x')))))
-    except Exception:
-        pass
+    except Exception as e:
+        _wlog(f'sky replace skipped: {e}')
     img = _contrast_vibrance(img, _FIN_EXT)
     img, Mw = _verticals(img)
 
@@ -2046,6 +2105,86 @@ def _contrast_vibrance(img, strength=1.0, strip=512):
     return out
 
 
+def _rebuild_clipped_colour(lin, cap=None, strip=512):
+    """Highlight recovery for single RAWs. Each colour channel clips at its own level; where one
+    channel is blown (usually blue on sunlit cream stucco) the colour turns yellow-green. Rebuild
+    only the blown channel from the channels that still hold the texture, using that surface's
+    own colour ratio from nearby pixels that are not blown. Texture and brightness stay."""
+    h, w = lin.shape[:2]
+    caps = [float(np.percentile(lin[::4, ::4, c], 99.99)) for c in range(3)]
+    clipped = [c for c in range(3) if float((lin[::4, ::4, c] >= 0.995 * caps[c]).mean()) > 0.0005]
+    if not clipped or len(clipped) == 3:
+        return lin
+    others = [c for c in range(3) if c not in clipped]
+    sw = max(64, w // 6); sh = max(64, h // 6)
+    sm = cv2.resize(lin, (sw, sh), interpolation=cv2.INTER_AREA)
+    So = np.maximum(sm[..., others].sum(2), 1e-6)
+    good = np.ones((sh, sw), bool)
+    for c in clipped:
+        good &= sm[..., c] < 0.85 * caps[c]
+    good &= So > np.percentile(So, 60)                       # bright surfaces only
+    if good.mean() < 0.002:
+        return lin
+    sig = max(3.0, sw / 50.0)
+    g = good.astype(np.float32)
+    den = cv2.GaussianBlur(g, (0, 0), sig) + 1e-4
+    ks = {}
+    for c in clipped:
+        r = sm[..., c] / So
+        k = cv2.GaussianBlur(r * g, (0, 0), sig) / den
+        k[den < 0.01] = float(np.median(r[good]))
+        ks[c] = cv2.resize(k.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    out = lin.copy()
+    n_fix = 0
+    for y0 in range(0, h, strip):
+        L_ = out[y0:y0 + strip]
+        S = L_[..., others].sum(2)
+        for c in clipped:
+            est = S * ks[c][y0:y0 + strip]
+            wgt = np.clip((L_[..., c] / caps[c] - 0.90) / 0.08, 0, 1)
+            n_fix += int((wgt > 0.5).sum())
+            L_[..., c] = L_[..., c] * (1 - wgt) + np.maximum(est, L_[..., c]) * wgt
+    _wlog(f'highlight recovery: channel(s) {clipped} rebuilt on {100 * n_fix / (h * w):.1f}% of the photo')
+    return out
+
+
+def _scene_kind(frames, items):
+    """'exterior' or 'interior'. Decided by the AI from what is in the picture (a ceiling vs sky),
+    because shutter speed alone fails: some photographers shoot sunny rooms at 1/320-1/2500 s.
+    Falls back to the shutter-speed rule when the AI isn't available."""
+    fallback = 'exterior' if _is_exterior(items) else 'interior'
+    net = _seg_load()
+    if net is None:
+        return fallback, {}
+    global _seg_net
+    try:
+        f = frames[len(frames) // 2]
+        h, w = f.shape[:2]
+        W = 768; H = max(32, int(round(h * W / w / 32)) * 32)
+        x = cv2.resize(np.clip(f, 0, 1).astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
+        x = (x - np.float32([0.485, 0.456, 0.406])) / np.float32([0.229, 0.224, 0.225])
+        net.setInput(np.ascontiguousarray(x.transpose(2, 0, 1)[None], np.float32))
+        lab = net.forward()[0].argmax(0)
+        _seg_net = None; del net; gc.collect()
+        share = lambda ids: float(np.isin(lab, ids).mean())
+        sh = {'ceiling': share([5]), 'sky': share([2]), 'floor': share([3, 28]),
+              'outdoor': share([2, 1, 25, 4, 9, 6, 11, 13, 29, 72, 109, 21, 26, 60, 128, 16, 68, 46, 52, 94, 32, 20])}
+        if sh['ceiling'] >= 0.10:
+            kind = 'interior'                       # a real ceiling (big windows can show some sky)
+        elif sh['sky'] >= 0.05 or sh['outdoor'] >= 0.35:
+            kind = 'exterior'                       # covered patios / pergolas read as a little 'ceiling'
+        elif sh['ceiling'] >= 0.02 or sh['outdoor'] < 0.10:
+            kind = 'interior'                       # tight rooms (bathrooms) show little ceiling
+        else:
+            kind = fallback
+        print(f"[ai] scene: {kind} (ceiling {sh['ceiling']:.2f}, sky {sh['sky']:.2f}, outdoor {sh['outdoor']:.2f}; shutter rule said {fallback})", flush=True)
+        return kind, sh
+    except Exception as e:
+        print('[ai] scene check failed (' + str(e) + '); using the shutter-speed rule', flush=True)
+        _seg_net = None
+        return fallback, {}
+
+
 def _view_wb(img, wm, strength=0.85):
     """The outside view is lit by daylight, not by the room's light: after the room's white balance
     it comes out blue. Neutralise it on its own light-neutral surfaces (white houses, garage doors,
@@ -2165,8 +2304,18 @@ def process_set(bracket_set, preview_width=1200):
     """
     items = sorted(bracket_set, key=lambda it: -(it['exposure'] or 0))  # brightest first
     frames = []
+    _merge_ext.single_lin = None
     for it in items:
         lin = raw_io.load_linear(it['path'])
+        if len(items) == 1:
+            # one photo, no brackets: keep the RAW's highlight headroom (bright stucco, sky)
+            # instead of clipping it at the 1.6x display exposure
+            sl = (lin * 1.6).astype(np.float32)
+            # each colour channel clips at a different level (white balance gains); above the
+            # lowest one the colour is false (green/yellow blotches on bright stucco), so cap
+            # all channels there: blown spots go neutral white, everything below keeps detail
+            _merge_ext.single_lin = sl
+            del sl
         frames.append(np.clip(_srgb_gamma(np.clip(lin * 1.6, 0, 1)), 0, 1).astype(np.float32))
         del lin
         gc.collect()
@@ -2175,7 +2324,8 @@ def process_set(bracket_set, preview_width=1200):
     w = min(f.shape[1] for f in frames)
     frames = [f[:h, :w] for f in frames]
     mid = frames[len(frames) // 2].copy()
-    if _is_exterior(items):
+    kind, _ = _scene_kind(frames, items)
+    if kind == 'exterior':
         if len(frames) > 1:
             frames = _align(frames)
         img, geometry = _process_exterior(frames, items)
