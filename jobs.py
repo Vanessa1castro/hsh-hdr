@@ -35,7 +35,7 @@ class JobStore:
     def dir(self, jid):
         return os.path.join(self.root, jid)
 
-    def create(self, name, source, link='', per_set=0, save_to_dropbox=True):
+    def create(self, name, source, link='', per_set=0, save_to_dropbox=True, address=''):
         jid = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:6]
         d = self.dir(jid)
         for sub in ('raw', 'out', 'preview'):
@@ -45,7 +45,7 @@ class JobStore:
                'status': 'receiving' if source == 'upload' else 'queued', 'message': '',
                'created': time.time(), 'updated': time.time(), 'raw_count': 0,
                'sets_total': 0, 'sets_done': 0, 'photos': [], 'failed': [], 'dropbox_dest': '',
-               'saved_count': 0, 'error': ''}
+               'saved_count': 0, 'error': '', 'address': address or ''}
         self.save(job)
         return job
 
@@ -265,7 +265,9 @@ class Worker(threading.Thread):
         # 3. edit each photo
         for i, s in enumerate(sets, 1):
             first = os.path.splitext(os.path.basename(s[0]['path']))[0].split('__')[-1]
-            name = first + '_HDR'
+            # HSH delivery name when an address was given ("5310 Zelzah Ave- HsHProd-7"),
+            # numbered in shooting order; otherwise the camera file name
+            name = f"{job['address']}- HsHProd-{i}" if job.get('address') else first + '_HDR'
             if name in done_names:
                 continue
             self._set(job, 'processing', f'Editing photo {i} of {len(sets)}')

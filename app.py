@@ -159,12 +159,22 @@ def api_status():
 _LINK_RE = re.compile(r'^https://(www\.)?dropbox\.com/', re.I)
 
 
+def _clean_address(text):
+    """Property address as typed -> safe for file names (keeps commas, # and the like)."""
+    a = re.sub(r'[/\\:]+', '-', (text or '').strip())
+    a = re.sub(r"[^A-Za-z0-9 .,#&'()-]+", '', a)
+    a = re.sub(r'\s+', ' ', a).strip(' -.')
+    return a[:100]
+
+
 @app.route('/api/jobs', methods=['POST'])
 def api_create():
     data = request.get_json(force=True, silent=True) or {}
     source = data.get('source', 'dropbox')
     per_set = int(data.get('per_set') or 0)
     name = (data.get('name') or '').strip()[:120]
+    # the address the team types names the photos: "<address>- HsHProd-<n>.jpg"
+    address = _clean_address(name)
     if source == 'dropbox':
         link = (data.get('link') or '').strip()
         if not _LINK_RE.match(link):
@@ -177,10 +187,11 @@ def api_create():
             except DropboxError as e:
                 return jsonify(error=f'Dropbox could not open that link: {e}'), 400
         job = store.create(name or 'Dropbox folder', 'dropbox', link=link, per_set=per_set,
-                           save_to_dropbox=data.get('save_to_dropbox', True))
+                           save_to_dropbox=data.get('save_to_dropbox', True), address=address)
         worker.wake.set()
     else:
-        job = store.create(name or 'Uploaded RAWs', 'upload', per_set=per_set, save_to_dropbox=False)
+        job = store.create(name or 'Uploaded RAWs', 'upload', per_set=per_set, save_to_dropbox=False,
+                           address=address)
     return jsonify(_public(job))
 
 
@@ -241,7 +252,7 @@ def api_delete(jid):
     return jsonify(ok=True)
 
 
-_NAME_RE = re.compile(r'^[A-Za-z0-9._ -]+$')
+_NAME_RE = re.compile(r"^[A-Za-z0-9._ ,#&'()-]+$")
 
 
 @app.route('/jobs/<jid>/<kind>/<name>.jpg')
