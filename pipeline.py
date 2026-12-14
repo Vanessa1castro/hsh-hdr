@@ -1361,9 +1361,9 @@ def _envf(name, default):
     return [float(x) for x in v.split(',')] if v else default
 
 
-_INT_TARGET = np.array(_envf('HSH_INT_TARGET', [14, 42, 71, 81, 90]), np.float32)   # HSH interior finals (L*)
-_INT_CHROMA = _envf('HSH_INT_CHROMA', [0.85])[0]
-_INT_POP = _envf('HSH_INT_POP', [0.20, 0.12, 0.30])          # clarity, vibrance, warmth
+_INT_TARGET = np.array(_envf('HSH_INT_TARGET', [6, 30, 72, 85, 93]), np.float32)   # HSH interior finals (L*)
+_INT_CHROMA = _envf('HSH_INT_CHROMA', [0.70])[0]
+_INT_POP = _envf('HSH_INT_POP', [0.30, 0.12, 0.10])          # clarity, vibrance, warmth
 
 
 def _tone_int(lin):
@@ -1950,6 +1950,8 @@ def _pop(img, clarity=0.38, vib=0.30, warm=1.0, strip=512):
 
 
 _WIN_LM = [float(x) for x in os.environ.get('HSH_WIN_LM', '0.65,0.20').split(',')]
+_WIN_VDARK = float(os.environ.get('HSH_WIN_VDARK', '0.45'))
+_WIN_GRID_W = [float(x) for x in os.environ.get('HSH_WIN_GRID_W', '0.90,0.07').split(',')]
 WINDOW_MODE = os.environ.get('HSH_WINDOW_MODE', 'blend')     # 'blend' = editor-style layers, 'pull' = update 17/18
 
 
@@ -1967,6 +1969,12 @@ def _window_blend(img, frames, rad, lin=None):
     R = cv2.resize(rad, (sw, sh), interpolation=cv2.INTER_AREA)
     Rm = float(np.median(R))
     ai = _scene_labels(img, sw, sh)
+    det_nb = None
+    if ai is None:
+        _wlog('blend: AI model not available -> strict rules (only bright, detailed windows)')
+        m_ = cv2.resize(frames[-1].max(2), (sw, sh), interpolation=cv2.INTER_AREA)
+        m_ = m_ / max(float(np.percentile(m_, 99)), 1e-6)
+        det_nb = cv2.blur(np.abs(m_ - cv2.GaussianBlur(m_, (0, 0), 1.5)), (15, 15)) / np.maximum(cv2.blur(m_, (15, 15)), 0.05)
     # 1) window regions: blown in the bright frame, well above room brightness, and (if the AI
     #    is available) recognised as window / outside view
     blown = (cv2.GaussianBlur(b_s, (0, 0), 2) > 0.85) & (R > 2.5 * Rm)
@@ -1982,6 +1990,13 @@ def _window_blend(img, frames, rad, lin=None):
             share = float((ai[0][sel] > 0.35).mean())
             if share < 0.25:
                 _wlog(f'blend: bright area at ({st[i, 0]},{st[i, 1]}) not a window (AI {share:.2f}) -> room exposure')
+                continue
+        else:
+            # no AI: a blown white ceiling or wall is smooth and only a few times brighter than
+            # the room; a real window is much brighter and full of detail in a darker frame
+            d_ = float(det_nb[sel].mean()); r_ = float(np.median(R[sel])) / max(Rm, 1e-6)
+            if d_ < 0.045 or r_ < 5:
+                _wlog(f'blend: bright area at ({st[i, 0]},{st[i, 1]}) skipped without AI (detail {d_:.3f}, x{r_:.1f} room)')
                 continue
         region[sel] = 1
     if region.sum() == 0:
@@ -2006,7 +2021,7 @@ def _window_blend(img, frames, rad, lin=None):
     _wlog(f'blend: window layer = frame {best_i} of {len(frames)}')
     fs = cv2.resize(best, (sw, sh), interpolation=cv2.INTER_AREA).mean(2)[region > 0]
     # exposure of the layer: the view's mid-tones at a normal photo level, highlights not pushed
-    k = min(float(os.environ.get("HSH_WIN_MID", "0.34")) / max(float(np.percentile(fs, 50)), 1e-4), 1.3 / max(float(np.percentile(fs, 97)), 1e-4))
+    k = min(float(os.environ.get("HSH_WIN_MID", "0.42")) / max(float(np.percentile(fs, 50)), 1e-4), 1.3 / max(float(np.percentile(fs, 97)), 1e-4))
     # a view that is partly clipped (sunlit white walls, stucco) must not be pulled down: clipped
     # white would turn flat gray
     if clip_ > 0.08:
@@ -2043,7 +2058,13 @@ def _window_blend(img, frames, rad, lin=None):
         lm = np.clip((bmax - _WIN_LM[0]) / _WIN_LM[1], 0, 1).astype(np.float32)
         lm = cv2.GaussianBlur(lm, (0, 0), sig)[y0 - p0:y0 - p0 + (y1 - y0)]
         vdark = np.clip((0.06 - (best[y0:y1] * k).mean(2)) / 0.04, 0, 1) * np.clip((0.97 - base[y0:y1].max(2)) / 0.05, 0, 1)
-        mm = lm * reg_f[y0:y1] * (1 - grid_f[y0:y1]) * (1 - vdark)
+        # ... but only real dark objects (dark in the bright frame too); backlit black window frames are
+        # flared gray there and must come from the darker layer (black, like the editor)
+        vdark = vdark * np.clip((_WIN_VDARK - bmax[y0 - p0:y0 - p0 + (y1 - y0)]) / 0.15, 0, 1)
+        # grid lines keep the room exposure only where they are white there (white mullions);
+        # black frames are gray/hazy in the bright frame, so they come from the darker layer
+        gw = np.clip((cv2.GaussianBlur(bmax, (0, 0), sig)[y0 - p0:y0 - p0 + (y1 - y0)] - _WIN_GRID_W[0]) / _WIN_GRID_W[1], 0, 1)
+        mm = lm * reg_f[y0:y1] * (1 - grid_f[y0:y1] * gw) * (1 - vdark)
         if ind_f is not None:
             mm = mm * (1 - ind_f[y0:y1])
         m[y0:y1] = mm
@@ -2063,6 +2084,8 @@ def _window_blend(img, frames, rad, lin=None):
         v = np.clip(Yv + (v - Yv) * 1.15, 0, 1)
         out[y0:y1] = img[y0:y1] * (1 - mm[..., None]) + v * mm[..., None]
     _wlog(f'blend: window layer covers {100 * float((m > 0.5).mean()):.2f}% of frame, gain {k:.2f}')
+    if _WIN_FIN > 0:
+        out = _window_finish(out, region, sw, sh, w, h)
     _window_pull.mask = m
     _window_pull.open = reg_f
     if lin is not None:
@@ -2078,13 +2101,65 @@ def _window_blend(img, frames, rad, lin=None):
     return out
 
 
+_WIN_FIN = float(os.environ.get('HSH_WIN_FIN', '1.0'))
+
+
+def _window_finish(out, region, sw, sh, w, h):
+    """Editor-style finish on the windows: a real black point (black frames and mullions go black
+    instead of hazy gray), deeper mid-tones and more colour in the view. Highlights stay as they
+    are, so the white wall around the window is not touched."""
+    r = max(3, sw // 60) | 1
+    ring = cv2.dilate(region.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
+    Wa = cv2.resize(cv2.GaussianBlur(ring.astype(np.float32), (0, 0), r / 4), (w, h), interpolation=cv2.INTER_LINEAR)
+    Wc = cv2.resize(cv2.GaussianBlur(region.astype(np.float32), (0, 0), 2), (w, h), interpolation=cv2.INTER_LINEAR)
+    small = cv2.resize(out, (sw, sh), interpolation=cv2.INTER_AREA).mean(2)[ring > 0]
+    if small.size < 100:
+        return out
+    b = float(np.clip(np.percentile(small, 1.5), 0.0, 0.10)) * _WIN_FIN
+    md = (b + 0.85) / 2
+    xs = [0.0, b, md, 0.85, 1.0]
+    ys = [0.0, 0.6 * b, md - 0.05 * _WIN_FIN, 0.85, 1.0]
+    core = cv2.resize(out, (sw, sh), interpolation=cv2.INTER_AREA).mean(2)[cv2.erode(region.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0]
+    hz = min(float(np.percentile(core, 3)) * 0.45, 0.12) * _WIN_FIN if core.size > 100 else 0.0
+    _wlog(f'blend: window finish black point {b:.2f}, view haze {hz:.2f}')
+    for y0 in range(0, h, 512):
+        y1 = min(h, y0 + 512)
+        x = out[y0:y1]
+        Y = np.maximum(x.mean(2, keepdims=True), 1e-4)
+        Yn = np.interp(Y, xs, ys).astype(np.float32)
+        z = np.clip(x * (Yn / Y), 0, 1)
+        Yz = z.mean(2, keepdims=True)
+        wc = Wc[y0:y1, :, None]
+        if hz > 0.02:
+            # dehaze the view: glare through the glass lifts its blacks; pull them back down
+            Yh = z.mean(2, keepdims=True)
+            Yd = np.clip((Yh - hz) / (1 - hz), 0, 1)
+            Yd = Yh + (Yd - Yh) * wc * np.clip((0.93 - Yh) / 0.1, 0, 1)
+            z = np.clip(z * (Yd / np.maximum(Yh, 1e-4)), 0, 1)
+            Yz = z.mean(2, keepdims=True)
+        sat = 1 + 0.22 * _WIN_FIN * wc
+        z = np.clip(Yz + (z - Yz) * sat, 0, 1)
+        # sky through glass reads teal (green too high): turn it toward a clean blue
+        r_, g_, b_ = z[..., 0], z[..., 1], z[..., 2]
+        cy = ((b_ > g_) & (g_ > r_)).astype(np.float32) * wc[..., 0]
+        z[..., 1] = g_ - 0.30 * _WIN_FIN * (g_ - r_) * cy
+        # crisp view: local contrast (clarity) on the glass only
+        Yz = z.mean(2)
+        bl = cv2.GaussianBlur(Yz, (0, 0), max(2.0, w / 600))
+        dY = (Yz - bl) * 0.45 * _WIN_FIN * wc[..., 0]
+        z = np.clip(z + dY[..., None], 0, 1)
+        a = Wa[y0:y1, :, None]
+        out[y0:y1] = x * (1 - a) + z * a
+    return out
+
+
 # Vanessa's finishing pass (Photoshop on update 20, front exterior): contrast +10, vibrance +10.
 # Measured on her before/after: L* quantiles in -> out, and ~14% more colour (a bit more on
 # muted colours, less on already strong ones).
 _VAN_L_IN = [0, 5.9, 10.6, 23.5, 38.8, 48.6, 56.1, 63.9, 83.5, 91.4, 100]
 _VAN_L_OUT = [0, 3.1, 7.5, 21.2, 36.5, 47.1, 53.3, 60.8, 81.2, 89.4, 100]
 _FIN_EXT = float(os.environ.get('HSH_FINISH_EXT', '1.0'))
-_FIN_INT = float(os.environ.get('HSH_FINISH_INT', '0.6'))
+_FIN_INT = float(os.environ.get('HSH_FINISH_INT', '0.9'))
 
 
 def _contrast_vibrance(img, strength=1.0, strip=512):
