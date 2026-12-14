@@ -3,6 +3,7 @@ import hmac
 import os
 import re
 import secrets
+import threading
 import zipfile
 
 from flask import (Flask, abort, jsonify, redirect, render_template_string, request, Response, send_file,
@@ -13,7 +14,8 @@ from werkzeug.utils import secure_filename
 from dropbox_client import Dropbox, DropboxError
 import raw_io
 from web_assets import CSS, JS, INDEX_HTML, LOGIN_HTML
-from jobs import STATUS_LABELS, JobStore, Worker
+import adjust
+from jobs import STATUS_LABELS, JobStore, Worker, apply_adjustments, write_edit_preview
 
 DATA_DIR = os.environ.get('DATA_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data'))
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -143,6 +145,8 @@ def _public(job, full=False):
     j['save_error'] = job.get('save_error', '')
     j['local_count'] = sum(1 for p in job['photos'] if not p.get('in_dropbox'))
     j['failed'] = job['failed']
+    j['approved_count'] = sum(1 for p in job['photos'] if p.get('approved'))
+    j['applying'] = job.get('applying', '')
     if full:
         j['photos'] = job['photos']
     else:
@@ -254,6 +258,164 @@ def api_delete(jid):
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9._ ,#&'()-]+$")
 
+# ------------------------------------------------------------- QC review --
+# One adjustment at a time (each full-size photo needs a few hundred MB while it is redone),
+# and every change to a job's photo list re-reads the job first so nothing is overwritten.
+_adjust_lock = threading.Lock()
+_job_lock = threading.Lock()
+
+
+def _review_job(jid):
+    job = store.get(jid)
+    if not job:
+        abort(404)
+    if job['status'] != 'review':
+        return job, (jsonify(error='Photos can be adjusted once editing has finished '
+                                   '(and not while they are being sent to Dropbox).'), 409)
+    if job.get('applying'):
+        return job, (jsonify(error='Settings are being applied to all photos; wait a moment.'), 409)
+    return job, None
+
+
+def _photo(job, name):
+    for p in job['photos']:
+        if p['name'] == name:
+            return p
+    abort(404)
+
+
+def _update_photo(jid, name, **fields):
+    with _job_lock:
+        job = store.get(jid)
+        p = _photo(job, name)
+        p.update(fields)
+        store.save(job)
+        return job, p
+
+
+@app.route('/api/jobs/<jid>/photos/<name>/adjust', methods=['POST'])
+def api_adjust(jid, name):
+    job, err = _review_job(jid)
+    if err:
+        return err
+    p = _photo(job, name)
+    if p.get('in_dropbox'):
+        return jsonify(error='This photo is already in Dropbox.'), 409
+    data = request.get_json(force=True, silent=True) or {}
+    with _adjust_lock:
+        try:
+            s = apply_adjustments(store, job, name, data.get('settings') or {})
+        except Exception as e:
+            return jsonify(error=f'Could not apply the changes: {e}'), 500
+    fields = {'adjust': s}
+    if 'approved' in data:
+        fields['approved'] = bool(data['approved'])
+    job, p = _update_photo(jid, name, **fields)
+    return jsonify(photo=p, job=_public(job))
+
+
+@app.route('/api/jobs/<jid>/photos/<name>/approve', methods=['POST'])
+def api_approve(jid, name):
+    job, err = _review_job(jid)
+    if err:
+        return err
+    if _photo(job, name).get('in_dropbox'):
+        return jsonify(error='This photo is already in Dropbox.'), 409
+    data = request.get_json(force=True, silent=True) or {}
+    job, p = _update_photo(jid, name, approved=bool(data.get('approved', True)))
+    return jsonify(photo=p, job=_public(job))
+
+
+@app.route('/api/jobs/<jid>/approve_all', methods=['POST'])
+def api_approve_all(jid):
+    job, err = _review_job(jid)
+    if err:
+        return err
+    with _job_lock:
+        job = store.get(jid)
+        for p in job['photos']:
+            if not p.get('in_dropbox'):
+                p['approved'] = True
+        store.save(job)
+    return jsonify(_public(job, full=True))
+
+
+def _apply_all_worker(jid, settings):
+    try:
+        names = [p['name'] for p in store.get(jid)['photos'] if not p.get('in_dropbox')]
+        for k, name in enumerate(names, 1):
+            with _job_lock:
+                job = store.get(jid)
+                job['applying'] = f'Applying to photo {k} of {len(names)}'
+                store.save(job)
+            with _adjust_lock:
+                try:
+                    s = apply_adjustments(store, job, name, settings)
+                except Exception as e:
+                    print(f'[apply-all] {name}: {e}')
+                    continue
+            _update_photo(jid, name, adjust=s)
+    finally:
+        with _job_lock:
+            job = store.get(jid)
+            if job:
+                job['applying'] = ''
+                store.save(job)
+
+
+@app.route('/api/jobs/<jid>/apply_all', methods=['POST'])
+def api_apply_all(jid):
+    job, err = _review_job(jid)
+    if err:
+        return err
+    data = request.get_json(force=True, silent=True) or {}
+    settings = adjust.clean(data.get('settings') or {})
+    with _job_lock:
+        job = store.get(jid)
+        job['applying'] = 'Starting'
+        store.save(job)
+    threading.Thread(target=_apply_all_worker, args=(jid, settings), daemon=True).start()
+    return jsonify(_public(job))
+
+
+@app.route('/api/jobs/<jid>/send', methods=['POST'])
+def api_send(jid):
+    job, err = _review_job(jid)
+    if err:
+        return err
+    if not (job.get('save_to_dropbox') and job.get('dropbox_dest')):
+        return jsonify(error='This edit has no Dropbox folder to save to; use Download all.'), 400
+    if not any(p.get('approved') and not p.get('in_dropbox') for p in job['photos']):
+        return jsonify(error='Approve at least one photo first.'), 400
+    if not dbx.connected:
+        return jsonify(error='Connect Dropbox first (button at the top).'), 400
+    with _job_lock:
+        job = store.get(jid)
+        job['status'], job['save_error'] = 'send_queued', ''
+        store.save(job)
+    worker.wake.set()
+    return jsonify(_public(job))
+
+
+@app.route('/jobs/<jid>/edit/<name>.jpg')
+def job_edit_image(jid, name):
+    """The untouched edit, at editor size: the browser applies the sliders to it live."""
+    job = store.get(jid)
+    if not job or not _NAME_RE.match(name):
+        abort(404)
+    d = store.dir(jid)
+    p = os.path.join(d, 'preview', f'{name}_edit.jpg')
+    if not os.path.exists(p):  # photos edited before the review step existed
+        src = next((x for x in (os.path.join(d, 'orig', name + '.jpg'), os.path.join(d, 'out', name + '.jpg'))
+                    if os.path.exists(x)), None)
+        if not src:
+            abort(404)
+        import cv2
+        img = cv2.imread(src, cv2.IMREAD_COLOR)
+        write_edit_preview(d, name, cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+        del img
+    return send_file(p, mimetype='image/jpeg', max_age=0)
+
 
 @app.route('/jobs/<jid>/<kind>/<name>.jpg')
 def job_image(jid, kind, name):
@@ -265,7 +427,7 @@ def job_image(jid, kind, name):
     if not os.path.exists(p):
         abort(404)
     return send_file(p, mimetype='image/jpeg', as_attachment=kind == 'full', download_name=name + '.jpg',
-                     max_age=3600)
+                     max_age=0)
 
 
 @app.route('/jobs/<jid>/download.zip')

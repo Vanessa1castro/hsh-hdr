@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HSH Studio · HDR editor</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="topbar">
@@ -30,8 +30,9 @@
       <input id="link" type="url" placeholder="https://www.dropbox.com/scl/fo/…" autocomplete="off">
       <div class="row">
         <div class="grow">
-          <label for="name">Property name <span class="muted">(optional)</span></label>
-          <input id="name" type="text" placeholder="e.g. 1214 Wilder St">
+          <label for="name">Address <span class="muted">(names the photos)</span></label>
+          <input id="name" type="text" placeholder="e.g. 5310 Zelzah Ave">
+          <p class="muted hint">Photos are saved as <b>Address- HsHProd-1</b>, 2, 3… in shooting order. Leave empty to keep the camera file names.</p>
         </div>
         <div>
           <label for="per-set">Brackets per photo</label>
@@ -50,8 +51,9 @@
       </div>
       <div class="row">
         <div class="grow">
-          <label for="up-name">Property name</label>
-          <input id="up-name" type="text" placeholder="e.g. 1214 Wilder St">
+          <label for="up-name">Address <span class="muted">(names the photos)</span></label>
+          <input id="up-name" type="text" placeholder="e.g. 5310 Zelzah Ave">
+          <p class="muted hint">Photos are saved as <b>Address- HsHProd-1</b>, 2, 3… Leave empty to keep the camera file names.</p>
         </div>
         <div>
           <label for="up-per-set">Brackets per photo</label>
@@ -84,6 +86,17 @@
   </div>
   <div id="job-progress" class="progress"><div></div></div>
   <p id="job-dest" class="muted"></p>
+  <div id="review-bar" class="review-bar hidden">
+    <div>
+      <b>Quality check</b>
+      <span id="review-count" class="muted"></span>
+      <p class="muted small-note">Open a photo with <b>Adjust</b> to fix brightness, colour or contrast. Only approved photos go to Dropbox.</p>
+    </div>
+    <div class="review-actions">
+      <button id="approve-all" class="btn">Approve all</button>
+      <button id="send-approved" class="btn primary">Send approved to Dropbox</button>
+    </div>
+  </div>
   <div id="job-failed" class="notice hidden"></div>
   <div id="gallery" class="gallery"></div>
 </main>
@@ -94,6 +107,35 @@
   <p class="viewer-cap" id="viewer-cap"></p>
 </div>
 
-<script src="{{ url_for('static', filename='app.js') }}"></script>
+<div id="editor" class="editor hidden" role="dialog" aria-modal="true" aria-label="Adjust photo">
+  <div class="ed-stage">
+    <div class="ed-top">
+      <button id="ed-prev" class="ed-nav" aria-label="Previous photo">‹</button>
+      <span id="ed-name" class="ed-name"></span>
+      <button id="ed-next" class="ed-nav" aria-label="Next photo">›</button>
+    </div>
+    <div class="ed-canvas-wrap"><canvas id="ed-canvas"></canvas><div id="ed-loading" class="ed-loading">Loading…</div></div>
+    <div class="ed-bottom">
+      <button id="ed-orig" class="btn small dark">Hold to see original</button>
+      <span id="ed-msg" class="ed-msg"></span>
+    </div>
+  </div>
+  <aside class="ed-panel">
+    <div class="ed-panel-head">
+      <h2>Adjust</h2>
+      <button id="ed-close" class="ed-x" aria-label="Close">×</button>
+    </div>
+    <div id="ed-sliders"></div>
+    <div class="ed-buttons">
+      <button id="ed-reset" class="btn">Reset all</button>
+      <button id="ed-all" class="btn">Apply to all photos</button>
+      <button id="ed-save" class="btn">Save</button>
+      <button id="ed-save-approve" class="btn primary">Save &amp; approve</button>
+    </div>
+    <p class="ed-hint muted">Double-click a slider to reset it. Changes are applied to the full-size photo when you save.</p>
+  </aside>
+</div>
+
+<script src="/static/app.js"></script>
 </body>
 </html>

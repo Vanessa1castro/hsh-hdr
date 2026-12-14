@@ -11,6 +11,7 @@ import uuid
 
 import cv2
 
+import adjust
 import pipeline
 import raw_io
 
@@ -21,6 +22,9 @@ STATUS_LABELS = {
     'grouping': 'Sorting brackets',
     'processing': 'Editing photos',
     'saving': 'Saving to Dropbox',
+    'review': 'Ready for review',
+    'send_queued': 'Waiting to send to Dropbox',
+    'sending': 'Sending approved photos to Dropbox',
     'done': 'Done',
     'error': 'Stopped with an error',
 }
@@ -98,12 +102,15 @@ class Worker(threading.Thread):
                 j['status'] = 'queued'
                 j['message'] = 'Resumed after a restart'
                 self.store.save(j)
+            elif j['status'] == 'sending':
+                j['status'] = 'send_queued'
+                self.store.save(j)
         last_cleanup = 0
         while True:
             if time.time() - last_cleanup > 3600:
                 self.cleanup()
                 last_cleanup = time.time()
-            queued = [j for j in self.store.all() if j['status'] == 'queued']
+            queued = [j for j in self.store.all() if j['status'] in ('queued', 'send_queued')]
             if not queued:
                 self.wake.wait(5)
                 self.wake.clear()
@@ -111,10 +118,17 @@ class Worker(threading.Thread):
             job = sorted(queued, key=lambda j: j['created'])[0]
             self.current = job['id']
             try:
-                self.process(job)
+                if job['status'] == 'send_queued':
+                    self.send(job)
+                else:
+                    self.process(job)
             except Exception as e:  # keep the worker alive whatever happens
                 traceback.print_exc()
                 job = self.store.get(job['id']) or job
+                if job.get('status') in ('sending', 'send_queued'):
+                    job['status'], job['save_error'] = 'review', str(e)[:300]
+                    self.store.save(job)
+                    continue
                 if job.get('source') == 'dropbox':  # RAWs can be fetched again on retry
                     shutil.rmtree(os.path.join(self.store.dir(job['id']), 'raw'), ignore_errors=True)
                     os.makedirs(os.path.join(self.store.dir(job['id']), 'raw'), exist_ok=True)
@@ -154,7 +168,7 @@ class Worker(threading.Thread):
     def cleanup(self):
         cutoff = time.time() - self.retention_days * 86400
         for j in self.store.all():
-            if j['created'] < cutoff and j['status'] in ('done', 'error'):
+            if j['created'] < cutoff and j['status'] in ('done', 'error', 'review'):
                 self.store.delete(j['id'])
 
     # ------------------------------------------------------------------------
@@ -169,6 +183,8 @@ class Worker(threading.Thread):
         job and keep the photos on the site instead, so nothing is lost."""
         if not (job['save_to_dropbox'] and job['dropbox_dest']) or job.get('save_error') or photo.get('in_dropbox'):
             return
+        if not photo.get('approved'):  # QC approves each photo before it goes to the client folder
+            return
         local = os.path.join(d, 'out', photo['name'] + '.jpg')
         if not os.path.exists(local):
             return
@@ -181,10 +197,11 @@ class Worker(threading.Thread):
             return
         photo['in_dropbox'] = True
         job['saved_count'] = sum(1 for p in job['photos'] if p.get('in_dropbox'))
-        try:
-            os.remove(local)
-        except OSError:
-            pass
+        for f in (local, os.path.join(d, 'orig', photo['name'] + '.jpg')):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
         zp = os.path.join(d, 'photos.zip')
         if os.path.exists(zp):
             os.remove(zp)
@@ -288,11 +305,11 @@ class Worker(threading.Thread):
                             cv2.cvtColor(before, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 85])
                 cv2.imwrite(os.path.join(d, 'preview', name + '_after.jpg'),
                             cv2.cvtColor(after, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 85])
+                write_edit_preview(d, name, out)
                 del out, before, after
                 photo = {'name': name, 'frames': [os.path.basename(x['path']).split('__')[-1] for x in s],
                          'seconds': round(time.time() - t0)}
                 job['photos'].append(photo)
-                self._save_photo(job, photo, d)
             except Exception as e:
                 traceback.print_exc()
                 job['failed'].append({'name': name, 'error': str(e)[:300]})
@@ -305,17 +322,82 @@ class Worker(threading.Thread):
             self.store.save(job)
             gc.collect()
 
-        # 4. anything edited but not yet in Dropbox (e.g. after a restart) gets one more try
-        for photo in job['photos']:
-            self._save_photo(job, photo, d)
-        self.store.save(job)
-
         # 5. tidy up: RAWs are no longer needed
         shutil.rmtree(raw_dir, ignore_errors=True)
         os.makedirs(raw_dir, exist_ok=True)
-        msg = f"{len(job['photos'])} photos ready"
-        if job['save_to_dropbox'] and job['dropbox_dest'] and not job.get('save_error'):
-            msg += ' · saved to Dropbox'
+        # 4. QC reviews, adjusts and approves each photo; only approved ones go to Dropbox
+        msg = f"{len(job['photos'])} photos ready for review"
         if job['failed']:
             msg += f", {len(job['failed'])} could not be edited"
-        self._set(job, 'done', msg)
+        self._set(job, 'review' if job['photos'] else 'done', msg)
+
+    def send(self, job):
+        """Upload the approved photos to the client's edited folder. The job is re-read before
+        each photo so approvals made on the site meanwhile are not overwritten."""
+        jid = job['id']
+        d = self.store.dir(jid)
+        job['save_error'] = ''
+        self.store.save(job)
+        names = [p['name'] for p in job['photos'] if p.get('approved') and not p.get('in_dropbox')]
+        for k, name in enumerate(names, 1):
+            job = self.store.get(jid)
+            self._set(job, 'sending', f'Sending {k} of {len(names)} to Dropbox')
+            photo = next((p for p in job['photos'] if p['name'] == name), None)
+            if photo:
+                self._save_photo(job, photo, d)
+            if job.get('save_error'):
+                break
+        job = self.store.get(jid)
+        left = sum(1 for p in job['photos'] if not p.get('in_dropbox'))
+        if job.get('save_error'):
+            self._set(job, 'review', 'Could not send to Dropbox')
+        elif left:
+            self._set(job, 'review', f"{job['saved_count']} sent to Dropbox · {left} still to review")
+        else:
+            self._set(job, 'done', f"{job['saved_count']} photos saved to Dropbox")
+
+
+EDIT_PREVIEW_WIDTH = 1600
+
+
+def write_edit_preview(d, name, rgb):
+    """The image the QC editor works on in the browser (same look as the full photo)."""
+    h, w = rgb.shape[:2]
+    sw = min(EDIT_PREVIEW_WIDTH, w)
+    small = cv2.resize(rgb, (sw, max(1, round(h * sw / w))), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(os.path.join(d, 'preview', name + '_edit.jpg'), cv2.cvtColor(small, cv2.COLOR_RGB2BGR),
+                [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
+def apply_adjustments(store, job, name, settings):
+    """Apply QC slider settings to one photo, always starting from the original edit (so
+    adjusting again never stacks on earlier adjustments). Keeps the original in orig/."""
+    d = store.dir(job['id'])
+    out_p = os.path.join(d, 'out', name + '.jpg')
+    orig_p = os.path.join(d, 'orig', name + '.jpg')
+    s = adjust.clean(settings)
+    if not os.path.exists(orig_p):
+        if not s:
+            return s
+        os.makedirs(os.path.dirname(orig_p), exist_ok=True)
+        shutil.copy2(out_p, orig_p)
+    src = cv2.imread(orig_p, cv2.IMREAD_COLOR)
+    if src is None:
+        raise RuntimeError('The edited photo is no longer on the server.')
+    rgb = cv2.cvtColor(src, cv2.COLOR_BGR2RGB)
+    del src
+    res = adjust.apply(rgb, s) if s else rgb
+    tmp = out_p + '.tmp.jpg'
+    cv2.imwrite(tmp, cv2.cvtColor(res, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 95])
+    os.replace(tmp, out_p)
+    h, w = res.shape[:2]
+    pw = min(1200, w)
+    small = cv2.resize(res, (pw, max(1, round(h * pw / w))), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(os.path.join(d, 'preview', name + '_after.jpg'), cv2.cvtColor(small, cv2.COLOR_RGB2BGR),
+                [cv2.IMWRITE_JPEG_QUALITY, 85])
+    zp = os.path.join(d, 'photos.zip')
+    if os.path.exists(zp):
+        os.remove(zp)
+    if not s:  # back to the original: no need to keep a second copy
+        os.remove(orig_p)
+    return s
