@@ -1907,8 +1907,10 @@ def _window_sky(img, sky):
     hue = np.arctan2(b_, a_)
     th = np.deg2rad(-118.0)                       # clear-sky blue (between cyan -135 and violet -95)
     hue_n = hue + 0.85 * np.angle(np.exp(1j * (th - hue)))
-    Cn = np.clip(C * 1.5, C, 40.0)
-    Ln = np.where(L_ > 74, 74 + 0.35 * (L_ - 74), L_)
+    Cn = np.clip(C * 1.2, 16.0, 30.0)
+    lift = float(np.clip(72.0 - before[0], 0, 10)) if before is not None else 0.0
+    Ln = L_ + lift
+    Ln = np.where(Ln > 82, 82 + 0.35 * (Ln - 82), Ln)
     lab[..., 0] = L_ + sk * (Ln - L_)
     lab[..., 1] = a_ + sk * (Cn * np.cos(hue_n) - a_)
     lab[..., 2] = b_ + sk * (Cn * np.sin(hue_n) - b_)
@@ -2007,6 +2009,19 @@ def _window_blend(img, frames, rad, lin=None):
         aiw = cv2.dilate((ai[0] > 0.3).astype(np.uint8), np.ones((5, 5), np.uint8))
         region = region & aiw
     region = cv2.dilate(region, np.ones((3, 3), np.uint8))
+    # whole glass, like the editor: he takes the entire window from the darker photo, not only
+    # the parts that are blown out in the bright one (that left a patchwork of room/window)
+    # the panes are where the bright frame is blown; closing with a large kernel joins the panes
+    # across shaded parts of the view (trees, walls outside) without growing past the outer edge
+    kc = max(5, sw // 14) | 1
+    glass = cv2.morphologyEx(region, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (kc, kc)))
+    ff = glass.copy(); msk = np.zeros((sh + 2, sw + 2), np.uint8)
+    cv2.floodFill(ff, msk, (0, 0), 1)
+    glass = glass | (1 - ff)
+    if ai is not None:
+        glass = glass & cv2.dilate((ai[0] > 0.3).astype(np.uint8), np.ones((3, 3), np.uint8))
+    glass = (glass | region).astype(np.uint8)
+    _wlog(f'blend: whole glass {100 * float(glass.mean()):.2f}% of frame (blown part {100 * float(region.mean()):.2f}%)')
     # 2) the window layer: brightest darker frame whose windows are (almost) not clipped
     best, best_i = frames[-1], len(frames) - 1
     for i_f, f in enumerate(frames[1:], 1):
@@ -2043,6 +2058,11 @@ def _window_blend(img, frames, rad, lin=None):
     grid_f = cv2.resize(cv2.GaussianBlur(grid, (0, 0), 0.7), (w, h), interpolation=cv2.INTER_LINEAR)
     # 3) masks at full resolution
     reg_f = cv2.resize(cv2.GaussianBlur(region.astype(np.float32), (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)
+    solid = cv2.erode(glass, np.ones((3, 3), np.uint8)).astype(np.float32)
+    solid_f = cv2.resize(cv2.GaussianBlur(solid, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)
+    rr_ = max(3, sw // 70) | 1
+    ring_ = cv2.dilate(region.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (rr_, rr_))).astype(np.float32)
+    ring_f = cv2.resize(cv2.GaussianBlur(ring_, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)
     ind_f = None
     if ai is not None:
         ind_ = np.clip((ai[1] - 0.35) / 0.3, 0, 1) * np.clip((0.75 - ai[0]) / 0.3, 0, 1)
@@ -2064,9 +2084,28 @@ def _window_blend(img, frames, rad, lin=None):
         # grid lines keep the room exposure only where they are white there (white mullions);
         # black frames are gray/hazy in the bright frame, so they come from the darker layer
         gw = np.clip((cv2.GaussianBlur(bmax, (0, 0), sig)[y0 - p0:y0 - p0 + (y1 - y0)] - _WIN_GRID_W[0]) / _WIN_GRID_W[1], 0, 1)
-        mm = lm * reg_f[y0:y1] * (1 - grid_f[y0:y1] * gw) * (1 - vdark)
+        # backlit black bars flare to white in the bright frame; the dark bracket tells the truth:
+        # a bar that is dark there is a black bar and comes from the dark bracket (black, like Raj)
+        dl = np.sqrt(np.clip(cv2.GaussianBlur((best[p0:p1] * k).mean(2), (0, 0), sig), 0, 1))[y0 - p0:y0 - p0 + (y1 - y0)]
+        gw = gw * np.clip((dl - 0.45) / 0.15, 0, 1)
+        sf = solid_f[y0:y1]
+        # white trim/sashes between the panes are properly exposed (not blown), light and neutral
+        # in the bright frame: they stay from the room photo (white), only real view is replaced
+        bb = base[y0:y1]
+        bmx = bb.max(2); bmn = bb.min(2)
+        trim = np.clip((bmx - 0.55) / 0.1, 0, 1) * np.clip((0.97 - bmx) / 0.03, 0, 1) * np.clip((0.10 - (bmx - bmn) / np.maximum(bmx, 1e-3)) / 0.05, 0, 1)
+        trim = cv2.GaussianBlur(trim.astype(np.float32), (0, 0), sig)
+        sf = sf * (1 - trim * (1 - reg_f[y0:y1]))
+        lm = np.maximum(lm * reg_f[y0:y1], sf)
+        vdark = vdark * (1 - sf)
+        mm = lm * (1 - grid_f[y0:y1] * gw) * (1 - vdark)
         if ind_f is not None:
             mm = mm * (1 - ind_f[y0:y1])
+        # frame ring: dark window frames right around the glass (flared gray in the bright frame,
+        # black in the dark bracket) take the dark bracket; white walls/trim never do
+        rb = (best[y0:y1] * k).mean(2)
+        fr = ring_f[y0:y1] * np.clip((0.10 - rb) / 0.06, 0, 1) * np.clip((0.75 - base[y0:y1].max(2)) / 0.15, 0, 1)
+        mm = np.maximum(mm, fr)
         m[y0:y1] = mm
         # window layer, rendered like a normal photo of that exposure
         x = best[y0:y1] * k
@@ -2085,7 +2124,7 @@ def _window_blend(img, frames, rad, lin=None):
         out[y0:y1] = img[y0:y1] * (1 - mm[..., None]) + v * mm[..., None]
     _wlog(f'blend: window layer covers {100 * float((m > 0.5).mean()):.2f}% of frame, gain {k:.2f}')
     if _WIN_FIN > 0:
-        out = _window_finish(out, region, sw, sh, w, h)
+        out = _window_finish(out, np.maximum(region, glass), sw, sh, w, h)
     _window_pull.mask = m
     _window_pull.open = reg_f
     if lin is not None:
@@ -2102,6 +2141,9 @@ def _window_blend(img, frames, rad, lin=None):
 
 
 _WIN_FIN = float(os.environ.get('HSH_WIN_FIN', '1.0'))
+_WIN_HAZE = [float(x) for x in os.environ.get('HSH_WIN_HAZE', '0.85,0.25').split(',')]
+_WIN_SAT = float(os.environ.get('HSH_WIN_SAT', '0.8'))
+_WIN_CLAR = float(os.environ.get('HSH_WIN_CLAR', '0.9'))
 
 
 def _window_finish(out, region, sw, sh, w, h):
@@ -2119,8 +2161,23 @@ def _window_finish(out, region, sw, sh, w, h):
     md = (b + 0.85) / 2
     xs = [0.0, b, md, 0.85, 1.0]
     ys = [0.0, 0.6 * b, md - 0.05 * _WIN_FIN, 0.85, 1.0]
-    core = cv2.resize(out, (sw, sh), interpolation=cv2.INTER_AREA).mean(2)[cv2.erode(region.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0]
-    hz = min(float(np.percentile(core, 3)) * 0.45, 0.12) * _WIN_FIN if core.size > 100 else 0.0
+    # local haze map (dark-channel style): glare through glass lifts the darkest colour channel
+    # everywhere in the view. Small dark details (letters on the glass, bars) are skipped by
+    # taking a low percentile over blocks instead of the darkest pixel.
+    osm = cv2.resize(out, (sw, sh), interpolation=cv2.INTER_AREA)
+    dch = osm.min(2)
+    bs = max(5, sw // 50) | 1
+    loc = cv2.morphologyEx(dch, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    loc = cv2.blur(cv2.erode(loc, np.ones((bs // 2 | 1, bs // 2 | 1), np.uint8)), (bs, bs))
+    loc = cv2.GaussianBlur(loc, (0, 0), bs / 2)
+    hzm = np.clip(loc * _WIN_HAZE[0], 0, _WIN_HAZE[1]) * _WIN_FIN
+    hzm_f = cv2.resize(hzm.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    core = osm.mean(2)[cv2.erode(region.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0]
+    hz = float(np.median(hzm[region > 0])) if core.size > 100 else 0.0
+    # after dehazing, open the highlights back up so the view keeps its brightness (Raj's views
+    # are bright and punchy, not darkened): view p97 -> about L 88
+    p97 = float(np.percentile(core, 97)) if core.size > 100 else 0.9
+    wg = float(np.clip(0.88 / max((p97 - hz) / max(1 - hz, 1e-3), 1e-3), 1.0, 1.6))
     _wlog(f'blend: window finish black point {b:.2f}, view haze {hz:.2f}')
     for y0 in range(0, h, 512):
         y1 = min(h, y0 + 512)
@@ -2130,14 +2187,17 @@ def _window_finish(out, region, sw, sh, w, h):
         z = np.clip(x * (Yn / Y), 0, 1)
         Yz = z.mean(2, keepdims=True)
         wc = Wc[y0:y1, :, None]
-        if hz > 0.02:
+        if hz > 0.01:
             # dehaze the view: glare through the glass lifts its blacks; pull them back down
             Yh = z.mean(2, keepdims=True)
-            Yd = np.clip((Yh - hz) / (1 - hz), 0, 1)
-            Yd = Yh + (Yd - Yh) * wc * np.clip((0.93 - Yh) / 0.1, 0, 1)
+            hl = hzm_f[y0:y1, :, None]
+            Yd = np.clip((Yh - hl) / (1 - hl), 0, 1)
+            Yd = Yd * wg
+            Yd = np.where(Yd > 0.85, 0.85 + 0.15 * (1 - np.exp(-(Yd - 0.85) / 0.15)), Yd)
+            Yd = Yh + (Yd - Yh) * wc * np.clip((0.97 - Yh) / 0.06, 0, 1)
             z = np.clip(z * (Yd / np.maximum(Yh, 1e-4)), 0, 1)
             Yz = z.mean(2, keepdims=True)
-        sat = 1 + 0.22 * _WIN_FIN * wc
+        sat = 1 + _WIN_SAT * _WIN_FIN * wc
         z = np.clip(Yz + (z - Yz) * sat, 0, 1)
         # sky through glass reads teal (green too high): turn it toward a clean blue
         r_, g_, b_ = z[..., 0], z[..., 1], z[..., 2]
@@ -2146,7 +2206,7 @@ def _window_finish(out, region, sw, sh, w, h):
         # crisp view: local contrast (clarity) on the glass only
         Yz = z.mean(2)
         bl = cv2.GaussianBlur(Yz, (0, 0), max(2.0, w / 600))
-        dY = (Yz - bl) * 0.45 * _WIN_FIN * wc[..., 0]
+        dY = (Yz - bl) * _WIN_CLAR * _WIN_FIN * wc[..., 0]
         z = np.clip(z + dY[..., None], 0, 1)
         a = Wa[y0:y1, :, None]
         out[y0:y1] = x * (1 - a) + z * a
