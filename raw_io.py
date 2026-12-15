@@ -81,9 +81,41 @@ def _tiff_tags(d, off, endian):
     return tags
 
 
+def _entry(d, off, tag, endian):
+    """(type, count, value-or-offset) of one tag in an IFD, or None."""
+    try:
+        n = struct.unpack(endian + 'H', d[off:off + 2])[0]
+        for k in range(min(n, 1000)):
+            t, typ, cnt, val = struct.unpack(endian + 'HHII', d[off + 2 + 12 * k: off + 14 + 12 * k])
+            if t == tag:
+                return typ, cnt, val
+    except struct.error:
+        pass
+    return None
+
+
+def _clean_str(v):
+    return v.strip().strip('\0').strip() if isinstance(v, str) else ''
+
+
+def _lens_from_exif(t, exif_off, endian):
+    """Lens name: standard LensModel tag, else the Panasonic/Olympus maker note."""
+    ex = _tiff_tags(t, exif_off, endian)
+    lens = _clean_str(ex.get(0xa434))
+    if lens:
+        return lens
+    e = _entry(t, exif_off, 0x927c, endian)
+    if not e:
+        return ''
+    mn = e[2]
+    if t[mn:mn + 9] == b'Panasonic':           # header, then an IFD; offsets from the TIFF start
+        lens = _clean_str(_tiff_tags(t, mn + 12, endian).get(0x51))
+    return lens
+
+
 def read_info(path):
-    """Best-effort metadata: exposure (s), capture time, focal length, make/model."""
-    info = {'exposure': None, 'time': None, 'focal': None, 'model': '', 'make': ''}
+    """Best-effort metadata: exposure (s), capture time, focal length, aperture, make/model, lens."""
+    info = {'exposure': None, 'time': None, 'focal': None, 'model': '', 'make': '', 'lens': '', 'fnumber': None}
     try:
         with open(path, 'rb') as fh:
             d = fh.read(96 * 1024 * 1024)  # EXIF usually sits near the start; some cameras put it further in
@@ -106,6 +138,25 @@ def read_info(path):
         if info['exposure'] and isinstance(iso, int) and iso > 0:
             info['exposure'] = info['exposure'] * iso / 100.0  # brackets may vary ISO, not shutter
         info['focal'] = ex.get(0x920a) if isinstance(ex.get(0x920a), float) else None
+        info['fnumber'] = ex.get(0x829d) if isinstance(ex.get(0x829d), float) else None
+        try:
+            info['lens'] = _lens_from_exif(d, exif_ptr, endian) if isinstance(exif_ptr, int) else ''
+            if not info['lens'] and d[:4] == b'IIU\x00':   # RW2: lens sits in the preview JPEG's EXIF
+                e = _entry(d, off, 0x2e, endian)
+                if e:
+                    j = d[e[2]:e[2] + e[1]]
+                    i = j.find(b'Exif\0\0')
+                    if i >= 0:
+                        t = j[i + 6:]
+                        en = '<' if t[:2] == b'II' else '>'
+                        t0j = _tiff_tags(t, struct.unpack(en + 'I', t[4:8])[0], en)
+                        if isinstance(t0j.get(0x8769), int):
+                            info['lens'] = _lens_from_exif(t, t0j[0x8769], en)
+                            if info['fnumber'] is None:
+                                fn = _tiff_tags(t, t0j[0x8769], en).get(0x829d)
+                                info['fnumber'] = fn if isinstance(fn, float) else None
+        except Exception:
+            pass
         ts = ex.get(0x9003) or t0.get(0x132)
         if isinstance(ts, str):
             try:

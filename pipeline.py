@@ -10,6 +10,7 @@ import os
 import cv2
 import numpy as np
 
+import lenscorr
 import raw_io
 
 # ------------------------------------------------------------------ grouping --
@@ -331,7 +332,9 @@ def _whites(img, lum_q=60):
     return s, m
 
 
-def _lens(img, k1, k2):
+def _lens(img, k1, k2=None):
+    if isinstance(k1, lenscorr.LensProfile):  # lens-database profile (distortion + colour fringes)
+        return k1.undistort(img)
     h, w = img.shape[:2]
     cx, cy = w / 2, h / 2
     R = np.hypot(cx, cy)
@@ -529,7 +532,14 @@ def _verticals(img, max_deg=12, lines_from=None):
 _LENS_PROFILES = {'DC-S1': (-0.1116, 0.0131, 14.0)}
 
 
-def _lens_params(model, focal):
+def _lens_params(model, focal, info=None):
+    """Lens fix for a photo: the lens-database profile for its camera + lens when there is one,
+    else the built-in Panasonic S1 measurement (older behaviour)."""
+    dbp = lenscorr.profile_for(info) if info else None
+    if dbp is not None and (dbp.dist or dbp.tca):
+        return (dbp,)
+    if dbp is not None:          # lens known, but no distortion data for it: nothing to fix
+        return None
     prof = _LENS_PROFILES.get(model)
     if not (prof and focal):
         return None
@@ -538,10 +548,10 @@ def _lens_params(model, focal):
     return k1 * kf, k2 * kf
 
 
-def _finish(fused, model='', focal=None):
+def _finish(fused, model='', focal=None, info=None):
     """Returns (finished image, geometry function to apply the same lens/level fix elsewhere)."""
     img = fused
-    lp = _lens_params(model, focal)
+    lp = _lens_params(model, focal, info)
     if lp:
         img = _lens(img, *lp)
     img = _white_balance(img)
@@ -1294,7 +1304,7 @@ def _process_exterior(frames, items):
     lin = _merge_ext(frames)
     img, xs, ys = _tone_ext(lin)
     del lin
-    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'))
+    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
     if lp:
         img = _lens(img, *lp)
     # white balance: half-way towards neutral stucco/trim (keeps warm sun, removes casts)
@@ -2374,7 +2384,7 @@ def _process_interior(frames, items):
     if lmask is not None and wmask is not None:
         lmask = lmask * (1 - np.clip(cv2.dilate(wmask, np.ones((25, 25), np.uint8)) * 2, 0, 1))
     del lin
-    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'))
+    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
     if lp:
         img = _lens(img, *lp)
         room_s = _lens(room_s, *lp)
@@ -2440,8 +2450,11 @@ def process_set(bracket_set, preview_width=1200):
     items = sorted(bracket_set, key=lambda it: -(it['exposure'] or 0))  # brightest first
     frames = []
     _merge_ext.single_lin = None
+    lensp = lenscorr.profile_for(items[0])
     for it in items:
         lin = raw_io.load_linear(it['path'])
+        if lensp is not None and os.environ.get('HSH_LENS_VIG', '1') != '0':
+            lin = lensp.devignette(lin)  # dark corners, fixed on the RAW light values
         if len(items) == 1:
             # one photo, no brackets: keep the RAW's highlight headroom (bright stucco, sky)
             # instead of clipping it at the 1.6x display exposure
@@ -2493,7 +2506,7 @@ def process_set(bracket_set, preview_width=1200):
     del frames
     gc.collect()
     first = items[0]
-    img, geometry = _finish(fused, first.get('model', ''), first.get('focal'))
+    img, geometry = _finish(fused, first.get('model', ''), first.get('focal'), first)
     del fused
     gc.collect()
     if bright is not None:
