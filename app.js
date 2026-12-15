@@ -33,25 +33,50 @@
   let status = null;
   async function refresh() {
     try { status = await api('/api/status'); } catch { return; }
-    const pill = $('#dbx-pill');
-    if (!status.dropbox_configured) {
-      pill.className = 'pill'; pill.textContent = 'Dropbox not set up'; pill.onclick = null;
-    } else if (status.dropbox_connected) {
-      if (pill.dataset.armed) { renderJobs(status.jobs); if (current) loadJob(current, true); return; }
-      pill.className = 'pill ok'; pill.textContent = 'Dropbox connected';
-      pill.title = status.dropbox_account + ' · click to disconnect';
-      pill.onclick = async () => {
-        if (pill.dataset.armed) { await api('/api/dropbox/disconnect', { method: 'POST' }); delete pill.dataset.armed; refresh(); return; }
-        pill.dataset.armed = '1'; pill.textContent = 'Click again to disconnect';
-        setTimeout(() => { delete pill.dataset.armed; refresh(); }, 4000);
-      };
-    } else {
-      pill.className = 'pill action'; pill.textContent = 'Connect Dropbox';
-      pill.onclick = () => { location.href = '/dropbox/connect'; };
-    }
+    renderPills(status.accounts || []);
+    updateCompany();
     renderJobs(status.jobs);
     if (current) loadJob(current, true);
   }
+
+  // one pill per company Dropbox (HSH, CR8LA): connect, or click twice to disconnect
+  function renderPills(accounts) {
+    const box = $('#dbx-pills');
+    for (const a of accounts) {
+      let pill = box.querySelector(`[data-acct="${a.id}"]`);
+      if (!pill) {
+        if (!box.querySelector('[data-acct]')) box.innerHTML = '';
+        pill = document.createElement('span'); pill.dataset.acct = a.id; box.appendChild(pill);
+      }
+      if (pill.dataset.armed) continue;
+      if (!a.configured) {
+        pill.className = 'pill'; pill.textContent = `${a.label}: Dropbox not set up`; pill.onclick = null;
+      } else if (a.connected) {
+        pill.className = 'pill ok'; pill.textContent = `${a.label} Dropbox ✓`;
+        pill.title = a.account_name + ' · click to disconnect';
+        pill.onclick = async () => {
+          if (pill.dataset.armed) { await api('/api/dropbox/disconnect', { method: 'POST', body: JSON.stringify({ account: a.id }) });
+            delete pill.dataset.armed; refresh(); return; }
+          pill.dataset.armed = '1'; pill.textContent = `Disconnect ${a.label}?`;
+          setTimeout(() => { delete pill.dataset.armed; refresh(); }, 4000);
+        };
+      } else {
+        pill.className = 'pill action'; pill.textContent = `Connect ${a.label}`; pill.title = '';
+        pill.onclick = () => { location.href = `/dropbox/connect?account=${a.id}`; };
+      }
+    }
+  }
+  const TAGS = { hsh: 'HsHProd', cr8la: 'CR8LA' };
+  const company = () => ($('input[name=company]:checked') || {}).value || 'hsh';
+  function updateCompany() {
+    const c = company(), a = (status?.accounts || []).find(x => x.id === c);
+    $$('.tag-name').forEach(el => { el.textContent = TAGS[c] || 'HsHProd'; });
+    const label = c === 'cr8la' ? 'CR8LA' : 'HSH';
+    $('#company-hint').textContent = a && !a.connected ? `Connect the ${label} Dropbox first (button at the top)` : `Uses the ${label} Dropbox`;
+  }
+  try { const saved = localStorage.getItem('hsh-company'); if (saved) { const r = $(`input[name=company][value="${saved}"]`); if (r) r.checked = true; } } catch {}
+  $$('input[name=company]').forEach(r => r.onchange = () => { try { localStorage.setItem('hsh-company', company()); } catch {} updateCompany(); });
+  updateCompany();
 
   function renderJobs(jobs) {
     const el = $('#jobs');
@@ -63,7 +88,7 @@
         j.status === 'review' ? `Ready for review · ${j.approved_count} of ${j.photo_count} approved` : (j.message || j.status_label);
       return `<a class="job-card" href="#/job/${j.id}">
         <div class="thumb" ${thumb}>${j.cover ? '' : esc(j.status_label)}</div>
-        <div class="info"><h3>${esc(j.name)}</h3>
+        <div class="info"><h3>${esc(j.name)}${j.account && j.account !== 'hsh' ? ` <span class="co-tag">${esc(j.account_label)}</span>` : ''}</h3>
           <div class="status ${j.status}">${esc(line)} · ${ago(j.created)}</div>${progress}</div></a>`;
     }).join('');
   }
@@ -75,7 +100,7 @@
     try {
       const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({
         source: 'dropbox', link: $('#link').value, name: $('#name').value,
-        per_set: +$('#per-set').value, save_to_dropbox: $('#save-dbx').checked }) });
+        per_set: +$('#per-set').value, save_to_dropbox: $('#save-dbx').checked, account: company() }) });
       msg.textContent = 'Started.'; $('#link').value = ''; $('#name').value = '';
       location.hash = `#/job/${j.id}`;
     } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
@@ -104,7 +129,7 @@
     btn.disabled = true; bar.classList.remove('hidden');
     try {
       const job = await api('/api/jobs', { method: 'POST', body: JSON.stringify({
-        source: 'upload', name: $('#up-name').value, per_set: +$('#up-per-set').value }) });
+        source: 'upload', name: $('#up-name').value, per_set: +$('#up-per-set').value, account: company() }) });
       const total = picked.reduce((a, f) => a + f.size, 0); let sent = 0;
       for (let i = 0; i < picked.length; i++) {
         const fd = new FormData(); fd.append('files', picked[i]);
@@ -160,7 +185,7 @@
     const toSend = local.filter(p => p.approved).length;
     $('#send-approved').classList.toggle('hidden', !canSend);
     $('#send-approved').disabled = !toSend || !!j.applying;
-    $('#send-approved').textContent = toSend ? `Send ${toSend} approved to Dropbox` : 'Send approved to Dropbox';
+    $('#send-approved').textContent = toSend ? `Send ${toSend} approved to ${j.account_label} Dropbox` : `Send approved to ${j.account_label} Dropbox`;
     $('#approve-all').disabled = local.every(p => p.approved) || !!j.applying;
     $('#job-progress div').style.width = `${pct(j)}%`;
     $('#job-zip').classList.toggle('hidden', !j.local_count);
@@ -168,8 +193,8 @@
     $('#job-retry').classList.toggle('hidden', !(j.status === 'error' || (j.status === 'done' && j.save_error)));
     $('#job-dest').textContent = !j.dropbox_dest || !j.save_to_dropbox ? '' :
       j.save_error ? `Could not save to Dropbox, so the photos are kept here (use Download all). Reason: ${j.save_error}` :
-      j.status === 'review' && !j.saved_count ? `Approved photos will be saved to Dropbox: ${j.dropbox_dest}/` :
-      `${j.saved_count} of ${j.sets_total || j.photo_count} saved to Dropbox: ${j.dropbox_dest}/`;
+      j.status === 'review' && !j.saved_count ? `Approved photos will be saved to the ${j.account_label} Dropbox: ${j.dropbox_dest}/` :
+      `${j.saved_count} of ${j.sets_total || j.photo_count} saved to the ${j.account_label} Dropbox: ${j.dropbox_dest}/`;
     const failed = $('#job-failed');
     failed.classList.toggle('hidden', !j.failed.length);
     failed.textContent = j.failed.length ? `Could not edit: ${j.failed.map(f => f.name).join(', ')}` : '';

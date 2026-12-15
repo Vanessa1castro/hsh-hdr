@@ -39,7 +39,7 @@ class JobStore:
     def dir(self, jid):
         return os.path.join(self.root, jid)
 
-    def create(self, name, source, link='', per_set=0, save_to_dropbox=True, address=''):
+    def create(self, name, source, link='', per_set=0, save_to_dropbox=True, address='', account='hsh'):
         jid = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:6]
         d = self.dir(jid)
         for sub in ('raw', 'out', 'preview'):
@@ -49,7 +49,7 @@ class JobStore:
                'status': 'receiving' if source == 'upload' else 'queued', 'message': '',
                'created': time.time(), 'updated': time.time(), 'raw_count': 0,
                'sets_total': 0, 'sets_done': 0, 'photos': [], 'failed': [], 'dropbox_dest': '',
-               'saved_count': 0, 'error': '', 'address': address or ''}
+               'saved_count': 0, 'error': '', 'address': address or '', 'account': account or 'hsh'}
         self.save(job)
         return job
 
@@ -90,7 +90,8 @@ class Worker(threading.Thread):
     def __init__(self, store, dropbox, retention_days=14):
         super().__init__(daemon=True)
         self.store = store
-        self.dbx = dropbox
+        # one Dropbox per company: {'hsh': Dropbox, 'cr8la': Dropbox}; a single client also works
+        self.accounts = dropbox if isinstance(dropbox, dict) else {'hsh': dropbox}
         self.retention_days = retention_days
         self.wake = threading.Event()
         self.current = None
@@ -172,6 +173,10 @@ class Worker(threading.Thread):
                 self.store.delete(j['id'])
 
     # ------------------------------------------------------------------------
+    def _dbx(self, job):
+        """The Dropbox of the company this edit belongs to."""
+        return self.accounts.get(job.get('account') or 'hsh') or self.accounts['hsh']
+
     def _set(self, job, status, message=''):
         job['status'] = status
         job['message'] = message
@@ -189,7 +194,7 @@ class Worker(threading.Thread):
         if not os.path.exists(local):
             return
         try:
-            self.dbx.upload(local, f"{job['dropbox_dest']}/{photo['name']}.jpg")
+            self._dbx(job).upload(local, f"{job['dropbox_dest']}/{photo['name']}.jpg")
         except Exception as e:
             traceback.print_exc()
             job['save_error'] = str(e)[:300]
@@ -216,7 +221,7 @@ class Worker(threading.Thread):
         infos = {}
         if job['source'] == 'dropbox':
             self._set(job, 'downloading', 'Listing files')
-            files = [f for f in self.dbx.list_link(job['link']) if raw_io.is_raw(f['name'])]
+            files = [f for f in self._dbx(job).list_link(job['link']) if raw_io.is_raw(f['name'])]
             if not files:
                 raise RuntimeError('No RAW files found in that Dropbox folder.')
             job['raw_count'] = len(files)
@@ -224,7 +229,7 @@ class Worker(threading.Thread):
             for i, f in enumerate(files, 1):
                 local = os.path.join(raw_dir, f['path'].strip('/').replace('/', '__'))
                 remote[local] = (f['path'], f['size'])
-                self.dbx.download_link_head(job['link'], f['path'], head)
+                self._dbx(job).download_link_head(job['link'], f['path'], head)
                 infos[local] = raw_io.read_info(head)
                 if i % 10 == 0 or i == len(files):
                     self._set(job, 'downloading', f'Reading RAW info {i} of {len(files)}')
@@ -236,7 +241,7 @@ class Worker(threading.Thread):
                 # read the whole file, take the info, and delete it again so the disk stays free
                 rp, size = remote[local]
                 self._set(job, 'downloading', f'Reading RAW info (full file) {k} of {len(missing)}')
-                self.dbx.download_link_file(job['link'], rp, local)
+                self._dbx(job).download_link_file(job['link'], rp, local)
                 infos[local] = raw_io.read_info(local)
                 if infos[local]['exposure'] is None:  # no exposure tag at all: use the RAW's brightness
                     infos[local]['exposure'] = raw_io.quick_brightness(local) or None
@@ -251,7 +256,7 @@ class Worker(threading.Thread):
                                                       if raw_io.is_raw(x)})
             if job['save_to_dropbox'] and not job['dropbox_dest']:
                 try:
-                    meta = self.dbx.link_metadata(job['link'])
+                    meta = self._dbx(job).link_metadata(job['link'])
                     if meta.get('path_lower'):
                         job['dropbox_dest'] = meta['path_lower'].rstrip('/') + '/edited'
                     else:
@@ -284,7 +289,7 @@ class Worker(threading.Thread):
             first = os.path.splitext(os.path.basename(s[0]['path']))[0].split('__')[-1]
             # HSH delivery name when an address was given ("5310 Zelzah Ave- HsHProd-7"),
             # numbered in shooting order; otherwise the camera file name
-            name = f"{job['address']}- HsHProd-{i}" if job.get('address') else first + '_HDR'
+            name = f"{job['address']}- {name_tag(job.get('account'))}-{i}" if job.get('address') else first + '_HDR'
             if name in done_names:
                 continue
             self._set(job, 'processing', f'Editing photo {i} of {len(sets)}')
@@ -297,7 +302,7 @@ class Worker(threading.Thread):
                                        f'({need // 2**20} MB needed, {free // 2**20} MB free). Delete old jobs and try again.')
                 for it in s:  # fetch this photo's brackets from Dropbox
                     if it['path'] in remote and not os.path.exists(it['path']):
-                        self.dbx.download_link_file(job['link'], remote[it['path']][0], it['path'])
+                        self._dbx(job).download_link_file(job['link'], remote[it['path']][0], it['path'])
                 out, before, after = pipeline.process_set(s)
                 cv2.imwrite(os.path.join(d, 'out', name + '.jpg'), cv2.cvtColor(out, cv2.COLOR_RGB2BGR),
                             [cv2.IMWRITE_JPEG_QUALITY, 95])
@@ -355,6 +360,14 @@ class Worker(threading.Thread):
             self._set(job, 'review', f"{job['saved_count']} sent to Dropbox · {left} still to review")
         else:
             self._set(job, 'done', f"{job['saved_count']} photos saved to Dropbox")
+
+
+# company tag in delivery names: "5310 Zelzah Ave- HsHProd-7" / "... - CR8LA-7"
+NAME_TAGS = {'hsh': os.environ.get('NAME_TAG_HSH', 'HsHProd'), 'cr8la': os.environ.get('NAME_TAG_CR8LA', 'CR8LA')}
+
+
+def name_tag(account):
+    return NAME_TAGS.get(account or 'hsh', NAME_TAGS['hsh'])
 
 
 EDIT_PREVIEW_WIDTH = 1600

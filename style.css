@@ -195,3 +195,15 @@ input:focus, select:focus { outline: 2px solid var(--accent-soft); border-color:
   .editor { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; }
   .ed-panel { border-left: 0; border-top: 1px solid #2e2e2b; }
 }
+
+/* two company Dropboxes */
+.pills { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.company { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.company-label { font-weight: 600; font-size: 14px; margin-right: 4px; }
+.seg { position: relative; margin: 0; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: inline-block; padding: 6px 16px; border-radius: 99px; border: 1px solid var(--line, #ddd); font-weight: 600; font-size: 14px; background: var(--card); }
+.seg input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.company-hint { font-size: 13px; }
+.co-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 99px; background: #e8e3ff; color: #4b3aa8; vertical-align: middle; }

@@ -10,7 +10,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><span class="mark">HSH</span><span class="brand-sub">Studio</span></a>
   <div class="top-right">
-    <span id="dbx-pill" class="pill">Dropbox…</span>
+    <span id="dbx-pills" class="pills"><span class="pill">Dropbox…</span></span>
     <a class="link" href="/logout">Sign out</a>
   </div>
 </header>
@@ -25,6 +25,13 @@
       </div>
     </div>
 
+    <div class="company" role="radiogroup" aria-label="Company">
+      <span class="company-label">Company</span>
+      <label class="seg"><input type="radio" name="company" value="hsh" checked><span>HSH</span></label>
+      <label class="seg"><input type="radio" name="company" value="cr8la"><span>CR8LA</span></label>
+      <span id="company-hint" class="muted company-hint">Uses the HSH Dropbox</span>
+    </div>
+
     <div class="tab-body" data-body="dropbox">
       <label for="link">Dropbox folder with the RAW brackets</label>
       <input id="link" type="url" placeholder="https://www.dropbox.com/scl/fo/…" autocomplete="off">
@@ -32,7 +39,7 @@
         <div class="grow">
           <label for="name">Address <span class="muted">(names the photos)</span></label>
           <input id="name" type="text" placeholder="e.g. 5310 Zelzah Ave">
-          <p class="muted hint">Photos are saved as <b>Address- HsHProd-1</b>, 2, 3… in shooting order. Leave empty to keep the camera file names.</p>
+          <p class="muted hint">Photos are saved as <b>Address- <span class="tag-name">HsHProd</span>-1</b>, 2, 3… in shooting order. Leave empty to keep the camera file names.</p>
         </div>
         <div>
           <label for="per-set">Brackets per photo</label>
@@ -53,7 +60,7 @@
         <div class="grow">
           <label for="up-name">Address <span class="muted">(names the photos)</span></label>
           <input id="up-name" type="text" placeholder="e.g. 5310 Zelzah Ave">
-          <p class="muted hint">Photos are saved as <b>Address- HsHProd-1</b>, 2, 3… Leave empty to keep the camera file names.</p>
+          <p class="muted hint">Photos are saved as <b>Address- <span class="tag-name">HsHProd</span>-1</b>, 2, 3… Leave empty to keep the camera file names.</p>
         </div>
         <div>
           <label for="up-per-set">Brackets per photo</label>

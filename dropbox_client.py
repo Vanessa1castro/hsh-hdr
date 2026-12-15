@@ -18,8 +18,9 @@ class DropboxError(Exception):
 
 
 class Dropbox:
-    def __init__(self, data_dir, app_key, app_secret):
-        self.path = os.path.join(data_dir, 'dropbox.json')
+    def __init__(self, data_dir, app_key, app_secret, account=''):
+        # HSH keeps the original file name (existing sign-in stays valid); others get their own
+        self.path = os.path.join(data_dir, f'dropbox_{account}.json' if account else 'dropbox.json')
         self.app_key = app_key or ''
         self.app_secret = app_secret or ''
         self._access = None

@@ -39,8 +39,21 @@ app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
                   PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 30, MAX_CONTENT_LENGTH=None)
 
 store = JobStore(DATA_DIR)
-dbx = Dropbox(DATA_DIR, os.environ.get('DROPBOX_APP_KEY'), os.environ.get('DROPBOX_APP_SECRET'))
-worker = Worker(store, dbx, retention_days=int(os.environ.get('KEEP_DAYS', '14')))
+# One Dropbox per company. Both can use the same Dropbox app (key/secret); CR8LA may also have
+# its own app via DROPBOX_APP_KEY_CR8LA / DROPBOX_APP_SECRET_CR8LA.
+_KEY, _SECRET = os.environ.get('DROPBOX_APP_KEY'), os.environ.get('DROPBOX_APP_SECRET')
+ACCOUNTS = {
+    'hsh': Dropbox(DATA_DIR, _KEY, _SECRET),
+    'cr8la': Dropbox(DATA_DIR, os.environ.get('DROPBOX_APP_KEY_CR8LA') or _KEY,
+                     os.environ.get('DROPBOX_APP_SECRET_CR8LA') or _SECRET, account='cr8la'),
+}
+ACCOUNT_LABELS = {'hsh': 'HSH', 'cr8la': 'CR8LA'}
+dbx = ACCOUNTS['hsh']
+worker = Worker(store, ACCOUNTS, retention_days=int(os.environ.get('KEEP_DAYS', '14')))
+
+
+def _account(value):
+    return value if value in ACCOUNTS else 'hsh'
 worker.start()
 
 
@@ -108,29 +121,41 @@ def _redirect_uri():
 
 @app.route('/dropbox/connect')
 def dropbox_connect():
-    if not dbx.configured:
+    acct = _account(request.args.get('account'))
+    d = ACCOUNTS[acct]
+    if not d.configured:
         return ('Add DROPBOX_APP_KEY and DROPBOX_APP_SECRET in Railway first.', 400)
     state = secrets.token_urlsafe(16)
-    session['dbx_state'] = state
-    return redirect(dbx.auth_url(_redirect_uri(), state))
+    session['dbx_state'], session['dbx_account'] = state, acct
+    # force_reapprove + the account chooser so the second company can sign in with its own login
+    return redirect(d.auth_url(_redirect_uri(), state) + '&force_reapprove=true')
 
 
 @app.route('/dropbox/callback')
 def dropbox_callback():
+    acct = _account(session.pop('dbx_account', 'hsh'))
     if request.args.get('state') != session.pop('dbx_state', None):
         return ('Dropbox sign-in expired. Go back and click "Connect Dropbox" again.', 400)
     if request.args.get('error'):
         return redirect('/?dropbox=cancelled')
     try:
-        dbx.finish_auth(request.args.get('code', ''), _redirect_uri())
+        ACCOUNTS[acct].finish_auth(request.args.get('code', ''), _redirect_uri())
     except DropboxError as e:
         return (str(e), 400)
+    me = ACCOUNTS[acct].account_name
+    for other, d in ACCOUNTS.items():
+        if other != acct and me and d.connected and d.account_name == me:
+            ACCOUNTS[acct].disconnect()
+            return (f'That is the same Dropbox account already connected as {ACCOUNT_LABELS[other]} ({me}). '
+                    f'Sign out of Dropbox in this browser (or use a private window), then click '
+                    f'"Connect {ACCOUNT_LABELS[acct]}" again and sign in with the {ACCOUNT_LABELS[acct]} account.', 400)
     return redirect('/?dropbox=connected')
 
 
 @app.route('/api/dropbox/disconnect', methods=['POST'])
 def dropbox_disconnect():
-    dbx.disconnect()
+    data = request.get_json(force=True, silent=True) or {}
+    ACCOUNTS[_account(data.get('account') or request.args.get('account'))].disconnect()
     return jsonify(ok=True)
 
 
@@ -140,6 +165,8 @@ def _public(job, full=False):
     j = {k: job[k] for k in ('id', 'name', 'source', 'status', 'message', 'created', 'raw_count',
                              'sets_total', 'sets_done', 'dropbox_dest', 'saved_count', 'error',
                              'save_to_dropbox')}
+    j['account'] = job.get('account') or 'hsh'
+    j['account_label'] = ACCOUNT_LABELS.get(j['account'], j['account'])
     j['status_label'] = STATUS_LABELS.get(job['status'], job['status'])
     j['photo_count'] = len(job['photos'])
     j['save_error'] = job.get('save_error', '')
@@ -156,8 +183,11 @@ def _public(job, full=False):
 
 @app.route('/api/status')
 def api_status():
+    accounts = [{'id': k, 'label': ACCOUNT_LABELS[k], 'configured': d.configured, 'connected': d.connected,
+                 'account_name': d.account_name} for k, d in ACCOUNTS.items()]
     return jsonify(dropbox_configured=dbx.configured, dropbox_connected=dbx.connected,
-                   dropbox_account=dbx.account_name, jobs=[_public(j) for j in store.all()[:60]])
+                   dropbox_account=dbx.account_name, accounts=accounts,
+                   jobs=[_public(j) for j in store.all()[:60]])
 
 
 _LINK_RE = re.compile(r'^https://(www\.)?dropbox\.com/', re.I)
@@ -177,25 +207,29 @@ def api_create():
     source = data.get('source', 'dropbox')
     per_set = int(data.get('per_set') or 0)
     name = (data.get('name') or '').strip()[:120]
-    # the address the team types names the photos: "<address>- HsHProd-<n>.jpg"
+    # the address the team types names the photos: "<address>- HsHProd-<n>.jpg" (CR8LA: "- CR8LA-<n>")
     address = _clean_address(name)
+    acct = _account(data.get('account'))
+    label = ACCOUNT_LABELS[acct]
     if source == 'dropbox':
         link = (data.get('link') or '').strip()
         if not _LINK_RE.match(link):
             return jsonify(error='Paste a Dropbox folder link (it starts with https://www.dropbox.com/).'), 400
-        if not dbx.connected:
-            return jsonify(error='Connect Dropbox first (button at the top).'), 400
-        if not name:
-            try:
-                name = dbx.link_metadata(link).get('name', '')
-            except DropboxError as e:
-                return jsonify(error=f'Dropbox could not open that link: {e}'), 400
+        d = ACCOUNTS[acct]
+        if not d.connected:
+            return jsonify(error=f'Connect the {label} Dropbox first (button at the top).'), 400
+        try:
+            meta = d.link_metadata(link)
+        except DropboxError as e:
+            return jsonify(error=f'The {label} Dropbox could not open that link. Check the link, or whether it '
+                                 f'belongs to the other company. ({e})'), 400
+        name = name or meta.get('name', '')
         job = store.create(name or 'Dropbox folder', 'dropbox', link=link, per_set=per_set,
-                           save_to_dropbox=data.get('save_to_dropbox', True), address=address)
+                           save_to_dropbox=data.get('save_to_dropbox', True), address=address, account=acct)
         worker.wake.set()
     else:
         job = store.create(name or 'Uploaded RAWs', 'upload', per_set=per_set, save_to_dropbox=False,
-                           address=address)
+                           address=address, account=acct)
     return jsonify(_public(job))
 
 
@@ -387,8 +421,9 @@ def api_send(jid):
         return jsonify(error='This edit has no Dropbox folder to save to; use Download all.'), 400
     if not any(p.get('approved') and not p.get('in_dropbox') for p in job['photos']):
         return jsonify(error='Approve at least one photo first.'), 400
-    if not dbx.connected:
-        return jsonify(error='Connect Dropbox first (button at the top).'), 400
+    acct = _account(job.get('account'))
+    if not ACCOUNTS[acct].connected:
+        return jsonify(error=f'Connect the {ACCOUNT_LABELS[acct]} Dropbox first (button at the top).'), 400
     with _job_lock:
         job = store.get(jid)
         job['status'], job['save_error'] = 'send_queued', ''
