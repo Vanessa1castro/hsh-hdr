@@ -237,6 +237,34 @@ def load_linear(path):
         return _load_embedded_jpeg(path)
 
 
+def thumbnail(path, max_bytes=8 * 1024 * 1024):
+    """Small grey picture from the camera's embedded preview JPEG (works on the first few MB of
+    a RAW, as downloaded for grouping). None if there is none."""
+    try:
+        with open(path, 'rb') as fh:
+            d = fh.read(max_bytes)
+    except OSError:
+        return None
+    i = 0
+    best = None
+    while True:
+        i = d.find(b'\xff\xd8\xff', i)
+        if i < 0:
+            break
+        j = d.find(b'\xff\xd9', i)
+        chunk = d[i:(j + 2) if j > 0 else len(d)]
+        im = cv2.imdecode(np.frombuffer(chunk, np.uint8), cv2.IMREAD_REDUCED_GRAYSCALE_4) if len(chunk) > 2000 else None
+        if im is not None and im.shape[1] >= 120 and (best is None or im.shape[1] > best.shape[1]):
+            best = im
+            if im.shape[1] >= 300:
+                break
+        i += 3
+    if best is None:
+        return None
+    w = 256
+    return cv2.resize(best, (w, max(1, round(best.shape[0] * w / best.shape[1]))), interpolation=cv2.INTER_AREA)
+
+
 def quick_brightness(path):
     """Cheap exposure proxy when EXIF is missing: mean raw level."""
     try:

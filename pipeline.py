@@ -16,6 +16,25 @@ import raw_io
 # ------------------------------------------------------------------ grouping --
 
 
+def same_view(a, b):
+    """True if two preview thumbnails (grey, 256 px wide) show the same view at different
+    exposures, False if not, None if it cannot tell. Compares edges of log-brightness (does not
+    care about exposure) and how far they are shifted."""
+    if a is None or b is None:
+        return None
+
+    def prep(g):
+        g = g.astype(np.float32) / 255.0
+        valid = cv2.erode(((g > 0.03) & (g < 0.95)).astype(np.float32), np.ones((3, 3), np.uint8))
+        lg = np.log(np.clip(g, 0.01, 1))
+        return np.hypot(cv2.Sobel(lg, cv2.CV_32F, 1, 0), cv2.Sobel(lg, cv2.CV_32F, 0, 1)) * valid
+    A, B = prep(a), prep(b)
+    if A.shape != B.shape:
+        B = cv2.resize(B, (A.shape[1], A.shape[0]))
+    (dx, dy), resp = cv2.phaseCorrelate(A, B, cv2.createHanningWindow((A.shape[1], A.shape[0]), cv2.CV_32F))
+    return bool(np.hypot(dx, dy) < 5.0 and resp > 0.05)
+
+
 def group_brackets(paths, per_set=0, gap_s=8.0, infos=None):
     """Split RAW files into bracket sets.
 
@@ -35,19 +54,33 @@ def group_brackets(paths, per_set=0, gap_s=8.0, infos=None):
     if any(it['exposure'] is None for it in items):
         for it in items:  # fall back to raw brightness as the exposure proxy
             it['exposure'] = raw_io.quick_brightness(it['path']) or 1.0
+    thumbs = {}
+
+    def thumb(it):
+        if it['path'] not in thumbs:
+            thumbs[it['path']] = raw_io.thumbnail(it['path'])
+        return thumbs[it['path']]
+
     sets = [[items[0]]]
     for it in items[1:]:
         cur = sets[-1]
         prev = cur[-1]
         pause = (it['time'] - prev['time']).total_seconds() if (it['time'] and prev['time']) else 0
         e_new, e_last = it['exposure'] or 1, prev['exposure'] or 1
-        repeated = any(abs(np.log(e_new / (o['exposure'] or 1))) < 0.18 for o in cur)
+        # brackets differ by at least ~half a stop; single shots on auto exposure meter almost the same
+        repeated = any(abs(np.log(e_new / (o['exposure'] or 1))) < 0.35 for o in cur)
+        # brackets show the same view; separate photos taken seconds apart do not (that merge
+        # is what doubled the roof on single-shot construction jobs)
+        other_view = False
+        if pause <= gap_s and not repeated:
+            sv = same_view(thumb(prev), thumb(it))
+            other_view = sv is False
         # brackets run in one direction (bright->dark or dark->bright); a reversal starts a new set
         reversed_ = False
         if len(cur) >= 2 and pause > 2:  # shots fired within 2 s belong together in any order
             d_prev = np.sign(np.log(e_last / (cur[-2]['exposure'] or 1)))
             reversed_ = np.sign(np.log(e_new / e_last)) != d_prev
-        if pause > gap_s or repeated or reversed_ or len(cur) >= 9:
+        if pause > gap_s or repeated or reversed_ or other_view or len(cur) >= 9:
             sets.append([it])
         else:
             cur.append(it)
@@ -60,28 +93,93 @@ def _srgb_gamma(x):
     return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(np.maximum(x, 0), 1 / 2.4) - 0.055)
 
 
-def _align(frames):
-    ref = frames[len(frames) // 2]
+def _align_ecc(ref, f):
+    """Old method: translation only, found at quarter size. Returns the 2x3 warp (f -> ref) or None."""
     rg = cv2.resize(cv2.cvtColor(ref, cv2.COLOR_RGB2GRAY), None, fx=0.25, fy=0.25)
+    g = cv2.resize(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), None, fx=0.25, fy=0.25)
+    g = g * (np.median(rg) / max(np.median(g), 1e-4))
+    warp = np.eye(2, 3, dtype=np.float32)
+    try:
+        _, warp = cv2.findTransformECC(np.clip(rg, 0, 1).astype(np.float32),
+                                       np.clip(g, 0, 1).astype(np.float32), warp,
+                                       cv2.MOTION_TRANSLATION,
+                                       (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-5), None, 5)
+    except cv2.error:
+        return None
+    warp[:, 2] *= 4
+    if np.abs(warp[:, 2]).max() > 0.3 and np.abs(warp[:, 2]).max() < 200:
+        # ECC gives ref->f; invert to f->ref like the feature method
+        return cv2.invertAffineTransform(warp)
+    return None
+
+
+def _feat_gray(img, scale):
+    """Grey version for matching across exposures: brightness evened out, local contrast boosted."""
+    g = cv2.resize(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY), None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    valid = (g > 0.02) & (g < 0.97)            # blown and black areas have no reliable detail
+    med = float(np.median(g[valid])) if valid.sum() > 1000 else float(np.median(g))
+    g = np.clip(g * (0.45 / max(med, 1e-4)), 0, 1)
+    g8 = (g * 255).astype(np.uint8)
+    g8 = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8)).apply(g8)
+    return g8, cv2.erode(valid.astype(np.uint8) * 255, np.ones((5, 5), np.uint8))
+
+
+def _align_features(ref, f):
+    """Shift + rotation + tiny zoom between two brackets from matched points (ORB + RANSAC).
+    Returns the 2x3 warp (f -> ref) at full size, or None when it is not trustworthy."""
+    h, w = ref.shape[:2]
+    scale = min(1.0, 1600.0 / w)
+    a, ma = _feat_gray(ref, scale)
+    b, mb = _feat_gray(f, scale)
+    orb = cv2.ORB_create(nfeatures=6000, scaleFactor=1.2, nlevels=8, fastThreshold=10)
+    ka, da = orb.detectAndCompute(a, ma)
+    kb, db = orb.detectAndCompute(b, mb)
+    if da is None or db is None or len(ka) < 50 or len(kb) < 50:
+        return None
+    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(db, da, k=2)
+    good = [m for m, n in (p for p in pairs if len(p) == 2) if m.distance < 0.8 * n.distance]
+    if len(good) < 40:
+        return None
+    src = np.float32([kb[m.queryIdx].pt for m in good])
+    dst = np.float32([ka[m.trainIdx].pt for m in good])
+    M, inl = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=2.0,
+                                         maxIters=4000, confidence=0.995)
+    if M is None or inl is None:
+        return None
+    n_in = int(inl.sum())
+    rot = float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
+    zoom = float(np.hypot(M[0, 0], M[1, 0]))
+    shift = float(np.hypot(M[0, 2], M[1, 2])) / scale
+    if n_in < 40 or n_in < 0.2 * len(good) or abs(rot) > 3 or abs(zoom - 1) > 0.03 or shift > 0.06 * w:
+        return None
+    M = M.astype(np.float32).copy()
+    M[:, 2] /= scale
+    _align.last = f'{n_in} points, shift {shift:.1f}px, rotation {rot:.2f}deg'
+    return M
+
+
+def _align(frames):
+    """Line up every bracket with the middle one. Matched points first (handles a slightly
+    turned or moved camera), the old translation-only method as a backup."""
+    ref = frames[len(frames) // 2]
+    h, w = ref.shape[:2]
     out = []
     for f in frames:
         if f is ref:
             out.append(f)
             continue
-        g = cv2.resize(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), None, fx=0.25, fy=0.25)
-        g = g * (np.median(rg) / max(np.median(g), 1e-4))
-        warp = np.eye(2, 3, dtype=np.float32)
+        _align.last = ''
+        M = None
         try:
-            _, warp = cv2.findTransformECC(np.clip(rg, 0, 1).astype(np.float32),
-                                           np.clip(g, 0, 1).astype(np.float32), warp,
-                                           cv2.MOTION_TRANSLATION,
-                                           (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-5), None, 5)
+            M = _align_features(ref, f)
         except cv2.error:
-            pass
-        warp[:, 2] *= 4
-        if np.abs(warp[:, 2]).max() > 0.3 and np.abs(warp[:, 2]).max() < 200:
-            f = cv2.warpAffine(f, warp, (f.shape[1], f.shape[0]),
-                               flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REFLECT)
+            M = None
+        how = 'points'
+        if M is None:
+            M, how = _align_ecc(ref, f), 'fallback'
+        if M is not None and (np.abs(M[:, 2]).max() > 0.3 or abs(M[0, 1]) > 1e-4):
+            print(f'[align] bracket moved: {_align.last or how}')
+            f = cv2.warpAffine(f, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         out.append(f)
     return out
 
@@ -1024,6 +1122,31 @@ def _is_exterior(items):
     return 0 < e < 0.02
 
 
+_GHOST = [float(x) for x in os.environ.get('HSH_GHOST', '0.45,0.012').split(',')]
+
+
+def _ghost_map(sa, sb, scale_a, scale_b, full_shape):
+    """Where two brackets disagree although both are well exposed, something moved between the
+    shots (leaves in the wind, a person, a car). Returns a soft 0..1 map at full size, or None."""
+    if _GHOST[0] <= 0:
+        return None
+    va, vb = sa.max(2), sb.max(2)
+    la = _srgb_lin(sa).mean(2) * scale_a
+    lb = _srgb_lin(sb).mean(2) * scale_b
+    valid = (va < 0.88) & (va > 0.08) & (vb > 0.03) & (vb < 0.95)
+    d = np.abs(np.log(la + 1e-4) - np.log(lb + 1e-4))
+    mot = (valid & (d > _GHOST[0])).astype(np.uint8)
+    mot = cv2.morphologyEx(mot, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))   # drop single-pixel noise
+    frac = float(mot.mean())
+    if frac < 0.0005:
+        return None
+    r = max(3, int(sa.shape[1] * _GHOST[1])) | 1
+    g = cv2.dilate(mot, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r))).astype(np.float32)
+    g = cv2.GaussianBlur(g, (0, 0), r / 3)
+    print(f'[merge] movement between brackets on {100 * frac:.1f}% of the photo -> taken from one bracket')
+    return cv2.resize(np.clip(g * 1.5, 0, 1), (full_shape[1], full_shape[0]), interpolation=cv2.INTER_LINEAR)
+
+
 def _merge_ext(frames):
     """Per-pixel HDR merge (no blurred masks -> no halos). Returns linear light."""
     frames = sorted(frames, key=lambda f: -float(f.mean()))
@@ -1046,6 +1169,9 @@ def _merge_ext(frames):
         # take a pixel from the darker bracket well before it is fully blown: near bulbs the
         # red channel clips first and the glow turns cyan/blue in the bright frame
         wgt = np.clip((clip - 0.62) / 0.22, 0, 1)[..., None]
+        gm = _ghost_map(sm[k - 1], sm[k], scale / max(r, 1.0), scale, out.shape[:2])
+        if gm is not None:  # moving leaves/people: one bracket only there, never a mix of two
+            wgt = np.maximum(wgt, gm[..., None])
         out = out * (1 - wgt) + _srgb_lin(frames[k]) * scale * wgt
         clip = np.where(wgt[..., 0] > 0.5, frames[k].max(2), np.minimum(clip, 0.4))
     return out
@@ -1300,6 +1426,34 @@ def _colour_nr(img, strip=512):
     return out
 
 
+_GREEN = [float(x) for x in os.environ.get('HSH_EXT_GREEN', '1.6,0.9').split(',')]
+
+
+def _foliage(img):
+    """Editor-style greens on exteriors: lawns, hedges and trees richer and a little deeper
+    (Raj's hedges have ~2.5x the colour of a plain RAW). Only green hues are touched, so cream or
+    yellow stucco, sky, wood and neutral surfaces stay as they are."""
+    gain, dark = _GREEN
+    if gain <= 1.0 and dark >= 1.0:
+        return img
+    out = np.empty_like(img)
+    h = img.shape[0]
+    for y0 in range(0, h, 512):
+        y1 = min(h, y0 + 512)
+        lab = cv2.cvtColor(np.clip(img[y0:y1], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+        L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+        C = np.hypot(A, B)
+        hue = np.degrees(np.arctan2(B, A))                                  # green ~ 100-170 deg
+        w = np.clip((hue - 100) / 15, 0, 1) * np.clip((180 - hue) / 15, 0, 1)
+        w = w * np.clip((C - 3) / 6, 0, 1) * np.clip((92 - L) / 10, 0, 1)    # not neutrals, not glare
+        k = 1 + (gain - 1) * w / (1 + np.maximum(C - 25, 0) / 25)           # already-rich greens less
+        lab[..., 1] = A * k
+        lab[..., 2] = B * k
+        lab[..., 0] = L * (1 - (1 - dark) * w)
+        out[y0:y1] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    return out
+
+
 def _process_exterior(frames, items):
     lin = _merge_ext(frames)
     img, xs, ys = _tone_ext(lin)
@@ -1315,6 +1469,7 @@ def _process_exterior(frames, items):
     gwb = gwb * np.array([1.0, 1.0, 0.975])
     img = np.clip(img * (gwb / gwb.mean()).astype(np.float32)[None, None, :], 0, 1)
     img = _color_ext(img, xs, ys)
+    img = _foliage(img)
     img = _colour_nr(img)
     # HSH exterior finish (Vanessa's Photoshop pass on update 9: brightness +2, contrast +3)
     if _EXT_FINISH:
