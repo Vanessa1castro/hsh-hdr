@@ -1328,7 +1328,7 @@ def _sky_mask(img):
     return core, info
 
 
-def _sky_alpha(img, core):
+def _sky_alpha(img, core, solid_tex=0.01):
     """Soft, natural matte: open sky = 1, leaves/branches partially see-through by how much
     sky shows in each pixel (no hard cut-out edge). Also returns the old sky colour field."""
     h, w = img.shape[:2]
@@ -1359,11 +1359,41 @@ def _sky_alpha(img, core):
     lab = cv2.cvtColor(sm, cv2.COLOR_RGB2LAB)
     colourful = np.clip((np.hypot(lab[..., 1], lab[..., 2]) - 14) / 10, 0, 1) * (lab[..., 2] > -6)
     alpha = alpha * near * ramp * (1 - colourful)
+    if solid_tex > 0.01:
+        # windows: the open sky reaches as far as bright, smooth pixels connect to it (stopped
+        # by the outline of anything in front of it)
+        gx = cv2.Sobel(Y, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(Y, cv2.CV_32F, 0, 1, ksize=3)
+        M = ((Y > Ys - 0.05) & (np.hypot(gx, gy) < 0.06)).astype(np.uint8) | (c > 0.5).astype(np.uint8)
+        nM, lM = cv2.connectedComponents(M, connectivity=4)
+        hit = np.unique(lM[(c > 0.5) & (M > 0)])
+        hit = hit[hit > 0]
+        c = np.maximum(c, np.isin(lM, hit).astype(np.float32))
+        _sky_alpha.grown = c
+        # bright smooth patches enclosed by something else (washed-out faces of a rooftop unit,
+        # a sign) are that object, not sky: they stay solid. Small gaps between leaves still
+        # show the sky.
+        st_ = cv2.connectedComponentsWithStats(M, connectivity=4)[2]
+        big = np.zeros(nM, bool); big[1:] = st_[1:, cv2.CC_STAT_AREA] > 120
+        big[hit] = False
+        # ...but patches brighter than the sky around them are blown-out sky (no data), not an object
+        cnt = np.bincount(lM.ravel(), minlength=nM).astype(np.float32)
+        dY = np.bincount(lM.ravel(), weights=(Ys - Y).ravel(), minlength=nM) / np.maximum(cnt, 1)
+        big &= dY > -0.03
+        enc = cv2.dilate(big[lM].astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32)
+        alpha = alpha * (1 - cv2.GaussianBlur(enc, (0, 0), 1.0))
     alpha = np.maximum(alpha, cv2.GaussianBlur(c, (0, 0), 1.5))
     # big smooth bright things that are not the sky (a white roof/fascia) stay as they are
     tex = cv2.blur(np.abs(Y - cv2.GaussianBlur(Y, (0, 0), 1.5)), (15, 15))
     solid = ((tex < 0.01) & (c < 0.5) & (Y > 0.5) & (Y < Ys - 0.08)).astype(np.uint8)
     solid = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((15, 15), np.uint8))
+    if solid_tex > 0.01:
+        # windows: things standing in front of the sky (rooftop units, signs, walls) are solid
+        # even with some texture of their own; leaves are much busier and green
+        s2 = ((tex < solid_tex) & (c < 0.5) & (Y > 0.35) & (Y < Ys - 0.06) & (lab[..., 1] > -6)).astype(np.uint8)
+        s2 = cv2.morphologyEx(s2, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+        # out to its own edge (the edge pixels are busy, but still darker than the sky)
+        s2 = cv2.dilate(s2, np.ones((7, 7), np.uint8)) & (Y < Ys - 0.03) & (c < 0.5)
+        solid = np.maximum(solid, s2.astype(np.uint8))
     alpha *= 1 - cv2.GaussianBlur(solid.astype(np.float32), (0, 0), 2)
     # bring to full size following the fine detail of leaves and fronds
     alpha = cv2.resize(alpha.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
@@ -1635,6 +1665,9 @@ def _scene_labels(img, sw, sh, W=1024):
         lg -= lg.max(0, keepdims=True)
         pr = np.exp(lg); pr /= pr.sum(0, keepdims=True)
         out = pr[list(_SEG_OUT)].sum(0); ind = pr[list(_SEG_IN)].sum(0)
+        # sky or any outside view (the glass itself is often labelled 'window'), for the sky fill
+        _scene_labels.sky = cv2.resize(np.maximum(pr[2], out), (sw, sh), interpolation=cv2.INTER_LINEAR)
+        _scene_labels.sky_only = cv2.resize(pr[2], (sw, sh), interpolation=cv2.INTER_LINEAR)
         del lg, pr
         g = cv2.resize(cv2.cvtColor(np.clip(img, 0, 1).astype(np.float32), cv2.COLOR_RGB2GRAY), (sw, sh), interpolation=cv2.INTER_AREA)
         res = []
@@ -2072,8 +2105,8 @@ def _window_sky(img, sky):
     hue = np.arctan2(b_, a_)
     th = np.deg2rad(-118.0)                       # clear-sky blue (between cyan -135 and violet -95)
     hue_n = hue + 0.85 * np.angle(np.exp(1j * (th - hue)))
-    Cn = np.clip(C * 1.2, 16.0, 30.0)
-    lift = float(np.clip(72.0 - before[0], 0, 10)) if before is not None else 0.0
+    Cn = np.clip(C * 1.25, 24.0, 40.0)
+    lift = float(np.clip(66.0 - before[0], 0, 8)) if before is not None else 0.0
     Ln = L_ + lift
     Ln = np.where(Ln > 82, 82 + 0.35 * (Ln - 82), Ln)
     lab[..., 0] = L_ + sk * (Ln - L_)
@@ -2264,6 +2297,9 @@ def _window_blend(img, frames, rad, lin=None):
         lm = np.maximum(lm * reg_f[y0:y1], sf)
         vdark = vdark * (1 - sf)
         mm = lm * (1 - grid_f[y0:y1] * gw) * (1 - vdark)
+        nc = getattr(_window_blend, 'noclip', None)
+        if nc is not None and nc.shape[:2] == (h, w):
+            mm = mm * (1 - nc[y0:y1])   # sensor-white (one-shot) pixels: no data, sky fill later
         if ind_f is not None:
             mm = mm * (1 - ind_f[y0:y1])
         # frame ring: dark window frames right around the glass (flared gray in the bright frame,
@@ -2589,12 +2625,655 @@ def _process_interior(frames, items):
             img = _clean_lights(img, np.clip(mg, 0, 1))
         except Exception:
             pass
-    if wopen is not None:
+    try:
+        img = _window_sky_fill(img, geometry)
+    except Exception as e:
+        _wlog(f'window sky fill failed: {e}')
+    if wopen is not None and not getattr(_window_sky_fill, 'tint', False):
         try:
             img = _window_sky(img, np.clip(geometry(np.repeat(wopen[..., None], 3, 2))[..., 0], 0, 1))
         except Exception as e:
             _wlog(f'window sky failed: {e}')
     return img, geometry
+
+
+def _single_raw_frames(frames, items, sl, clipped=None):
+    """One RAW, no brackets: make two darker 'brackets' from the RAW itself so the window step
+    can use the highlight detail the sensor kept. Pixels the sensor clipped stay white in all of
+    them (marked blown), so they never turn into flat grey; the sky fill handles those."""
+    if clipped is None:  # fallback: each channel clips at its own level after white balance
+        cmax = sl.reshape(-1, 3).max(0)
+        clipped = (sl >= cmax[None, None, :] * 0.985).any(2)
+    # grow the clipped areas a little: their edges are partly clipped and tinted
+    clipped = cv2.dilate(clipped.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    e0 = items[0].get('exposure') or 1.0
+    out_f, out_i = list(frames), list(items)
+    for f in (2.5, 6.5):
+        x = np.clip(_srgb_gamma(np.clip(sl / f, 0, 1)), 0, 1).astype(np.float32)
+        x[clipped] = 1.0
+        out_f.append(x)
+        out_i.append(dict(items[0], exposure=e0 / f, synthetic=True))
+    _window_blend.noclip = cv2.GaussianBlur(clipped.astype(np.float32), (0, 0), 1.5)
+    print(f'[single] one RAW: made 2 darker versions from it; sensor-clipped {100 * float(clipped.mean()):.1f}% of the photo')
+    return out_f, out_i
+
+
+_SKYFILL = os.environ.get('HSH_WIN_SKYFILL', '1') != '0'
+
+
+def _window_sky_fill(img, geometry):
+    """Window skies that are still pure white (no detail anywhere, e.g. one-shot photos) get a
+    natural sky, like the editor does. Only where the AI says 'sky' and the pixels are white and
+    flat; trees, buildings and frames in the view are kept."""
+    h, w = img.shape[:2]
+    geo_lab = geometry                        # labels come from before the lens/level fix...
+    if getattr(_window_sky_fill, 'one_shot', False) and getattr(_scene_labels, 'sky', None) is None:
+        swl = 1500; shl = int(round(swl * h / w))
+        _scene_labels(img, swl, shl)          # labels of the finished photo: no geometry needed
+        geo_lab = lambda o: o
+    sky_p = getattr(_scene_labels, 'sky', None)
+    if not _SKYFILL or sky_p is None:
+        return img
+    sw = sky_p.shape[1]; sh = sky_p.shape[0]
+    sp = geo_lab(np.repeat(cv2.resize(sky_p, (w, h), interpolation=cv2.INTER_LINEAR)[..., None], 3, 2))[..., 0]
+    sp = cv2.resize(sp, (sw, sh), interpolation=cv2.INTER_AREA)
+    sm = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
+    mn = sm.min(2)
+    flat = cv2.blur(np.abs(mn - cv2.blur(mn, (5, 5))), (9, 9))
+    so = getattr(_scene_labels, 'sky_only', None)
+    if so is not None:
+        so = geo_lab(np.repeat(cv2.resize(so, (w, h), interpolation=cv2.INTER_LINEAR)[..., None], 3, 2))[..., 0]
+        so = cv2.resize(so, (sw, sh), interpolation=cv2.INTER_AREA)
+    # white + flat + labelled sky. Bracketed photos: strict 'sky' label (a sunlit white building
+    # outside is 'outside' but not sky; real views were recovered from the darker brackets).
+    # One-shot photos: any outside view, since there the white is known to carry no data.
+    if getattr(_window_sky_fill, 'tint', False):
+        return _window_sky_tint(img, geometry, sp, sm, sw, sh)
+    one_shot = getattr(_window_blend, 'noclip', None) is not None
+    lab_p = sp if (one_shot or so is None) else so
+    cand = (lab_p > 0.5) & (mn > 0.88) & (flat < 0.012)
+    # one-shot photos: pixels the camera recorded as pure white are known exactly (no data there,
+    # whatever grey they came out after toning)
+    nc = getattr(_window_blend, 'noclip', None)
+    ncf = None
+    if nc is not None:
+        ncf = geometry(np.repeat(cv2.resize(nc, (w, h), interpolation=cv2.INTER_LINEAR)[..., None], 3, 2))[..., 0]
+        nc_s = cv2.resize(ncf, (sw, sh), interpolation=cv2.INTER_AREA)
+        # camera-white areas count as sky only ABOVE the view: per column, above the first real
+        # view content (trees, cars, buildings - mid-tones, not the dark window bars). The white
+        # ground/pavement below the view is never filled with sky.
+        clip_s = nc_s > 0.6
+        view = sp > 0.5
+        content = view & ~clip_s & (mn > 0.12) & (sm.max(2) < 0.85)
+        # thin things (door/window frames, rails, letters on the glass) are not 'view': keep only
+        # solid areas of real content (a band of trees, cars, buildings)
+        kk = max(5, sw // 120) | 1
+        content = cv2.morphologyEx(content.astype(np.uint8), cv2.MORPH_OPEN, np.ones((kk, kk), np.uint8)) > 0
+        has = content.any(0)
+        first = np.where(has, content.argmax(0), -1)
+        rows = np.arange(sh)[:, None]
+        above = (rows < first[None, :]) & has[None, :]
+        cand = cand | (clip_s & view & above)
+    if one_shot:
+        # one-shot photos: replace the window's whole sky like the editor does (pale or white
+        # sky that is bright, smooth and sky-coloured), not only the pure-white part
+        # pale sky is still a little blue (blue above red); grey/white metal or roofs are not
+        bluish = sm[..., 2] >= sm[..., 0] + 0.03
+        pale = (sp > 0.5) & (mn > 0.45) & (flat < 0.02) & bluish
+        core = cand | pale
+        if ncf is not None and getattr(_window_sky_fill, 'synth', False):
+            # darker versions of the RAW were blended into the windows: their sky can come out
+            # flat grey-teal, and the AI is less sure of it. Smooth sky-coloured view is sky.
+            # (camera-white dots left in it are smoothed away before judging it)
+            smd = cv2.medianBlur((np.clip(sm, 0, 1) * 255).astype(np.uint8), 5).astype(np.float32) / 255
+            mnd = smd.min(2)
+            fld = cv2.blur(np.abs(mnd - cv2.blur(mnd, (5, 5))), (9, 9))
+            bld = smd[..., 2] >= smd[..., 0] + 0.03
+            core = core | ((sp > 0.25) & bld & (fld < 0.02) & (mnd > 0.3))
+        if so is not None:
+            # sky the AI is sure about and that is smooth and sky-coloured, even if darker or
+            # tinted (cyan/teal from the darker versions of the RAW)
+            core = core | ((so > 0.6) & bluish & (flat < 0.02) & (mn > 0.2))
+        # holes in the AI's window area (a white patch it was unsure about) that are bright and
+        # smooth, and enclosed by the window, are sky too
+        vw = (sp > 0.5).astype(np.uint8)
+        holes = np.zeros((sh, sw), bool)
+        nv, lv, sv, _ = cv2.connectedComponentsWithStats(vw)
+        for i in range(1, nv):
+            x, y, ww_, hh_, ar = sv[i]
+            if ar < sw * sh * 0.001:
+                continue
+            sub = np.pad((lv[y:y + hh_, x:x + ww_] == i).astype(np.uint8), 1)
+            ff = sub.copy()
+            cv2.floodFill(ff, np.zeros((sub.shape[0] + 2, sub.shape[1] + 2), np.uint8), (0, 0), 1)
+            hol = (1 - ff)[1:-1, 1:-1].astype(bool)
+            if hol.sum() < 0.4 * ar:          # real holes inside one window, not a whole wall
+                holes[y:y + hh_, x:x + ww_] |= hol
+        core = core | (holes & (mn > 0.6) & (flat < 0.02) & bluish)
+        sp = np.maximum(sp, holes.astype(np.float32))
+        if ncf is not None:
+            # camera-white pixels inside the window view carry no detail: always part of the sky
+            win_s = cv2.dilate((sp > 0.5).astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+            core = core | ((nc_s > 0.5) & (sp > 0.2) & win_s)
+        # a window view sits inside its frame: white areas running off the side or bottom edge of
+        # the photo (an out-of-focus door, a wall edge) are not a view, whatever the AI says
+        vv = ((sp > 0.5) | core).astype(np.uint8)
+        nv2, lv2 = cv2.connectedComponents(vv)
+        edge = np.concatenate([lv2[:, 0], lv2[:, -1], lv2[-1, :]])
+        cntb = np.bincount(edge, minlength=nv2)
+        bad = np.zeros(nv2, bool); bad[1:] = cntb[1:] > 0.05 * sh
+        if os.environ.get('HSH_SKYFILL_DEBUG'):
+            print('[skyfill] core %.4f pale %.4f cand %.4f so>0.6 %s bad %d' % (core.mean(), pale.mean(), cand.mean(),
+                  None if so is None else round(float((so > 0.6).mean()), 4), int(bad.sum())))
+        if os.environ.get('HSH_SKYFILL_DEBUG'):
+            for i_ in np.nonzero(bad)[0]:
+                ys_, xs_ = np.nonzero(lv2 == i_)
+                print('[skyfill] edge comp', i_, 'x %.2f-%.2f y %.2f-%.2f' % (xs_.min() / sw, xs_.max() / sw, ys_.min() / sh, ys_.max() / sh), len(ys_))
+        if bad.any():
+            badm = bad[lv2]
+            core = core & ~badm
+            sp = np.where(badm, 0.0, sp).astype(np.float32)
+        if os.environ.get('HSH_SKYFILL_DUMP'):
+            np.savez(os.environ['HSH_SKYFILL_DUMP'], cand=cand, pale=pale, holes=holes, sp=sp, mn=mn,
+                     nc=(nc_s if ncf is not None else np.zeros_like(sp)), sm=sm)
+        out_ = _window_sky_replace(img, core, np.maximum(sp, (core > 0).astype(np.float32)), sw, sh)
+        if out_ is not None:
+            return out_
+    cand = cand.astype(np.uint8)
+    n, lab_, st, _ = cv2.connectedComponentsWithStats(cand)
+    keep = np.zeros_like(cand)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] > sw * sh * 0.0005:
+            keep[lab_ == i] = 1
+    if keep.sum() == 0:
+        return img
+    # reach the pane edges (their last pixels are bright but not perfectly flat), then let the
+    # pixels' own brightness decide: near-white rims take the sky, dark frames/mullions don't
+    # grow only through bright pixels, so a dark frame stops it (never onto the wall outside)
+    bright = (mn > 0.70).astype(np.uint8)
+    if ncf is not None:
+        bright = bright | (nc_s > 0.3).astype(np.uint8)
+    grow = keep.copy()
+    for _ in range(8):
+        grow = cv2.dilate(grow, np.ones((3, 3), np.uint8)) & bright
+    ys, xs = np.nonzero(grow)
+    x0, x1 = int(xs.min() * w / sw), min(w, int((xs.max() + 1) * w / sw))
+    y0, y1 = int(ys.min() * h / sh), min(h, int((ys.max() + 1) * h / sh))
+    soft = cv2.GaussianBlur(grow.astype(np.float32), (0, 0), 1.0)
+    a = cv2.resize(soft, (w, h), interpolation=cv2.INTER_LINEAR)[y0:y1, x0:x1]
+    wgt = np.clip((img[y0:y1, x0:x1].min(2) - 0.70) / 0.15, 0, 1)
+    if ncf is not None:
+        wgt = np.maximum(wgt, np.clip(ncf[y0:y1, x0:x1], 0, 1))
+    a = a * wgt
+    sky = _load_sky(max(8, y1 - y0), max(8, x1 - x0), 1)
+    # a window shows a slice of sky: a bit lighter near the horizon, like the real thing
+    sky = np.clip(sky * 0.96 + 0.04, 0, 1)
+    out = img.copy()
+    out[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - a[..., None]) + sky * a[..., None]
+    print(f'[window] white window sky filled on {100 * float(keep.mean()):.2f}% of the photo')
+    return out
+
+
+SKY_TINT_LAB = tuple(float(x) for x in os.environ.get('HSH_SKY_TINT', '73,-4,-35').split(','))
+
+
+def _clean_view(img, geometry, lin, op, sw, sh):
+    """Window openings rebuilt from the RAW itself: exposure set so the brightest real detail
+    (not the clipped sky) sits just under white, a gentle film-like curve, a little more colour.
+    Returned already lens/level corrected (geometry) and composited into img."""
+    h, w = img.shape[:2]
+    m = op > 0.5
+    # an "opening" running off the side of the photo is a bright door edge or wall, not a window
+    nb, lb_ = cv2.connectedComponents(m.astype(np.uint8))
+    side = np.unique(np.concatenate([lb_[:, 0], lb_[:, -1]]))
+    side = side[side > 0]
+    if side.size:
+        sidem = np.isin(lb_, side)
+        m &= ~sidem
+        op = op * m
+        # the window recovery may have left a grey patch on such a white door edge: even it out
+        try:
+            sg = geometry(np.repeat(sidem[..., None].astype(np.float32), 3, 2))[..., 0][:h, :w] > 0.5
+            # (plus the bright part of the same edge around it)
+            Lall = img.mean(2)
+            sg = (cv2.dilate(sg.astype(np.uint8), np.ones((61, 61), np.uint8)) > 0) & ((Lall > 0.6) | sg)
+            ys_, xs_ = np.nonzero(sg)
+            if len(ys_):
+                y0_, y1_ = ys_.min(), ys_.max() + 1; x0_, x1_ = xs_.min(), xs_.max() + 1
+                cr = img[y0_:y1_, x0_:x1_]; sgc = sg[y0_:y1_, x0_:x1_]
+                Lc = cr.mean(2)
+                hi = float(np.percentile(Lc[sgc], 90))
+                bad = sgc & (Lc < hi - 0.025)
+                bad = cv2.dilate(bad.astype(np.uint8), np.ones((15, 15), np.uint8)) & sgc
+                if bad.any():
+                    f_ = 4
+                    small = cv2.resize((np.clip(cr, 0, 1) * 255).astype(np.uint8), None, fx=1 / f_, fy=1 / f_, interpolation=cv2.INTER_AREA)
+                    bs = cv2.resize(bad.astype(np.uint8), (small.shape[1], small.shape[0]), interpolation=cv2.INTER_NEAREST)
+                    fix = cv2.inpaint(small, bs, 7, cv2.INPAINT_TELEA)
+                    fix = cv2.resize(fix, (cr.shape[1], cr.shape[0]), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255
+                    bm = cv2.GaussianBlur(bad.astype(np.float32), (0, 0), 3)[..., None]
+                    img = img.copy()
+                    img[y0_:y1_, x0_:x1_] = cr * (1 - bm) + fix * bm
+                    _wlog('window sky tint: grey patch on a white door edge evened out')
+        except Exception as e:
+            _wlog(f'window sky tint: door edge fix skipped ({e})')
+    if m.sum() < 1000:
+        raise RuntimeError('no opening')
+    mx = lin.max(2)
+    top = float(mx[::4, ::4].max())
+    vals = mx[m][::7]
+    # brightest real detail: just under where the sensor clipped
+    real = vals[vals < top * 0.97]
+    ref = float(np.percentile(real, 97)) if real.size > 100 else top
+    g = float(os.environ.get('HSH_VIEW_EXP', '0.92')) / max(ref, 1e-4)
+    v = np.clip(lin * g, 0, None)
+    # soft shoulder so near-white stays smooth (no hard clipping edges)
+    v = v / (1 + 0.25 * v)
+    v = v * 1.25
+    v = np.clip(v, 0, 1) ** (1 / 2.2)
+    # gentle S-curve and colour
+    # open the shadows a little (palm undersides, trunks in shade), then a gentle S-curve
+    v = v ** float(os.environ.get('HSH_VIEW_SHADOW', '0.8'))
+    # contrast of the view (QC asked for about +5 on the palms over the first version)
+    v = np.clip(0.5 + (v - 0.5) * float(os.environ.get('HSH_VIEW_CONTRAST', '1.12')), 0, 1)
+    lab = cv2.cvtColor(v.astype(np.float32), cv2.COLOR_RGB2LAB)
+    sat = float(os.environ.get('HSH_VIEW_SAT', '1.3'))
+    lab[..., 1] *= sat; lab[..., 2] *= sat
+    v = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    # a clean, slightly soft window like an editor's (no grain or jaggy leaf edges)
+    ys0, xs0 = np.nonzero(m)
+    y0c, y1c = max(0, ys0.min() - 20), ys0.max() + 21; x0c, x1c = max(0, xs0.min() - 20), xs0.max() + 21
+    vc = v[y0c:y1c, x0c:x1c].astype(np.float32)
+    dd = max(5, int(round(w / 1000))) | 1
+    vc = cv2.bilateralFilter(vc, dd, 0.06, dd)
+    v = v.astype(np.float32); v[y0c:y1c, x0c:x1c] = vc
+    vg = geometry(v.astype(np.float32))
+    mg = geometry(np.repeat(op[..., None].astype(np.float32), 3, 2))[..., 0]
+    vg = vg[:h, :w]; mg = mg[:h, :w]
+    # the opening, a hair inside its edge, feathered (the frame stays from the room photo)
+    mb = (mg > 0.5).astype(np.uint8)
+    # fill every hole inside an opening (palms, trunks, rooftop units the recovery left out):
+    # the whole view comes from the RAW, so nothing half-processed shows through
+    ff = mb.copy(); hh_, ww_ = ff.shape
+    fmask = np.zeros((hh_ + 2, ww_ + 2), np.uint8)
+    inv = (1 - ff).astype(np.uint8)
+    cv2.floodFill(inv, fmask, (0, 0), 0)          # outside of everything -> 0; holes stay 1
+    for (sx, sy) in ((ww_ - 1, 0), (0, hh_ - 1), (ww_ - 1, hh_ - 1)):
+        if inv[sy, sx]:
+            cv2.floodFill(inv, np.zeros((hh_ + 2, ww_ + 2), np.uint8), (sx, sy), 0)
+    mb = np.maximum(mb, inv)
+    # windows are straight-sided: fill each opening out to its convex outline (bites taken out
+    # of the edge by a palm crown or a unit are window too), but not past the dark frame
+    nc_, lc_, stc_, _ = cv2.connectedComponentsWithStats(mb)
+    hull = np.zeros_like(mb)
+    for k_ in range(1, nc_):
+        if stc_[k_, cv2.CC_STAT_AREA] < 2000:
+            continue
+        cnts, _ = cv2.findContours((lc_ == k_).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if cnts:
+            cv2.fillPoly(hull, [cv2.convexHull(np.vstack(cnts))], 1)
+    frame_dark = img.mean(2) < 0.18
+    mb = np.maximum(mb, hull & ~frame_dark.astype(np.uint8) * 0 + (hull & (~frame_dark).astype(np.uint8)))
+    mb = (mb > 0).astype(np.uint8)
+    # specks left out inside (dark leaf bits) close up too
+    kcl = max(15, w // 300) | 1
+    mb = np.maximum(mb, cv2.morphologyEx(mb, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kcl, kcl))) & np.maximum(hull, mb))
+    mm = cv2.erode(mb, np.ones((5, 5), np.uint8)).astype(np.float32)
+    mm = cv2.GaussianBlur(mm, (0, 0), 2.0)[..., None]
+    out = img * (1 - mm) + vg * mm
+    if os.environ.get('HSH_CLEAN_DUMP'):
+        cv2.imwrite(os.environ['HSH_CLEAN_DUMP'], (np.clip(mm[..., 0], 0, 1) * 255).astype(np.uint8))
+    _wlog(f'window sky tint: view rebuilt from the RAW (exposure x{g:.2f})')
+    smo = cv2.resize(out, (sw, sh), interpolation=cv2.INTER_AREA)
+    return out.astype(np.float32), smo
+
+
+def _window_sky_tint(img, geometry, sp, sm, sw, sh):
+    """Single photos whose window sky the camera clipped: the view (trees, roofs, units) was
+    recovered from darker versions of the RAW, but the sky itself has no colour left (comes out
+    grey/teal with white specks). Like the editor: give that sky a clean sky-blue colour, no new
+    sky and no clouds; everything else in the view keeps its own colour. Leaf edges get a partial
+    shift (by how close each pixel is to the old sky colour), so fronds keep their detail."""
+    h, w = img.shape[:2]
+    _TA = []
+    clean = False
+    lin_ = getattr(_window_sky_fill, 'lin', None)
+    op0 = getattr(_window_pull, 'open', None)
+    if lin_ is not None and op0 is not None and os.environ.get('HSH_VIEW_CLEAN', '1') == '1':
+        # the view straight from the RAW, simply darkened and toned (like an editor taking the
+        # window from a darker exposure): natural palms and roofs, no crunchy recovery edges.
+        try:
+            img, sm = _clean_view(img, geometry, lin_.astype(np.float32), op0, sw, sh)
+            clean = True
+        except Exception as e:
+            _wlog(f'window sky tint: clean view skipped ({e})')
+        _window_sky_fill.lin = None
+    lab_s = cv2.cvtColor(np.clip(sm, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+    # the old sky: smooth, light, cyan/blue/grey (not green, not warm), in the AI's outside view;
+    # judged after a median filter so the white specks don't break it up
+    smd = cv2.medianBlur((np.clip(sm, 0, 1) * 255).astype(np.uint8), 5)
+    ld = cv2.cvtColor(smd, cv2.COLOR_RGB2LAB).astype(np.float32)
+    ld[..., 0] *= 100.0 / 255; ld[..., 1:] -= 128
+    Ld = ld[..., 0]
+    fl = cv2.blur(np.abs(Ld - cv2.blur(Ld, (5, 5))), (9, 9)) / 100
+    nc = getattr(_window_blend, 'noclip', None)
+    nc_s = None
+    if nc is not None:
+        ncf = geometry(np.repeat(cv2.resize(nc, (w, h), interpolation=cv2.INTER_LINEAR)[..., None], 3, 2))[..., 0]
+        nc_s = cv2.resize(ncf, (sw, sh), interpolation=cv2.INTER_AREA)
+    view = sp > 0.4
+    op = getattr(_window_pull, 'open', None)
+    if op is not None:
+        # only inside the window openings found by the window recovery (never a white door edge
+        # or wall the AI calls 'outside')
+        try:
+            op_g = geometry(np.repeat(op[..., None], 3, 2).astype(np.float32))[..., 0]
+            op_s = cv2.resize(op_g, (sw, sh), interpolation=cv2.INTER_AREA)
+            # small holes in the opening mask (spots the recovery skipped) are still window
+            ob = (op_s > 0.5).astype(np.uint8)
+            nH, lH, stH, _ = cv2.connectedComponentsWithStats(1 - ob)
+            for k_ in range(1, nH):
+                x_, y_, ww_, hh_, ar_ = stH[k_]
+                if x_ > 0 and y_ > 0 and x_ + ww_ < sw and y_ + hh_ < sh and ar_ < sw * sh * 0.002:
+                    ob[lH == k_] = 1
+            op_s = np.maximum(op_s, ob.astype(np.float32))
+            # openings running off the side of the photo are a door edge or wall, not a window
+            nb2, lb2 = cv2.connectedComponents((op_s > 0.5).astype(np.uint8))
+            side2 = np.unique(np.concatenate([lb2[:, 0], lb2[:, -1]]))
+            side2 = side2[side2 > 0]
+            if side2.size:
+                op_s = op_s * ~np.isin(lb2, side2)
+            # the openings are reliable: inside them the AI only needs to be mildly sure
+            view = (op_s > 0.5) & (sp > 0.15)
+            sp = np.maximum(sp, 0.5) * np.clip(op_s * 2 - 0.5, 0, 1)
+        except Exception as e:
+            _wlog(f'window sky tint: openings not usable ({e})')
+    grey = np.hypot(ld[..., 1], ld[..., 2]) < 10
+    skyish = view & (Ld > 45) & (fl < 0.02) & (grey | ((ld[..., 2] < 2) & (ld[..., 1] < 4) & (ld[..., 1] > -25)))
+    if nc_s is not None:
+        skyish |= view & (nc_s > 0.5) & (Ld > 80)
+    near_s = None
+    near_fill = None
+    nr = getattr(_window_sky_fill, 'clip', None)
+    if nr is not None:
+        try:
+            ng = geometry(np.repeat(nr[..., None].astype(np.float32), 3, 2))[..., 0]
+            near_s = cv2.resize(ng, (sw, sh), interpolation=cv2.INTER_AREA)
+            # near-white in the RAW (no usable detail) and not leaves: plain sky. Closed over the
+            # speckle where the RAW flips between nearly-white and pure white
+            nw_ = (near_s > 0.5).astype(np.uint8)
+            nw_ = cv2.morphologyEx(nw_, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+            nw_ = cv2.morphologyEx(nw_, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+            # (for the sky itself only where the RAW is near-white without closing, so the outline
+            # of a rooftop unit keeps its washed-out top separate from the sky)
+            # only when (nearly) the whole window is white in the RAW. When only parts are (a
+            # washed-out rooftop unit, a few bright patches), those parts are objects, not sky.
+            # decided on what the camera fully clipped (pure white), not just near-white
+            fr_ = 0.0
+            cm = getattr(_window_sky_fill, 'clipmap', None)
+            if cm is not None:
+                cmg = geometry(np.repeat(cm[..., None].astype(np.float32), 3, 2))[..., 0]
+                cms = cv2.resize(cmg, (sw, sh), interpolation=cv2.INTER_AREA) > 0.5
+                fr_ = float((cms & view).sum()) / float(max(view.sum(), 1))
+            _wlog(f'window sky tint: {100 * fr_:.0f}% of the window is pure white in the RAW')
+            if fr_ > 0.6:
+                nw0 = cv2.morphologyEx((near_s > 0.5).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+                skyish = skyish | (nw0 & view & (ld[..., 1] > -8) & (Ld > 40) & (fl < 0.02))
+                near_fill = nw_ & view & (ld[..., 1] > -8)
+            else:
+                near_s = None
+        except Exception as e:
+            _wlog(f'window sky tint: near-white map not usable ({e})')
+    skyish = cv2.morphologyEx(skyish.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lb, st, _ = cv2.connectedComponentsWithStats(skyish)
+    core = np.zeros((sh, sw), bool)
+    if n > 1:
+        # the sky is the big smooth area; a grey rooftop unit or sign is a much smaller piece
+        amax = float(st[1:, cv2.CC_STAT_AREA].max())
+        for i in range(1, n):
+            if st[i, cv2.CC_STAT_AREA] > max(sw * sh * 0.0003, 0.03 * amax):
+                core |= lb == i
+    if core.sum() < sw * sh * 0.002:
+        _wlog('window sky tint: no window sky found')
+        return img
+    # its colour (the part that has some colour, not the white specks)
+    if os.environ.get('HSH_TINT_DUMP'):
+        np.savez(os.environ['HSH_TINT_DUMP'], sm=sm, sp=sp, view=view, skyish=skyish, core=core, fl=fl, ld=ld,
+                 op=(op_s if op is not None else np.zeros_like(sp)))
+    col = core & (Ld < 90)
+    ref = np.median(ld[col], 0) if col.sum() > 100 else np.median(ld[core], 0)
+    tgt = np.array(SKY_TINT_LAB, np.float32)
+    if clean:
+        # the view was rebuilt from the RAW, so its sky is smooth and pale. Shift every pixel by
+        # how sky-like it is (colour key), the same amount everywhere: frond tips and edges mixed
+        # with sky shift partly, so there are no light halos around palms or rooftop units.
+        lab_f = cv2.cvtColor(np.clip(img, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+        ref_f = np.median(lab_f[cv2.resize(core.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST) > 0], 0)
+        opf = cv2.resize(((op_s > 0.5) if op is not None else view).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+        opf = cv2.erode((opf > 0.5).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32)
+        dL = (lab_f[..., 0] - ref_f[0]) / 22.0
+        da = (lab_f[..., 1] - ref_f[1]) / 9.0
+        db = (lab_f[..., 2] - ref_f[2]) / 9.0
+        key = np.clip(1.6 - np.sqrt(dL ** 2 + da ** 2 + db ** 2), 0, 1)
+        # brighter-than-sky white (clipped) is sky too; green leaves never
+        key = np.maximum(key, np.clip((lab_f[..., 0] - ref_f[0]) / 6.0, 0, 1) * (np.hypot(lab_f[..., 1], lab_f[..., 2]) < 10))
+        # leaves never; their pale edges mixed with sky still do (smooth, by greenness and lightness)
+        gate = np.clip((lab_f[..., 1] + 18) / 10, 0, 1)
+        gate = np.maximum(gate, np.clip((lab_f[..., 0] - 78) / 10, 0, 1))
+        key = key * gate
+        # the sky must connect to the sky found (not a pale wall elsewhere in the window)
+        cz = cv2.resize(cv2.dilate(core.astype(np.uint8), np.ones((25, 25), np.uint8)), (w, h), interpolation=cv2.INTER_NEAREST)
+        key = cv2.GaussianBlur((key * opf * cz).astype(np.float32), (0, 0), 0.8)
+        out = lab_f.copy()
+        dlt = tgt - ref_f
+        out[..., 0] = lab_f[..., 0] + key * dlt[0]
+        out[..., 1] = lab_f[..., 1] + key * dlt[1]
+        out[..., 2] = lab_f[..., 2] + key * dlt[2]
+        _wlog(f'window sky tint (clean): sky Lab {np.round(ref_f).tolist()} -> {list(SKY_TINT_LAB)}, {100 * float(key.mean()):.2f}% of photo')
+        return np.clip(cv2.cvtColor(out, cv2.COLOR_LAB2RGB), 0, 1).astype(np.float32)
+    # closeness to the old sky colour (full strength in the core and on white specks inside it)
+    near = cv2.dilate(core.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+    lab_f = cv2.cvtColor(np.clip(img, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+    lab_sm = lab_s
+    d = np.sqrt(((lab_sm[..., 0] - ref[0]) / 18) ** 2 + ((lab_sm[..., 1] - ref[1]) / 9) ** 2 + ((lab_sm[..., 2] - ref[2]) / 9) ** 2)
+    # partial shift only at the sky's own edge (leaf tips, frame edges): a grey object of the
+    # same tone further in (a rooftop unit) keeps its own colour
+    edge5 = cv2.dilate(core.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32)
+    a = np.clip(1.6 - d, 0, 1) * edge5 * view
+    _TA.append(('0', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+    white = (lab_sm[..., 0] > 85) & (np.hypot(lab_sm[..., 1], lab_sm[..., 2]) < 12)
+    # white specks / blobs inside the sky (not white objects): enclosed by sky or touching it
+    wb = (white & near & view).astype(np.uint8)
+    nw, lw, stw, _ = cv2.connectedComponentsWithStats(wb)
+    ring = cv2.dilate(core.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    for i in range(1, nw):
+        m = lw == i
+        edge = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~m
+        if near_fill is not None and edge.sum() and (core[edge].mean() > 0.6):
+            a[m] = 1.0
+            _TA.append(('1', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+    # blotches inside the sky (clipped patches that came out grey/brown): flat, no colour of
+    # their own, and mostly surrounded by sky (the rest by the window frame)
+    # (dark window-frame strips count as frame, so they don't join every blotch into one piece;
+    # bright busy edges just inside the frame too)
+    dark = Ld < 40
+    edge_busy = (fl >= 0.03) & ~core
+    cloud_s = np.zeros((sh, sw), np.float32)
+    hole = view & ~core & ~dark & ~edge_busy
+    carea = float(core.sum())
+    nh, lh, sth, _ = cv2.connectedComponentsWithStats(hole.astype(np.uint8))
+    frame = ~view | dark | edge_busy
+    for i in range(1, nh):
+        m = lh == i
+        # what lies around it, looking past its own busy outline and the dark frame bars
+        ring = cv2.dilate(m.astype(np.uint8), np.ones((13, 13), np.uint8)).astype(bool) & ~m
+        valid = ring & ~edge_busy & ~dark
+        if valid.sum() < 10:
+            continue
+        fc = float(core[valid].mean()); fo = float((~view)[valid].mean())
+        if os.environ.get('HSH_TINT_DEBUG') and sth[i, cv2.CC_STAT_AREA] > 30:
+            print('[tint] hole', i, int(sth[i, cv2.CC_STAT_AREA]), 'fc %.2f fo %.2f fl %.3f a %.1f' % (fc, fo, float(np.median(fl[m])), float(np.median(ld[..., 1][m]))))
+        if (near_fill is not None and fc > 0.6 and fc + fo > 0.9 and float(np.median(fl[m])) < 0.02
+                and float(np.median(ld[..., 1][m])) > -8 and sth[i, cv2.CC_STAT_AREA] < 0.2 * carea):
+            # the blotch and its outline
+            m = cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & view & ~dark
+            cloud_s[m] = 1.0
+            a[m] = 1.0
+            _TA.append(('2', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+    # gaps and outlines left inside the sky (blotch edges, specks, halos): close the sky over
+    # them, except over leaves (green) and dark things (frame bars, trunks in shade)
+    kc = max(7, sw // 150) | 1
+    if near_fill is not None and float(near_fill.sum()) > 0.6 * float(max(view.sum(), 1)):
+        # nearly the whole window is white in the RAW: no objects to protect, close widely
+        kc = max(9, sw // 40) | 1
+    closed = cv2.morphologyEx(core.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kc, kc))) > 0
+    allwhite = near_fill is not None and float(near_fill.sum()) > 0.6 * float(max(view.sum(), 1))
+    view_c = view
+    if allwhite and op is not None:
+        view_c = view | ((op_s > 0.5) & (Ld > 20))      # the whole opening, AI or not
+    keep_own = (ld[..., 1] < -8) | ((Ld < 45) & ~(allwhite & (Ld > 20))) | ~view_c
+    if not allwhite:
+        keep_own = cv2.dilate(keep_own.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    a = np.maximum(a, (closed & ~keep_own).astype(np.float32))
+    _TA.append(('3', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+    if allwhite and op is not None:
+        # nearly the whole window is white in the RAW: any light, colourless part of the opening
+        # next to it is sky too (corners where the recovery left a grey patch)
+        fillw = (op_s > 0.5) & (Ld > 45) & (ld[..., 1] > -8) & \
+            (cv2.dilate(near_fill.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+        a = np.maximum(a, fillw.astype(np.float32))
+        _TA.append(('4', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+        # last dark specks: tiny, and surrounded by sky
+        sd = ((op_s > 0.5) & (a < 0.5)).astype(np.uint8)
+        nS, lS, stS, _ = cv2.connectedComponentsWithStats(sd)
+        if nS > 1:
+            asky = cv2.blur((a >= 0.5).astype(np.float32), (9, 9))
+            meanS = np.bincount(lS.ravel(), weights=asky.ravel(), minlength=nS) / np.maximum(stS[:, cv2.CC_STAT_AREA], 1)
+            okS = (stS[:, cv2.CC_STAT_AREA] < max(40, sw * sh // 40000)) & (meanS > 0.6)
+            okS[0] = False
+            a = np.maximum(a, okS[lS].astype(np.float32))
+            _TA.append(('5', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+    a = np.maximum(a, core.astype(np.float32))
+    _TA.append(('6', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+    if near_fill is not None:
+        # everything the RAW recorded as (nearly) white inside the window and next to the sky is
+        # sky, including the grey specks where it flips between nearly-white and white
+        # (only patches that are mostly sky already, or tiny specks: the washed-out top of a
+        # rooftop unit is near-white too, but it is its own thing)
+        nf = (near_fill & near).astype(np.uint8)
+        nF, lF, stF, _ = cv2.connectedComponentsWithStats(nf)
+        if nF > 1:
+            ov = np.bincount(lF.ravel(), weights=core.ravel().astype(np.float64), minlength=nF)
+            okF = (ov / np.maximum(stF[:, cv2.CC_STAT_AREA], 1) > 0.5) | (stF[:, cv2.CC_STAT_AREA] < 40)
+            if float(near_fill.sum()) > 0.6 * float(max(view.sum(), 1)):
+                # nearly the whole window is white in the RAW: all of it is sky
+                okF[:] = True
+            okF[0] = False
+            a = np.maximum(a, okF[lF].astype(np.float32))
+            _TA.append(('7', a.copy())) if os.environ.get('HSH_TINT_DUMPA') else None
+    cm2 = getattr(_window_sky_fill, 'clipmap', None)
+    if cm2 is not None and near_fill is None:
+        # partly-white windows: the speckle of pure-white pixels where the sky meets the
+        # horizon is sky (it sits among sky on most sides); a washed-out rooftop unit is not
+        try:
+            cg2 = geometry(np.repeat(cm2[..., None].astype(np.float32), 3, 2))[..., 0]
+            cs2 = cv2.resize(cg2, (sw, sh), interpolation=cv2.INTER_AREA) > 0.3
+            skyn = cv2.blur((a >= 0.5).astype(np.float32), (11, 11))
+            spk = cs2 & view & (skyn > 0.45) & (Ld > 40)
+            spk = cv2.dilate(spk.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & view & (Ld > 40) & (ld[..., 1] > -8)
+            a = np.maximum(a, spk.astype(np.float32))
+        except Exception as e:
+            _wlog(f'window sky tint: speckle fill skipped ({e})')
+    a = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.0)
+    if os.environ.get('HSH_TINT_DUMPA'):
+        np.savez(os.environ['HSH_TINT_DUMPA'], **{'s' + n: v for n, v in _TA})
+    af = cv2.resize(a, (w, h), interpolation=cv2.INTER_LINEAR)
+    # new colour: target sky blue, keeping a little of the old lightness variation
+    Lr = cv2.GaussianBlur(cv2.resize(np.where(core & (Ld < 90), Ld, ref[0]).astype(np.float32), (w, h)), (0, 0), 25)
+    L = lab_f[..., 0]
+    det = 0.35
+    if near_s is not None:
+        det = 0.35 * (1 - np.clip(cv2.resize(cv2.GaussianBlur(near_s, (0, 0), 3), (w, h)), 0, 1))
+    Ln = tgt[0] + det * (np.minimum(L, 92) - Lr) + (Lr - ref[0]) * 0.3 * (det / 0.35)
+    out = lab_f.copy()
+    out[..., 0] = L + af * (Ln - L)
+    out[..., 1] = lab_f[..., 1] + af * (tgt[1] - lab_f[..., 1])
+    out[..., 2] = lab_f[..., 2] + af * (tgt[2] - lab_f[..., 2])
+    # the rest of the view (palms, roofs, walls, units): like the editor, darker and richer than
+    # the recovery leaves it (it comes out light and a little blue). Lightness pulled down toward
+    # Raj's (palms ~L50, brick ~L41), the blue cast removed, colour a touch stronger.
+    vk = os.environ.get('HSH_VIEW_DEPTH', '1,0,1' if clean else '0.5,6,1.2').split(',')
+    vg, vb, vc = float(vk[0]), float(vk[1]), float(vk[2])
+    vsrc = (op_s > 0.5) if op is not None else view          # the whole opening, not just the AI's sky
+    vsrc = cv2.erode(vsrc.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32)
+    vw = cv2.resize(cv2.GaussianBlur(vsrc, (0, 0), 1.5), (w, h), interpolation=cv2.INTER_LINEAR)
+    vm = np.clip(vw, 0, 1) * (1 - np.clip(af, 0, 1))
+    Lv = 20 + (out[..., 0] - 20) * vg
+    Lv = np.where(out[..., 0] < 20, out[..., 0], Lv)
+    out[..., 0] = out[..., 0] + vm * (Lv - out[..., 0])
+    out[..., 1] = out[..., 1] * (1 + vm * (vc - 1))
+    out[..., 2] = (out[..., 2] + vm * vb) * (1 + vm * (vc - 1))
+    _wlog(f'window sky tint: {100 * float(a.mean()):.2f}% of the photo, sky Lab {np.round(ref).tolist()} -> {list(SKY_TINT_LAB)}')
+    res = np.clip(cv2.cvtColor(out, cv2.COLOR_LAB2RGB), 0, 1).astype(np.float32)
+    # the recovered view comes out crunchy (sharpened specks on fronds, hard edges): smooth it a
+    # little with an edge-preserving filter, like a clean editor's window
+    try:
+        ys_, xs_ = np.nonzero(vm > 0.05)
+        if len(ys_):
+            y0_, y1_ = max(0, ys_.min() - 8), min(h, ys_.max() + 9)
+            x0_, x1_ = max(0, xs_.min() - 8), min(w, xs_.max() + 9)
+            crop = res[y0_:y1_, x0_:x1_]
+            d_ = max(5, int(round(w / 1200))) | 1
+            sm_ = cv2.bilateralFilter(crop, d_, 0.08, d_ * 1.5)
+            sm_ = cv2.medianBlur((sm_ * 255).astype(np.uint8), 3).astype(np.float32) / 255
+            k_ = float(os.environ.get('HSH_VIEW_SMOOTH', '0' if clean else '0.7'))
+            if k_ <= 0:
+                raise RuntimeError('not needed')
+            mm_ = (vm[y0_:y1_, x0_:x1_] * k_)[..., None]
+            res[y0_:y1_, x0_:x1_] = crop + mm_ * (sm_ - crop)
+    except Exception as e:
+        _wlog(f'window sky tint: view smoothing skipped ({e})')
+    return res
+
+
+def _window_sky_replace(img, core_s, view_s, sw, sh):
+    """Sky in a window replaced by a clean blue sky; palm fronds, branches and rooftops in front
+    keep crisp edges (same matte as the exterior sky). Stays inside the window view."""
+    core_s = core_s.astype(np.uint8)
+    n, lab_, st, _ = cv2.connectedComponentsWithStats(core_s)
+    keep = np.zeros_like(core_s)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] > sw * sh * 0.0005:
+            keep[lab_ == i] = 1
+    if keep.sum() == 0:
+        return None
+    h, w = img.shape[:2]
+    alpha, sold = _sky_alpha(img, keep, solid_tex=0.045)
+    # grey things in front of the sky (rooftop units, poles, roofs) are not see-through: neutral
+    # pixels outside the detected sky, a bit darker than it, keep their own look
+    core_f = cv2.resize(cv2.dilate(keep, np.ones((3, 3), np.uint8)).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    for y0_ in range(0, h, 512):
+        y1_ = min(h, y0_ + 512)
+        lab = cv2.cvtColor(np.clip(img[y0_:y1_], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+        neutral = np.clip((8 - np.hypot(lab[..., 1], lab[..., 2])) / 4, 0, 1)
+        darker = np.clip((sold[y0_:y1_].mean(2) - 0.02 - img[y0_:y1_].mean(2)) / 0.04, 0, 1)
+        alpha[y0_:y1_] *= 1 - neutral * darker * (1 - core_f[y0_:y1_])
+    win = (view_s > 0.5).astype(np.float32)
+    win = cv2.resize(cv2.GaussianBlur(win, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)
+    alpha = alpha * win
+    ys, xs = np.nonzero(alpha > 0.02)
+    if ys.size == 0:
+        return None
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    sky = _load_sky(max(8, y1 - y0), max(8, x1 - x0), 1)
+    a3 = alpha[y0:y1, x0:x1, None]
+    sub = img[y0:y1, x0:x1]
+    so = sold[y0:y1, x0:x1]
+    so = so + a3 ** 3 * np.maximum(sub - so, 0)       # all of the old sky's brightness goes
+    out = img.copy()
+    out[y0:y1, x0:x1] = np.clip(sub + a3 * (sky - so), 0, 1)
+    print(f'[window] window sky replaced on {100 * float((alpha > 0.5).mean()):.2f}% of the photo')
+    return out
 
 
 def process_set(bracket_set, preview_width=1200):
@@ -2605,9 +3284,37 @@ def process_set(bracket_set, preview_width=1200):
     items = sorted(bracket_set, key=lambda it: -(it['exposure'] or 0))  # brightest first
     frames = []
     _merge_ext.single_lin = None
+    _scene_labels.sky = None
+    _scene_labels.sky_only = None
+    _window_blend.noclip = None
+    _window_sky_fill.one_shot = False
+    _window_sky_fill.synth = False
+    _window_sky_fill.tint = False
+    _window_sky_fill.clip = None
+    _window_sky_fill.clipmap = None
+    _window_sky_fill.lin = None
     lensp = lenscorr.profile_for(items[0])
+    _merge_ext.single_clip = None
+    _merge_ext.single_headroom = 0.0
     for it in items:
         lin = raw_io.load_linear(it['path'])
+        if len(items) == 1:
+            # what the sensor recorded as pure white, measured on the untouched RAW (the corner
+            # correction below lifts the edges above the sensor's maximum)
+            # the sensor's white level differs by camera (S1 ~1.0, S5 II 0.625 here): if many
+            # pixels pile up at the photo's own maximum, that plateau is the white level
+            mch = lin.max(2)
+            top = float(mch[::3, ::3].max())
+            wl = top if float((mch[::3, ::3] >= top * 0.995).mean()) > 0.001 else 1.0
+            _merge_ext.single_clip = mch >= min(wl, 1.0) * 0.995
+            # highlight headroom: how much of what shows as white in the photo still has real data
+            # in the RAW (S1 files: lots, the view can be recovered; S5 II files here: none, all
+            # of it is sensor-clipped, so only a new sky helps)
+            m3 = mch[::3, ::3]
+            whites = float((m3 > 0.625).sum())
+            _merge_ext.single_headroom = float(((m3 > 0.7) & (m3 < min(wl, 1.0) * 0.995)).sum()) / max(whites, 1.0)
+            _merge_ext.single_near = mch >= min(wl, 1.0) * 0.8
+            del mch, m3
         if lensp is not None and os.environ.get('HSH_LENS_VIG', '1') != '0':
             lin = lensp.devignette(lin)  # dark corners, fixed on the RAW light values
         if len(items) == 1:
@@ -2638,6 +3345,39 @@ def process_set(bracket_set, preview_width=1200):
     if INTERIOR_V2:
         if len(frames) > 1:
             frames = _align(frames)
+        elif getattr(_merge_ext, 'single_lin', None) is not None:
+            sc_ = getattr(_merge_ext, 'single_clip', None)
+            mode = os.environ.get('HSH_SINGLE_SYNTH', 'auto')
+            if mode == 'auto':
+                hr = getattr(_merge_ext, 'single_headroom', 0.0)
+                # no headroom (sky clipped in the camera): still recover the view from the RAW,
+                # then give the clipped sky its colour back
+                if hr <= 0.03:
+                    _window_sky_fill.tint = True
+                mode = '1'
+                print(f'[single] highlight headroom {hr:.2f}: window view recovered from the RAW' + (', sky colour restored' if hr <= 0.03 else ''))
+            if mode in ('1', '2'):
+                if getattr(_window_sky_fill, 'tint', False):
+                    _window_sky_fill.lin = _merge_ext.single_lin[:h, :w].astype(np.float16)
+                frames, items = _single_raw_frames(frames, items, _merge_ext.single_lin[:h, :w],
+                                                   None if sc_ is None else sc_[:h, :w])
+                _merge_ext.single_lin = None
+                _window_sky_fill.one_shot = mode == '2'
+                _window_sky_fill.synth = True
+                if getattr(_window_sky_fill, 'tint', False) and os.environ.get('HSH_TINT_NOCLIP', '0') != '1':
+                    # the sky gets its colour later anyway: let the darker versions cover the
+                    # camera-white patches too, so the sky comes out one even tone (no white
+                    # specks or grey blotches with outlines)
+                    _window_blend.noclip = None
+                    # camera-white patches in the sky are clouds: they are painted white later
+                    nr_ = getattr(_merge_ext, 'single_near', None)
+                    _window_sky_fill.clip = None if nr_ is None else nr_[:h, :w].copy()
+                    _window_sky_fill.clipmap = None if sc_ is None else sc_[:h, :w].copy()
+            else:
+                # one shot: the photo as the camera took it; the window sky is replaced later
+                clipped = np.zeros((h, w), bool) if sc_ is None else sc_[:h, :w]
+                _window_blend.noclip = cv2.GaussianBlur(clipped.astype(np.float32), (0, 0), 1.5)
+                _window_sky_fill.one_shot = True
         img, geometry = _process_interior(frames, items)
         del frames
         gc.collect()
