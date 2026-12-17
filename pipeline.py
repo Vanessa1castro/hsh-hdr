@@ -28,6 +28,11 @@ def same_view(a, b):
         valid = cv2.erode(((g > 0.03) & (g < 0.95)).astype(np.float32), np.ones((3, 3), np.uint8))
         lg = np.log(np.clip(g, 0.01, 1))
         return np.hypot(cv2.Sobel(lg, cv2.CV_32F, 1, 0), cv2.Sobel(lg, cv2.CV_32F, 0, 1)) * valid
+    # a very dark bracket (window exposure) has too little usable picture to judge: cannot tell
+    for g_ in (a, b):
+        gg = g_.astype(np.float32) / 255.0
+        if float(((gg > 0.03) & (gg < 0.95)).mean()) < 0.25 or float(np.median(gg)) < 0.06:
+            return None
     A, B = prep(a), prep(b)
     if A.shape != B.shape:
         B = cv2.resize(B, (A.shape[1], A.shape[0]))
@@ -1171,7 +1176,10 @@ def _merge_ext(frames):
         wgt = np.clip((clip - 0.62) / 0.22, 0, 1)[..., None]
         gm = _ghost_map(sm[k - 1], sm[k], scale / max(r, 1.0), scale, out.shape[:2])
         if gm is not None:  # moving leaves/people: one bracket only there, never a mix of two
-            wgt = np.maximum(wgt, gm[..., None])
+            # ...and the brighter one unless it is blown: the darker bracket's shadows are
+            # nearly black (scaled up they came out as black blotches on grass in shade)
+            g3 = gm[..., None]
+            wgt = wgt * (1 - g3) + g3 * (wgt > 0.3)
         out = out * (1 - wgt) + _srgb_lin(frames[k]) * scale * wgt
         clip = np.where(wgt[..., 0] > 0.5, frames[k].max(2), np.minimum(clip, 0.4))
     return out
@@ -1227,10 +1235,20 @@ def _color_ext(img, xs, ys, strip=512):
         Cn = np.minimum(C * g, 70)
         f = Cn / np.maximum(C, 1e-4)
         lab[..., 0] = Ln - 3 * sky * np.clip((Ln - 60) / 20, 0, 1)
-        lab[..., 1] = a * f
-        lab[..., 2] = b * f
+        an, bn = a * f, b * f
+        # a clear sky is blue leaning to cyan (HSH finals about -98 deg), never lavender: pull
+        # violet-ish sky hues toward it
+        th = np.deg2rad(_EXT_SKY_HUE)
+        hr = np.deg2rad(hue)
+        dh = np.angle(np.exp(1j * (th - hr))) * 0.8 * sky
+        cs, sn = np.cos(dh), np.sin(dh)
+        lab[..., 1] = an * cs - bn * sn
+        lab[..., 2] = an * sn + bn * cs
         out[y0:y0 + strip] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
     return out
+
+
+_EXT_SKY_HUE = float(os.environ.get('HSH_EXT_SKY_HUE', '-100'))
 
 
 
@@ -1401,6 +1419,36 @@ def _sky_alpha(img, core, solid_tex=0.01):
     return np.clip(alpha, 0, 1), sold
 
 
+def _sky_color_only(img, alpha, core):
+    """Pale or grey sky: keep the real sky (its clouds, haze and gradient) and only give it
+    colour. Each pixel shifts by its sky share, so tree and roof edges keep their own colour and
+    no glow or cut-out line appears around them."""
+    th = np.deg2rad(_EXT_SKY_HUE)
+    out = np.empty_like(img)
+    h, w = img.shape[:2]
+    # only the sky itself and the thin edges around it (never a road, wall or leaves lower down)
+    cf = cv2.resize(core.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST)
+    r = max(3, w // 600)
+    near = cv2.dilate(cf, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+    near = cv2.GaussianBlur(near.astype(np.float32), (0, 0), r / 2)
+    alpha = np.minimum(alpha, np.maximum(near, cf.astype(np.float32)))
+    for y0 in range(0, h, 512):
+        y1 = min(h, y0 + 512)
+        a3 = np.clip(alpha[y0:y1], 0, 1).astype(np.float32)
+        lab = cv2.cvtColor(np.clip(img[y0:y1], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+        L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+        # white parts (clouds, near-white haze) keep less colour, like a real sky
+        Ct = 32 * np.clip((97 - L) / 20, 0.25, 1)
+        k = 0.85 * a3
+        lab[..., 1] = A + k * (Ct * np.cos(th) - A)
+        lab[..., 2] = B + k * (Ct * np.sin(th) - B)
+        # a blown-white sky cannot hold colour: bring it down a little, only where it is sky
+        lab[..., 0] = L - a3 * np.maximum(L - 84, 0) * 0.5
+        out[y0:y1] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    _wlog(f'sky colour added (no replacement) on {100 * float((alpha > 0.5).mean()):.1f}% of the photo')
+    return out
+
+
 def _sky_replace(img, seed=0):
     core, info = _sky_mask(img)
     if core is None:
@@ -1410,6 +1458,8 @@ def _sky_replace(img, seed=0):
     if info['b'] < -14 and info['L'] < 90:      # a real blue sky stays
         return img
     alpha, sold = _sky_alpha(img, core)
+    if os.environ.get('HSH_EXT_SKY_MODE', 'color') == 'color':
+        return _sky_color_only(img, alpha, core)
     h, w = img.shape[:2]
     hs = max(8, int(h * min(1.0, info['bottom'] + 0.08)))
     sky = _load_sky(hs, w, seed)
@@ -1456,7 +1506,30 @@ def _colour_nr(img, strip=512):
     return out
 
 
-_GREEN = [float(x) for x in os.environ.get('HSH_EXT_GREEN', '1.6,0.9').split(',')]
+_GREEN = [float(x) for x in os.environ.get('HSH_EXT_GREEN', '1.6,0.84').split(',')]
+
+
+def _sky_smooth(img):
+    """Open sky is smooth in an editor's final; drone and high-ISO files leave colour grain in it.
+    Smooth only clear-sky pixels away from edges (wires, branches and rooflines stay sharp)."""
+    if os.environ.get('HSH_EXT_SKYSMOOTH', '1') != '1':
+        return img
+    h, w = img.shape[:2]
+    sc = max(1.0, w / 3000.0)
+    sm = cv2.resize(np.clip(img, 0, 1).astype(np.float32), (w // 4, h // 4), interpolation=cv2.INTER_AREA)
+    lab = cv2.cvtColor(sm, cv2.COLOR_RGB2LAB)
+    L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+    hue = np.degrees(np.arctan2(B, A)); C = np.hypot(A, B)
+    sky = np.clip(1 - np.abs(hue + 100) / 40, 0, 1) * np.clip((L - 45) / 10, 0, 1) * np.clip((C - 6) / 6, 0, 1)
+    edge = cv2.blur(np.abs(L - cv2.GaussianBlur(L, (0, 0), 1.0)), (3, 3))
+    sky = sky * np.clip((2.5 - edge) / 1.5, 0, 1)
+    sky = cv2.erode(sky, np.ones((3, 3), np.uint8))
+    if float(sky.mean()) < 0.01:
+        return img
+    m = cv2.resize(cv2.GaussianBlur(sky, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
+    soft = cv2.GaussianBlur(img.astype(np.float32), (0, 0), 2.2 * sc)
+    _wlog(f'sky grain smoothed on {100 * float(sky.mean()):.1f}% of the photo')
+    return (img * (1 - m) + soft * m).astype(img.dtype)
 
 
 def _foliage(img):
@@ -1484,7 +1557,62 @@ def _foliage(img):
     return out
 
 
+def _process_exterior_simple(lin, items):
+    """One exposure (drone shots, single exterior photos): edited like Camera Raw, with global
+    sliders only (exposure, highlights, shadows, contrast, vibrance). Nothing is masked or edited
+    region by region, so sky, trees and edges stay natural with no glow around plants."""
+    k_ = _envf('HSH_SIMPLE', [0.17, 1.8, 0.9, 1.12, 1.75])   # mid grey, highlights, shadows, contrast, vibrance
+    mid, hl, sh, con, vib = k_
+    Y = cv2.resize(lin, None, fx=0.1, fy=0.1, interpolation=cv2.INTER_AREA).mean(2)
+    k = float(np.clip(mid / max(float(np.median(Y)), 1e-5), 0.5, 4.0))       # exposure
+    x = np.maximum(lin * k, 0)
+    Yl = np.maximum(x.mean(2), 1e-7)
+    # highlights: soft shoulder above mid-tones (recovers sky and sunlit grass, global)
+    W = float(np.clip(np.percentile(Yl[::7, ::7], 99.8), 1.0, 16.0))
+    Yh = Yl / (1 + hl * Yl / W * (Yl / W))
+    # shadows: lift the dark end (log-like), global
+    Ys = Yh * (1 + sh * np.exp(-Yh / 0.06))
+    g = (Ys / Yl)[..., None]
+    x = x * g
+    del Yl, Yh, Ys, g
+    # keep a channel over white from shifting hue: scale the pixel down
+    mx = x.max(2, keepdims=True)
+    x = np.where(mx > 1, x / np.maximum(mx, 1e-6), x)
+    img = np.clip(_srgb_gamma(np.clip(x, 0, 1)), 0, 1).astype(np.float32)
+    del x
+    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
+    if lp:
+        img = _lens(img, *lp)
+    out = np.empty_like(img)
+    for y0 in range(0, img.shape[0], 512):
+        lab = cv2.cvtColor(img[y0:y0 + 512], cv2.COLOR_RGB2LAB)
+        L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+        lab[..., 0] = np.clip(50 + (L - 50) * con, 0, 100)                     # contrast
+        C = np.hypot(A, B)
+        f = 1 + (vib - 1) * np.clip(1 - C / 60, 0, 1)                         # vibrance: dull colours more
+        lab[..., 1] = A * f
+        lab[..., 2] = B * f
+        out[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    img = _sharpen(out, amt=0.35, lc=0.0)
+    del out
+    img, Mw = _verticals(img)
+    _wlog(f'single exterior: global edit only (exposure x{k:.2f})')
+
+    def geometry(other):
+        o = _lens(other, *lp) if lp else other
+        if Mw is not None:
+            o = cv2.warpPerspective(o, Mw, (o.shape[1], o.shape[0]), flags=cv2.INTER_LINEAR,
+                                    borderMode=cv2.BORDER_REFLECT)
+        return o
+    return img, geometry
+
+
 def _process_exterior(frames, items):
+    if len(frames) == 1 and os.environ.get('HSH_SINGLE_EXT_SIMPLE', '1') == '1':
+        sl = getattr(_merge_ext, 'single_lin', None)
+        lin = sl if (sl is not None and sl.shape[:2] == frames[0].shape[:2]) else _srgb_lin(frames[0])
+        _merge_ext.single_lin = None
+        return _process_exterior_simple(lin, items)
     lin = _merge_ext(frames)
     img, xs, ys = _tone_ext(lin)
     del lin
@@ -1500,6 +1628,7 @@ def _process_exterior(frames, items):
     img = np.clip(img * (gwb / gwb.mean()).astype(np.float32)[None, None, :], 0, 1)
     img = _color_ext(img, xs, ys)
     img = _foliage(img)
+    img = _sky_smooth(img)
     img = _colour_nr(img)
     # HSH exterior finish (Vanessa's Photoshop pass on update 9: brightness +2, contrast +3)
     if _EXT_FINISH:
@@ -2099,6 +2228,11 @@ def _window_sky(img, sky):
     sk = cv2.GaussianBlur(sky[y0_:y1_, x0_:x1_].astype(np.float32), (0, 0), 0.8)
     lab = cv2.cvtColor(np.clip(img[y0_:y1_, x0_:x1_], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
     L_, a_, b_ = lab[..., 0], lab[..., 1], lab[..., 2]
+    # real sky is smooth; blinds and frosted glass lit by the sky are bluish too but striped or
+    # textured, and the editor keeps them white/neutral, so they are left alone
+    sc_ = max(1.0, img.shape[1] / 3000.0)
+    tx_ = cv2.blur(np.abs(L_ - cv2.GaussianBlur(L_, (0, 0), 1.5 * sc_)), (int(9 * sc_) | 1,) * 2)
+    sk = sk * np.clip((3.0 - tx_) / 1.5, 0, 1)
     sel = sk > 0.5
     before = np.median(lab[sel], 0) if sel.any() else None
     C = np.hypot(a_, b_)
@@ -2307,6 +2441,23 @@ def _window_blend(img, frames, rad, lin=None):
         rb = (best[y0:y1] * k).mean(2)
         fr = ring_f[y0:y1] * np.clip((0.10 - rb) / 0.06, 0, 1) * np.clip((0.75 - base[y0:y1].max(2)) / 0.15, 0, 1)
         mm = np.maximum(mm, fr)
+        # never paint a properly exposed light wall / white trim / white door dark: outside the
+        # blown glass, where the room photo is light and the darker layer would be dark, the room
+        # photo stays (that was the black blotches around windows and on white doors)
+        bmx2 = base[y0:y1].max(2)
+        prot = np.clip((bmx2 - 0.45) / 0.15, 0, 1) * np.clip((0.40 - rb) / 0.15, 0, 1) * (1 - reg_f[y0:y1])
+        # ... and inside the blown area too, when the darker layer shows a plain gray (no colour):
+        # that is a white wall/door/trim that was glaring, not the view (which has colour or is
+        # bright: sky, trees, lit blinds)
+        lay = best[y0:y1] * k
+        lmx = lay.max(2); lmn = lay.min(2)
+        neut = np.clip((0.16 - (lmx - lmn) / np.maximum(lmx, 1e-3)) / 0.06, 0, 1)
+        # (mid-gray only: very dark bars are real black frames, bright neutrals are lit blinds/glass)
+        prot = np.maximum(prot, neut * np.clip((0.62 - rb) / 0.1, 0, 1) * np.clip((rb - 0.08) / 0.05, 0, 1)
+                          * np.clip((bmx2 - 0.6) / 0.2, 0, 1))
+        prot = cv2.dilate(prot.astype(np.float32), np.ones((5, 5), np.uint8))
+        prot = cv2.GaussianBlur(prot, (0, 0), sig * 2)
+        mm = mm * (1 - np.clip(prot * 1.3, 0, 1))
         m[y0:y1] = mm
         # window layer, rendered like a normal photo of that exposure
         x = best[y0:y1] * k
