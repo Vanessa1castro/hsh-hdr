@@ -80,6 +80,11 @@ def group_brackets(paths, per_set=0, gap_s=8.0, infos=None):
         if pause <= gap_s and not repeated:
             sv = same_view(thumb(prev), thumb(it))
             other_view = sv is False
+            # a quick shot more than ~1.3 stops away is an exposure bracket (separate photos on auto
+            # exposure meter within a fraction of a stop); thumbnails of a blown bright bracket
+            # can't be compared reliably
+            if other_view and pause <= 3 and abs(np.log(e_new / e_last)) > 0.9:
+                other_view = False
         # brackets run in one direction (bright->dark or dark->bright); a reversal starts a new set
         reversed_ = False
         if len(cur) >= 2 and pause > 2:  # shots fired within 2 s belong together in any order
@@ -2360,9 +2365,40 @@ def _window_blend(img, frames, rad, lin=None):
     ff = glass.copy(); msk = np.zeros((sh + 2, sw + 2), np.uint8)
     cv2.floodFill(ff, msk, (0, 0), 1)
     glass = glass | (1 - ff)
+    glass_pre = glass.copy()
     if ai is not None:
         glass = glass & cv2.dilate((ai[0] > 0.3).astype(np.uint8), np.ones((3, 3), np.uint8))
     glass = (glass | region).astype(np.uint8)
+    if _WIN_SIMPLE:
+        # windows are straight-edged: each pane is its convex outline (the AI's coarse, blocky
+        # edge and dark trees in the view no longer cut holes or steps into the glass)
+        # (outline from the glass before the AI trim: the AI's coarse edge cut panes diagonally;
+        # only panes the AI confirmed are used)
+        ng, lg_, stg, _ = cv2.connectedComponentsWithStats((glass_pre | region).astype(np.uint8))
+        ok_ = set(np.unique(lg_[glass > 0]).tolist()) - {0}
+        hull = np.zeros_like(glass)
+        for i_g in range(1, ng):
+            if stg[i_g, cv2.CC_STAT_AREA] < sw * sh * 0.0008 or i_g not in ok_:
+                continue
+            cnts, _ = cv2.findContours((lg_ == i_g).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            if cnts:
+                cv2.fillPoly(hull, [cv2.convexHull(np.vstack(cnts))], 1)
+        # not over the dark window frame / wall the hull may bridge: only where the bright frame is light
+        if ai is not None:
+            # the AI's window area touching a pane belongs to it too (a shade's upper part that is
+            # not blown in the bright frame), squared off to its outline
+            aw = (ai[0] > 0.5).astype(np.uint8)
+            na, la_, sta, _ = cv2.connectedComponentsWithStats(aw)
+            touch = set(np.unique(la_[hull > 0]).tolist()) - {0}
+            for i_a in touch:
+                cnts, _ = cv2.findContours((la_ == i_a).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                if cnts:
+                    cv2.fillPoly(hull, [cv2.convexHull(np.vstack(cnts))], 1)
+        hull = hull & (cv2.GaussianBlur(b_s, (0, 0), 1.5) > 0.45).astype(np.uint8)
+        hull = cv2.morphologyEx(hull, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        hull = (hull | glass).astype(np.uint8)   # used only for panes that show a view (below)
+    else:
+        hull = glass
     _wlog(f'blend: whole glass {100 * float(glass.mean()):.2f}% of frame (blown part {100 * float(region.mean()):.2f}%)')
     # 2) the window layer: brightest darker frame whose windows are (almost) not clipped
     best, best_i = frames[-1], len(frames) - 1
@@ -2372,7 +2408,7 @@ def _window_blend(img, frames, rad, lin=None):
         _wlog(f'blend: frame {i_f} window clipped {100 * clip_:.1f}%')
         # clipped pixels in this frame are sunlit white slats / frames: fine (they render white);
         # what matters is that the sky and the view are not clipped
-        if clip_ < 0.25:
+        if clip_ < _WIN_CLIPMAX:
             best, best_i = f, i_f
             break
     _wlog(f'blend: window layer = frame {best_i} of {len(frames)}')
@@ -2405,6 +2441,27 @@ def _window_blend(img, frames, rad, lin=None):
     rr_ = max(3, sw // 70) | 1
     ring_ = cv2.dilate(region.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (rr_, rr_))).astype(np.float32)
     ring_f = cv2.resize(cv2.GaussianBlur(ring_, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)
+    # whole-pane mode only for panes that show the view; panes covered by white blinds (plain
+    # gray in the darker layer) keep the pixel-by-pixel rules that keep the slats white
+    simple_ = np.zeros((sh, sw), np.float32)
+    if _WIN_SIMPLE:
+        lay_s = cv2.resize(best, (sw, sh), interpolation=cv2.INTER_AREA) * k
+        lmx_ = lay_s.max(2); lmn_ = lay_s.min(2)
+        sat_ = (lmx_ - lmn_) / np.maximum(lmx_, 1e-3)
+        view_s = (sat_ > 0.15) & (lmx_ > 0.05)          # coloured view: sky, trees, street
+        ngp, lgp, stp, _ = cv2.connectedComponentsWithStats(hull)
+        for i_g in range(1, ngp):
+            selg = lgp == i_g
+            fr_v = float(view_s[selg].mean())
+            x_, y_, ww_, hh_, ar_ = stp[i_g]
+            # thin strips (frosted clerestory glass, transoms) are not views: keep the old rules
+            if min(ww_, hh_) < 0.06 * sh or ar_ < sw * sh * 0.004:
+                fr_v = 0.0
+            if fr_v > _WIN_VIEWFRAC:
+                simple_[selg] = 1
+            _wlog(f'blend: pane {i_g}: {100 * fr_v:.0f}% coloured view -> ' + ('whole pane' if fr_v > _WIN_VIEWFRAC else 'blinds rules'))
+    simple_ = simple_ * cv2.erode(hull, np.ones((3, 3), np.uint8))
+    simple_f = cv2.resize(cv2.GaussianBlur(simple_, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)
     ind_f = None
     if ai is not None:
         ind_ = np.clip((ai[1] - 0.35) / 0.3, 0, 1) * np.clip((0.75 - ai[0]) / 0.3, 0, 1)
@@ -2468,6 +2525,14 @@ def _window_blend(img, frames, rad, lin=None):
         prot = cv2.dilate(prot.astype(np.float32), np.ones((5, 5), np.uint8))
         prot = cv2.GaussianBlur(prot, (0, 0), sig * 2)
         mm = mm * (1 - np.clip(prot * 1.3, 0, 1))
+        if _WIN_SIMPLE:
+            # like the editor: the whole glass comes from the darker layer through one soft mask
+            # (no pixel-by-pixel switching inside the window, which left blocky patches and
+            # outlines); the extra rules above still apply around the glass
+            core_ = cv2.GaussianBlur(simple_f[y0:y1], (0, 0), 2 * sig)
+            if ind_f is not None:   # desks, monitors and plants in front of the glass stay
+                core_ = core_ * (1 - ind_f[y0:y1])
+            mm = np.maximum(mm * (1 - core_), core_)
         m[y0:y1] = mm
         # window layer, rendered like a normal photo of that exposure
         x = best[y0:y1] * k
@@ -2503,6 +2568,9 @@ def _window_blend(img, frames, rad, lin=None):
 
 
 _WIN_FIN = float(os.environ.get('HSH_WIN_FIN', '1.0'))
+_WIN_SIMPLE = os.environ.get('HSH_WIN_SIMPLE', '1') == '1'
+_WIN_CLIPMAX = float(os.environ.get('HSH_WIN_CLIPMAX', '0.25'))
+_WIN_VIEWFRAC = float(os.environ.get('HSH_WIN_VIEWFRAC', '0.5'))
 _WIN_HAZE = [float(x) for x in os.environ.get('HSH_WIN_HAZE', '0.85,0.25').split(',')]
 _WIN_SAT = float(os.environ.get('HSH_WIN_SAT', '0.8'))
 _WIN_CLAR = float(os.environ.get('HSH_WIN_CLAR', '0.9'))

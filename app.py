@@ -281,6 +281,20 @@ def api_retry(jid):
     return jsonify(_public(job))
 
 
+@app.route('/api/jobs/<jid>/retry_failed', methods=['POST'])
+def api_retry_failed(jid):
+    """Edit again only the photos that failed (finished photos and QC work are kept)."""
+    job = store.get(jid)
+    if not job or job['source'] != 'dropbox' or job['status'] not in ('review', 'done') or not job['failed']:
+        abort(404)
+    # damaged RAW files stay listed; everything else is tried again
+    job['failed'] = [f for f in job['failed'] if 'could not be read' in f.get('error', '')]
+    job['status'], job['message'] = 'queued', 'Editing the photos that failed'
+    store.save(job)
+    worker.wake.set()
+    return jsonify(_public(job))
+
+
 @app.route('/api/jobs/<jid>', methods=['DELETE'])
 def api_delete(jid):
     job = store.get(jid)

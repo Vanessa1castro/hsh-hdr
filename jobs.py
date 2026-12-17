@@ -167,6 +167,23 @@ class Worker(threading.Thread):
         print('[space] ' + report)
         return report[:500]
 
+    def free_space(self, want, keep=None):
+        """The server disk is small: when a photo needs room, delete old edits automatically,
+        oldest first: edits already sent to Dropbox, then failed ones, then edits waiting for
+        review for more than 3 days. The edit running now is never touched."""
+        root = self.store.root
+        if shutil.disk_usage(root).free >= want:
+            return
+        jobs = [j for j in self.store.all() if j['id'] != keep]
+        old = time.time() - 3 * 86400
+        order = ([j for j in jobs if j['status'] == 'done'] + [j for j in jobs if j['status'] == 'error'] +
+                 [j for j in jobs if j['status'] == 'review' and j['created'] < old])
+        for j in sorted(order, key=lambda j: (j['status'] != 'done', j['status'] != 'error', j['created'])):
+            if shutil.disk_usage(root).free >= want:
+                break
+            print(f"[disk] deleting old edit {j['id']} ({j['name']}, {j['status']}) to make room")
+            self.store.delete(j['id'])
+
     def cleanup(self):
         cutoff = time.time() - self.retention_days * 86400
         for j in self.store.all():
@@ -283,6 +300,7 @@ class Worker(threading.Thread):
         sets = [y for x in sets for y in ([x[k:k + common] for k in range(0, len(x), common)] if len(x) > 7 else [x])]
         job['sets_total'] = len(sets)
         done_names = {p['name'] for p in job['photos']}
+        done_frames = {f for p in job['photos'] for f in p.get('frames', [])}
         self.store.save(job)
 
         # 3. edit each photo
@@ -291,14 +309,18 @@ class Worker(threading.Thread):
             # HSH delivery name when an address was given ("5310 Zelzah Ave- HsHProd-7"),
             # numbered in shooting order; otherwise the camera file name
             name = f"{job['address']}- {name_tag(job.get('account'))}-{i}" if job.get('address') else first + '_HDR'
-            if name in done_names:
-                continue
+            frames = [os.path.basename(x['path']).split('__')[-1] for x in s]
+            if name in done_names or any(f in done_frames for f in frames):
+                continue  # already edited (e.g. when only the failed photos are edited again)
             self._set(job, 'processing', f'Editing photo {i} of {len(sets)}')
             t0 = time.time()
             try:
                 need = sum(remote[it['path']][1] for it in s if it['path'] in remote and not os.path.exists(it['path']))
                 free = shutil.disk_usage(d).free
-                if need and free < need + 150 * 1024 * 1024:
+                if need and free < need + 60 * 1024 * 1024:
+                    self.free_space(need + 120 * 1024 * 1024, keep=job['id'])
+                    free = shutil.disk_usage(d).free
+                if need and free < need + 60 * 1024 * 1024:
                     raise RuntimeError(f'Not enough free space on the server for this photo '
                                        f'({need // 2**20} MB needed, {free // 2**20} MB free). Delete old jobs and try again.')
                 for it in s:  # fetch this photo's brackets from Dropbox

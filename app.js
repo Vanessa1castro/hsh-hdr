@@ -196,8 +196,15 @@
       j.status === 'review' && !j.saved_count ? `Approved photos will be saved to the ${j.account_label} Dropbox: ${j.dropbox_dest}/` :
       `${j.saved_count} of ${j.sets_total || j.photo_count} saved to the ${j.account_label} Dropbox: ${j.dropbox_dest}/`;
     const failed = $('#job-failed');
-    failed.classList.toggle('hidden', !j.failed.length);
-    failed.textContent = j.failed.length ? `Could not edit: ${j.failed.map(f => f.name).join(', ')}` : '';
+    $('#job-failed-box').classList.toggle('hidden', !j.failed.length);
+    if (j.failed.length) {
+      // group the photos by reason, so the team sees why
+      const why = e => /free space/i.test(e) ? 'the server ran out of disk space' : (e || 'unknown error');
+      const groups = {};
+      j.failed.forEach(f => { const k = why(f.error); (groups[k] = groups[k] || []).push(f.name); });
+      failed.textContent = Object.entries(groups).map(([k, n]) => `Could not edit ${n.length} (${k}): ${n.join(', ')}`).join('  ·  ');
+    } else failed.textContent = '';
+    $('#retry-failed').classList.toggle('hidden', !(j.failed.length && j.source === 'dropbox' && ['review', 'done'].includes(j.status)));
     const gal = $('#gallery');
     for (const p of j.photos) {
       let card = cards.get(p.name);
@@ -454,6 +461,7 @@
   $('.viewer-close').onclick = () => $('#viewer').classList.add('hidden');
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#viewer').classList.add('hidden'); });
 
+  $('#retry-failed').onclick = async () => { await api(`/api/jobs/${current}/retry_failed`, { method: 'POST' }); loadJob(current); };
   $('#job-retry').onclick = async () => { await api(`/api/jobs/${current}/retry`, { method: 'POST' }); loadJob(current); };
   let deleteArmed = false;
   $('#job-delete').onclick = async () => {
