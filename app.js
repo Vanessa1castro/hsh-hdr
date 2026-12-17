@@ -100,7 +100,7 @@
     try {
       const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({
         source: 'dropbox', link: $('#link').value, name: $('#name').value,
-        per_set: +$('#per-set').value, save_to_dropbox: $('#save-dbx').checked, account: company() }) });
+        per_set: +$('#per-set').value, sky_replace: $('#sky').value === '1', save_to_dropbox: $('#save-dbx').checked, account: company() }) });
       msg.textContent = 'Started.'; $('#link').value = ''; $('#name').value = '';
       location.hash = `#/job/${j.id}`;
     } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
@@ -129,7 +129,7 @@
     btn.disabled = true; bar.classList.remove('hidden');
     try {
       const job = await api('/api/jobs', { method: 'POST', body: JSON.stringify({
-        source: 'upload', name: $('#up-name').value, per_set: +$('#up-per-set').value, account: company() }) });
+        source: 'upload', name: $('#up-name').value, per_set: +$('#up-per-set').value, sky_replace: $('#up-sky').value === '1', account: company() }) });
       const total = picked.reduce((a, f) => a + f.size, 0); let sent = 0;
       for (let i = 0; i < picked.length; i++) {
         const fd = new FormData(); fd.append('files', picked[i]);

@@ -1419,6 +1419,9 @@ def _sky_alpha(img, core, solid_tex=0.01):
     return np.clip(alpha, 0, 1), sold
 
 
+OPTIONS = {'sky_replace': False}   # set per job by the app ("Sky" choice when starting an edit)
+
+
 def _sky_color_only(img, alpha, core):
     """Pale or grey sky: keep the real sky (its clouds, haze and gradient) and only give it
     colour. Each pixel shifts by its sky share, so tree and roof edges keep their own colour and
@@ -1455,11 +1458,13 @@ def _sky_replace(img, seed=0):
         return img
     if DEBUG_WIN:
         print('sky', {k: round(v, 2) for k, v in info.items()})
-    if info['b'] < -14 and info['L'] < 90:      # a real blue sky stays
+    replace = OPTIONS.get('sky_replace') or os.environ.get('HSH_EXT_SKY_MODE') == 'replace'
+    if info['b'] < -14 and info['L'] < 90 and not replace:      # a real blue sky stays
         return img
     alpha, sold = _sky_alpha(img, core)
-    if os.environ.get('HSH_EXT_SKY_MODE', 'color') == 'color':
+    if not replace:
         return _sky_color_only(img, alpha, core)
+    _wlog('sky replaced (chosen when the edit was started)')
     h, w = img.shape[:2]
     hs = max(8, int(h * min(1.0, info['bottom'] + 0.08)))
     sky = _load_sky(hs, w, seed)
@@ -1595,6 +1600,11 @@ def _process_exterior_simple(lin, items):
         out[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
     img = _sharpen(out, amt=0.35, lc=0.0)
     del out
+    if OPTIONS.get('sky_replace'):
+        try:
+            img = _sky_replace(img, seed=sum(map(ord, os.path.basename(items[0].get('path', 'x')))))
+        except Exception as e:
+            _wlog(f'sky replace skipped: {e}')
     img, Mw = _verticals(img)
     _wlog(f'single exterior: global edit only (exposure x{k:.2f})')
 
