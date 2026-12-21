@@ -66,9 +66,20 @@ def group_brackets(paths, per_set=0, gap_s=8.0, infos=None):
             thumbs[it['path']] = raw_io.thumbnail(it['path'])
         return thumbs[it['path']]
 
+    def _cam(o):
+        return (o.get('make') or '', o.get('model') or '', os.path.splitext(o['path'])[1].lower())
+
     sets = [[items[0]]]
+    last_by_cam = {_cam(items[0]): sets[0]}
     for it in items[1:]:
-        cur = sets[-1]
+        # two cameras on one shoot (drone + camera, two photographers) interleave in time: each
+        # photo continues the latest set of ITS OWN camera, never another camera's brackets
+        cur = last_by_cam.get(_cam(it))
+        if cur is None:
+            cur = [it]
+            sets.append(cur)
+            last_by_cam[_cam(it)] = cur
+            continue
         prev = cur[-1]
         pause = (it['time'] - prev['time']).total_seconds() if (it['time'] and prev['time']) else 0
         e_new, e_last = it['exposure'] or 1, prev['exposure'] or 1
@@ -85,13 +96,24 @@ def group_brackets(paths, per_set=0, gap_s=8.0, infos=None):
             # can't be compared reliably
             if other_view and pause <= 3 and abs(np.log(e_new / e_last)) > 0.9:
                 other_view = False
+        # brackets come from one camera with one lens setting: a drone photo and a camera photo
+        # taken in the same seconds (two photographers, or drone + camera on one shoot) are
+        # never one set, even when the quick-exposure-step rule above would join them
+        other_cam = False
+        fa, fb = it.get('focal'), prev.get('focal')
+        if fa and fb and abs(fa - fb) > 0.5:
+            other_cam = True
+        na, nb = it.get('fnumber'), prev.get('fnumber')
+        if na and nb and abs(na - nb) > 0.15 * max(na, nb):
+            other_cam = True
         # brackets run in one direction (bright->dark or dark->bright); a reversal starts a new set
         reversed_ = False
         if len(cur) >= 2 and pause > 2:  # shots fired within 2 s belong together in any order
             d_prev = np.sign(np.log(e_last / (cur[-2]['exposure'] or 1)))
             reversed_ = np.sign(np.log(e_new / e_last)) != d_prev
-        if pause > gap_s or repeated or reversed_ or other_view or len(cur) >= 9:
+        if pause > gap_s or repeated or reversed_ or other_view or other_cam or len(cur) >= 9:
             sets.append([it])
+            last_by_cam[_cam(it)] = sets[-1]
         else:
             cur.append(it)
     return sets
@@ -2531,7 +2553,12 @@ def _window_blend(img, frames, rad, lin=None):
             # outlines); the extra rules above still apply around the glass
             core_ = cv2.GaussianBlur(simple_f[y0:y1], (0, 0), 2 * sig)
             if ind_f is not None:   # desks, monitors and plants in front of the glass stay
-                core_ = core_ * (1 - ind_f[y0:y1])
+                # (not where the room photo is blown out: an object inside the room is never
+                # blown, so there the AI has mistaken the tree outside for an indoor plant)
+                # inside a pane with a view, only dark things in the room photo (monitors, chairs,
+                # frames) are in front of the glass; the light, washed-out tree outside is view
+                dark_ = cv2.GaussianBlur(np.clip((0.5 - base[y0:y1].max(2)) / 0.2, 0, 1).astype(np.float32), (0, 0), sig)
+                core_ = core_ * (1 - ind_f[y0:y1] * dark_)
             mm = np.maximum(mm * (1 - core_), core_)
         m[y0:y1] = mm
         # window layer, rendered like a normal photo of that exposure
@@ -2551,7 +2578,7 @@ def _window_blend(img, frames, rad, lin=None):
         out[y0:y1] = img[y0:y1] * (1 - mm[..., None]) + v * mm[..., None]
     _wlog(f'blend: window layer covers {100 * float((m > 0.5).mean()):.2f}% of frame, gain {k:.2f}')
     if _WIN_FIN > 0:
-        out = _window_finish(out, np.maximum(region, glass), sw, sh, w, h)
+        out = _window_finish(out, np.maximum(region, glass), sw, sh, w, h, flat=simple_f if _WIN_SIMPLE else None)
     _window_pull.mask = m
     _window_pull.open = reg_f
     if lin is not None:
@@ -2576,7 +2603,7 @@ _WIN_SAT = float(os.environ.get('HSH_WIN_SAT', '0.8'))
 _WIN_CLAR = float(os.environ.get('HSH_WIN_CLAR', '0.9'))
 
 
-def _window_finish(out, region, sw, sh, w, h):
+def _window_finish(out, region, sw, sh, w, h, flat=None):
     """Editor-style finish on the windows: a real black point (black frames and mullions go black
     instead of hazy gray), deeper mid-tones and more colour in the view. Highlights stay as they
     are, so the white wall around the window is not touched."""
@@ -2604,6 +2631,18 @@ def _window_finish(out, region, sw, sh, w, h):
     hzm_f = cv2.resize(hzm.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
     core = osm.mean(2)[cv2.erode(region.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0]
     hz = float(np.median(hzm[region > 0])) if core.size > 100 else 0.0
+    if flat is not None:
+        # whole panes (one real photo through the glass): one even haze value per pane. The
+        # block-by-block map left light and dark patches there (a pale square over a tree seen
+        # through a shade, blocky blue around it)
+        fl_s = cv2.resize(flat.astype(np.float32), (sw, sh), interpolation=cv2.INTER_AREA)
+        nfl, lfl = cv2.connectedComponents((fl_s > 0.5).astype(np.uint8))
+        const_ = hzm.copy()
+        for i_f in range(1, nfl):
+            sel_f = lfl == i_f
+            const_[sel_f] = float(np.median(hzm[sel_f]))
+        const_ = cv2.GaussianBlur(cv2.dilate(const_ * (fl_s > 0.5), np.ones((5, 5), np.uint8)), (0, 0), 2)
+        hzm_f = hzm_f * (1 - flat) + cv2.resize(const_, (w, h), interpolation=cv2.INTER_LINEAR) * flat
     # after dehazing, open the highlights back up so the view keeps its brightness (Raj's views
     # are bright and punchy, not darkened): view p97 -> about L 88
     p97 = float(np.percentile(core, 97)) if core.size > 100 else 0.9
@@ -2627,6 +2666,10 @@ def _window_finish(out, region, sw, sh, w, h):
             Yd = Yh + (Yd - Yh) * wc * np.clip((0.97 - Yh) / 0.06, 0, 1)
             z = np.clip(z * (Yd / np.maximum(Yh, 1e-4)), 0, 1)
             Yz = z.mean(2, keepdims=True)
+        if flat is not None:
+            # whole panes: keep the black point and dehaze, but no per-pixel colour push (it
+            # painted blocky blue sky around trees and left them as pale patches)
+            wc = wc * (1 - np.clip(flat[y0:y1, :, None], 0, 1))
         sat = 1 + _WIN_SAT * _WIN_FIN * wc
         z = np.clip(Yz + (z - Yz) * sat, 0, 1)
         # sky through glass reads teal (green too high): turn it toward a clean blue
@@ -2734,8 +2777,13 @@ def _scene_kind(frames, items):
         share = lambda ids: float(np.isin(lab, ids).mean())
         sh = {'ceiling': share([5]), 'sky': share([2]), 'floor': share([3, 28]),
               'outdoor': share([2, 1, 25, 4, 9, 6, 11, 13, 29, 72, 109, 21, 26, 60, 128, 16, 68, 46, 52, 94, 32, 20])}
+        drone = any('dji' in str(it.get('make') or '').lower() or os.path.basename(str(it.get('path', ''))).upper().startswith('DJI_') for it in items)
         if sh['ceiling'] >= 0.10:
             kind = 'interior'                       # a real ceiling (big windows can show some sky)
+        elif drone:
+            # drone photo with no real ceiling: outdoors (a straight-down roof shot shows no sky
+            # and its white roof read as a room; the room path then painted sky into the roof)
+            kind = 'exterior'
         elif sh['sky'] >= 0.05 or sh['outdoor'] >= 0.35:
             kind = 'exterior'                       # covered patios / pergolas read as a little 'ceiling'
         elif sh['ceiling'] >= 0.02 or sh['outdoor'] < 0.10:
