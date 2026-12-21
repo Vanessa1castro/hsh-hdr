@@ -1589,6 +1589,13 @@ def _foliage(img):
     return out
 
 
+_SIMPLE_NEUTRAL = float(os.environ.get('HSH_SIMPLE_NEUTRAL', '1.0'))
+_SIMPLE_BLACK = os.environ.get('HSH_SIMPLE_BLACK', '0') == '1'   # off: Raj keeps open shadows on landscapes (Darro)
+_SIMPLE_DEF = [float(x) for x in os.environ.get('HSH_SIMPLE_DEF', '0.6,0.22').split(',')]   # texture, clarity
+_SIMPLE_TOPDOWN_CON = float(os.environ.get('HSH_SIMPLE_TOPDOWN_CON', '1.12'))
+_SIMPLE_WHITE = float(os.environ.get('HSH_SIMPLE_WHITE', '0.80'))   # linear value the 99th percentile should reach
+
+
 def _process_exterior_simple(lin, items):
     """One exposure (drone shots, single exterior photos): edited like Camera Raw, with global
     sliders only (exposure, highlights, shadows, contrast, vibrance). Nothing is masked or edited
@@ -1604,6 +1611,18 @@ def _process_exterior_simple(lin, items):
     Yh = Yl / (1 + hl * Yl / W * (Yl / W))
     # shadows: lift the dark end (log-like), global
     Ys = Yh * (1 + sh * np.exp(-Yh / 0.06))
+    # white anchor: when the brightest big surfaces sit well under white (a white roof shot
+    # straight down, where the roof IS the mid-tone), lift the whole photo so they read white
+    # like the editor's (Raj's roofs ~L 85-99); photos whose sky/whites are already bright are
+    # left as they are
+    p99 = float(np.percentile(Ys[::7, ::7], 99))
+    # straight-down shots get extra contrast later, which brightens their whites again
+    sky0_ = (getattr(_scene_kind, 'last', None) or {}).get('sky', 1.0)
+    white_ = _SIMPLE_WHITE * (0.82 if sky0_ < 0.02 else 1.0)
+    lift = float(np.clip(white_ / max(p99, 1e-5), 1.0, 2.5))
+    if lift > 1.02:
+        Ys = Ys * lift
+        _wlog(f'single exterior: whites lifted x{lift:.2f}')
     g = (Ys / Yl)[..., None]
     x = x * g
     del Yl, Yh, Ys, g
@@ -1615,17 +1634,50 @@ def _process_exterior_simple(lin, items):
     lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
     if lp:
         img = _lens(img, *lp)
+    # measured on a small copy: colour cast of the white/grey surfaces (white roofs, stucco,
+    # concrete) and where the blacks sit
+    sm_ = cv2.cvtColor(cv2.resize(img, None, fx=0.1, fy=0.1, interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB)
+    neu_ = (sm_[..., 0] > 60) & (np.hypot(sm_[..., 1], sm_[..., 2]) < 12)
+    da_ = db_ = 0.0
+    if neu_.mean() > 0.10 and _SIMPLE_NEUTRAL > 0:
+        # editors keep white surfaces white: take the cast off (only when there is a lot of them)
+        da_ = -float(np.median(sm_[..., 1][neu_])) * _SIMPLE_NEUTRAL
+        db_ = -float(np.median(sm_[..., 2][neu_])) * _SIMPLE_NEUTRAL
+    # straight-down drone shots (no sky in the frame): Raj gives them deep blacks (asphalt) and
+    # more contrast; landscapes with sky keep their open shadows (Darro)
+    sky_ = (getattr(_scene_kind, 'last', None) or {}).get('sky', 1.0)
+    topdown = sky_ < 0.02
+    if topdown:
+        con = con * _SIMPLE_TOPDOWN_CON
+    bp_ = float(np.percentile(sm_[..., 0], 1))
+    bp_ = float(np.clip(bp_ - 1.0, 0, 12)) if (_SIMPLE_BLACK or topdown) else 0.0    # black point -> ~L 1
+    if topdown:
+        # asphalt / dark ground towards near-black like the editor's (10th percentile ~L 11)
+        p10_ = float(np.percentile(sm_[..., 0], 10)) - bp_
+        bp2_ = float(np.clip(p10_ - 12.0, 0, 20))
+    else:
+        bp2_ = 0.0
+    if abs(da_) + abs(db_) > 0.3 or bp_ > 0.5:
+        _wlog(f'single exterior: white surfaces neutral (a {da_:+.1f}, b {db_:+.1f}), black point {bp_:.1f}')
+    del sm_, neu_
     out = np.empty_like(img)
     for y0 in range(0, img.shape[0], 512):
         lab = cv2.cvtColor(img[y0:y0 + 512], cv2.COLOR_RGB2LAB)
         L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+        if bp_ > 0:
+            L = np.maximum(L - bp_ * np.clip(1 - L / 60, 0, 1), 0)            # blacks down, whites kept
+        if bp2_ > 0:
+            L = np.maximum(L - bp2_ * np.clip(L / 25, 0, 1) * np.clip((60 - L) / 35, 0, 1), 0)   # dark ground deeper
+        A += da_ * np.clip((L - 20) / 30, 0, 1)
+        B += db_ * np.clip((L - 20) / 30, 0, 1)
         lab[..., 0] = np.clip(50 + (L - 50) * con, 0, 100)                     # contrast
         C = np.hypot(A, B)
         f = 1 + (vib - 1) * np.clip(1 - C / 60, 0, 1)                         # vibrance: dull colours more
         lab[..., 1] = A * f
         lab[..., 2] = B * f
         out[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
-    img = _sharpen(out, amt=0.35, lc=0.0)
+    # definition: texture (fine detail) + clarity (local contrast), global like the ACR sliders
+    img = _sharpen(out, amt=_SIMPLE_DEF[0], lc=_SIMPLE_DEF[1] * (1.4 if topdown else 1.0))
     del out
     if OPTIONS.get('sky_replace'):
         try:
@@ -2790,6 +2842,7 @@ def _scene_kind(frames, items):
             kind = 'interior'                       # tight rooms (bathrooms) show little ceiling
         else:
             kind = fallback
+        _scene_kind.last = sh
         print(f"[ai] scene: {kind} (ceiling {sh['ceiling']:.2f}, sky {sh['sky']:.2f}, outdoor {sh['outdoor']:.2f}; shutter rule said {fallback})", flush=True)
         return kind, sh
     except Exception as e:
