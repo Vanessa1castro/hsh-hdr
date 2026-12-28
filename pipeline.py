@@ -3001,6 +3001,9 @@ _ADOBE_SIGMA = float(os.environ.get('HSH_ADOBE_SIGMA', '1.2'))  # stops counted 
 _ADOBE_VIEW = float(os.environ.get('HSH_ADOBE_VIEW', '0.9'))   # stops a window view sits above the room mid-tone
 _ADOBE_VIEWSAT = float(os.environ.get('HSH_ADOBE_VIEWSAT', '0.35'))
 _ADOBE_KEEP = float(os.environ.get('HSH_ADOBE_KEEP', '0.9'))   # how much of each view comes back as merged
+_ADOBE_RB = float(os.environ.get('HSH_ADOBE_RB', '0.3'))
+_ADOBE_GLOWDET = float(os.environ.get('HSH_ADOBE_GLOWDET', '0.06'))
+_ADOBE_GLOWFLAT = os.environ.get('HSH_ADOBE_GLOWFLAT', '0') == '1'
 _ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
 
 
@@ -3011,7 +3014,38 @@ def _tone_adobe(lin, mid=0.20, work=1500):
     s = cv2.resize(Y, (work, int(work * h / w)), interpolation=cv2.INTER_AREA)
     k = mid / float(np.percentile(s, 50))
     L = np.log2(s * k).astype(np.float32)
-    Lo = _llf(L, sigma=_ADOBE_SIGMA, beta=_ADOBE_HL, RB=_ADOBE_HL)
+    # sunlight / lens glow on walls (smooth bright patches with no detail): flattened to the
+    # surrounding wall before anything else, like an editor painting it out. Squeezed by the
+    # highlights step instead, its edge left a dark ring on the wall
+    glow_s = np.zeros_like(L)
+    L0 = L.copy()
+    try:
+        room0 = float(np.percentile(L, 75))
+        cand = (cv2.GaussianBlur(L, (0, 0), 3) > room0 + 0.35).astype(np.uint8)
+        det0 = np.abs(cv2.Laplacian(cv2.GaussianBlur(L, (0, 0), 0.8), cv2.CV_32F, ksize=3))
+        kk0 = max(5, work // 60) | 1
+        n0, lab0 = cv2.connectedComponents(cand)
+        ng = 0
+        for i_ in range(1, n0):
+            sel = lab0 == i_
+            if sel.sum() < L.size * 0.0005:
+                continue
+            core = cv2.erode(sel.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+            if core.sum() < 50 or float(np.mean(det0[core])) >= _ADOBE_GLOWDET:
+                continue
+            ring = (cv2.dilate(sel.astype(np.uint8), np.ones((3 * kk0, 3 * kk0), np.uint8)) > 0) & (cand == 0)
+            if ring.sum() < 50:
+                continue
+            rm = float(np.median(L[ring]))
+            blob = cv2.GaussianBlur(cv2.dilate(sel.astype(np.float32), np.ones((kk0, kk0), np.uint8)), (0, 0), kk0 / 2)
+            glow_s = np.maximum(glow_s, np.clip(cv2.GaussianBlur(L, (0, 0), 2) - rm, 0, None) * np.clip(blob * 1.5, 0, 1))
+            ng += 1
+        if ng and _ADOBE_GLOWFLAT:
+            L = L - glow_s
+            _wlog(f'merge: {ng} sun/lens glow patches flattened to the wall')
+    except Exception as e:
+        _wlog(f'merge: glow check skipped: {e}')
+    Lo = _llf(L, sigma=_ADOBE_SIGMA, beta=_ADOBE_HL, RB=_ADOBE_RB)   # coarsest level not squeezed: that made round grey halos on walls
     Lo = Lo - float(np.percentile(Lo, 50)) + np.log2(mid)
     Lo = Lo + _ADOBE_SH * np.clip((np.log2(mid) - 1 - Lo) / 3, 0, 1)
     # window pull, the editor's way: each window view (much brighter than the room) gets its
@@ -3024,24 +3058,32 @@ def _tone_adobe(lin, mid=0.20, work=1500):
         m = np.clip((L - room - 1.0) / 0.8, 0, 1).astype(np.float32)
         kk = max(5, work // 60) | 1
         m = np.maximum(m, cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kk, kk))))
-        m = np.clip(_gf(L, m, max(3, work // 250), 0.02), 0, 1)
+        m_soft = np.clip(_gf(L, m, max(3, work // 250), 0.02), 0, 1)
+        # tight: the soft edge may not spread onto the wall around the glass (that made a dark
+        # smudge next to the windows)
+        m = np.minimum(m_soft, cv2.dilate(m, np.ones((3, 3), np.uint8)))
         n_, lab_ = cv2.connectedComponents((m > 0.5).astype(np.uint8))
         target = np.log2(mid) + _ADOBE_VIEW
         d = np.zeros_like(L)
+        det = np.abs(cv2.Laplacian(cv2.GaussianBlur(L, (0, 0), 0.8), cv2.CV_32F, ksize=3))
         for i_ in range(1, n_):
             sel = lab_ == i_
             if sel.sum() < L.size * 0.0005:
+                continue
+            core = cv2.erode(sel.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+            detail = float(np.mean(det[core])) if core.sum() > 50 else 1.0
+            if detail < _ADOBE_GLOWDET:
                 continue
             d[sel] = max(0.0, float(np.median(Lo[sel])) - target)
         d = cv2.GaussianBlur(cv2.dilate(d, np.ones((kk, kk), np.uint8)), (0, 0), kk / 3)
         Lo = Lo - d * m
         vm = m
-        _tone_adobe.vm = m
+        _tone_adobe.vm = vm
         if n_ > 1:
             _wlog(f'merge: {n_ - 1} window views brought down (up to {float(d.max()):.1f} stops)')
     except Exception as e:
         _wlog(f'merge: window pull skipped: {e}')
-    g = cv2.resize((Lo - L).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    g = cv2.resize((Lo - L0).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
     out = lin * (k * np.exp2(g))[..., None]
     del g
     out = out / (1 + np.maximum(out - 0.8, 0) * 0.6)
@@ -3067,6 +3109,14 @@ def _process_interior(frames, items):
         # the views as the merge made them (deep blue sky, coloured trees): the room steps that
         # follow (brightening, neutral whites, final whites) wash them out, so they come back at the end
         vk_m = cv2.resize(_tone_adobe.vm, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)
+        # full-resolution gate: only pixels that are really bright in the merge (the view), so
+        # nothing of the darker pre-finish wall comes back around the window
+        Yl = np.log2(np.maximum(lin.mean(2), 1e-6))
+        room_f = float(np.percentile(Yl[::7, ::7], 75))
+        gate = np.clip((Yl - room_f - 0.9) / 0.5, 0, 1).astype(np.float32)
+        gate = cv2.GaussianBlur(cv2.morphologyEx(gate, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)), (0, 0), 1.2)
+        vk_m = np.minimum(vk_m, gate)
+        del Yl, gate
         view_keep = (img.copy(), vk_m)
     try:
         lmask = _light_mask(rad, img.shape)
@@ -3100,6 +3150,11 @@ def _process_interior(frames, items):
                 lm_s = cv2.resize(lmask.astype(np.float32), (rad.shape[1], rad.shape[0]), interpolation=cv2.INTER_AREA)
                 m_ = m_ * (1 - np.clip(lm_s * 2, 0, 1))
             wmask = cv2.resize(m_, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)
+            if view_keep is not None:
+                # the views only (the tone step's mask leaves out smooth sun/lens glow on walls,
+                # which must get the room's brightening like the rest of the wall, or it stays a
+                # dark blob)
+                wmask = np.minimum(wmask, view_keep[1])
             _wlog(f'merge: views kept as merged on {100 * float((wmask > 0.5).mean()):.1f}% of the photo')
         except Exception as e:
             _wlog(f'merge: view mask failed: {e}')
