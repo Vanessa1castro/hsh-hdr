@@ -588,7 +588,11 @@ def _sharpen(img, amt=0.40, sigma=1.0, lc=0.0):
     return np.clip(img + (amt * fine * edge + lc * (Y - base))[..., None], 0, 1)
 
 
-def _verticals(img, max_deg=12, lines_from=None):
+_VERT_TOPBIAS = float(os.environ.get('HSH_VERT_TOPBIAS', '0.15'))
+_VERT_MINKEEP = float(os.environ.get('HSH_VERT_MINKEEP', '0.85'))   # verticals may crop at most 15% of the width
+
+
+def _verticals(img, max_deg=12, lines_from=None, top_bias=0.5):
     """Level vertical lines. Returns (image, 3x3 warp or None)."""
     h, w = img.shape[:2]
     sc = 1500 / w
@@ -629,29 +633,47 @@ def _verticals(img, max_deg=12, lines_from=None):
         return img, None
     if vy < 0:
         vx, vy = -vx, -vy
-    th = np.arctan2(vx, vy)
-    Rm = np.array([[np.cos(th), -np.sin(th), 0], [np.sin(th), np.cos(th), 0], [0, 0, 1]])
-    d = (Rm @ np.array([vx, vy, 1.0]))[1]
-    P = np.array([[1, 0, 0], [0, 1, 0], [0, -1 / d, 1]])
+    th0 = np.arctan2(vx, vy)
+    _wlog(f'verticals: vanishing point ({vx:.0f}, {vy:.0f}) -> roll {np.degrees(th0):.1f} deg')
     T = np.array([[1, 0, -cx], [0, 1, -cy], [0, 0, 1]])
-    H = np.linalg.inv(T) @ P @ Rm @ T
-    c2 = H @ np.array([[0, 0, 1], [w, 0, 1], [w, h, 1], [0, h, 1]], float).T
-    c2 = (c2[:2] / c2[2]).T
-    x0, x1 = max(c2[0, 0], c2[3, 0]), min(c2[1, 0], c2[2, 0])
-    y0, y1 = max(c2[0, 1], c2[1, 1]), min(c2[2, 1], c2[3, 1])
-    cw, ch = x1 - x0, y1 - y0
-    if cw <= 0 or ch <= 0:
+
+    def _fit(alpha):
+        # alpha < 1: partial correction (like Upright at less than 100%), so a photo shot
+        # pointing up hard isn't cropped to a small part of the house
+        th = th0 * alpha
+        Rm = np.array([[np.cos(th), -np.sin(th), 0], [np.sin(th), np.cos(th), 0], [0, 0, 1]])
+        d = (np.array([[np.cos(th0), -np.sin(th0), 0], [np.sin(th0), np.cos(th0), 0], [0, 0, 1]]) @ np.array([vx, vy, 1.0]))[1]
+        P = np.array([[1, 0, 0], [0, 1, 0], [0, -alpha / d, 1]])
+        H = np.linalg.inv(T) @ P @ Rm @ T
+        c2 = H @ np.array([[0, 0, 1], [w, 0, 1], [w, h, 1], [0, h, 1]], float).T
+        c2 = (c2[:2] / c2[2]).T
+        x0, x1 = max(c2[0, 0], c2[3, 0]), min(c2[1, 0], c2[2, 0])
+        y0, y1 = max(c2[0, 1], c2[1, 1]), min(c2[2, 1], c2[3, 1])
+        cw, ch = x1 - x0, y1 - y0
+        if cw <= 0 or ch <= 0:
+            return None
+        if cw / ch > w / h:
+            nw = ch * w / h
+            x0 += (cw - nw) / 2
+            cw = nw
+        else:
+            nh = cw * h / w
+            # exteriors keep the roof and crop the ground (like Raj); rooms stay centred
+            y0 += (ch - nh) * top_bias
+            ch = nh
+        return H, x0, y0, cw, ch
+
+    fit = None
+    for alpha in (1.0, 0.85, 0.7, 0.55, 0.4):
+        fit = _fit(alpha)
+        if fit is not None and fit[3] >= w * _VERT_MINKEEP:
+            if alpha < 1:
+                _wlog(f'verticals: {int(alpha * 100)}% correction (full correction would crop to {100 * _fit(1.0)[3] / w if _fit(1.0) else 0:.0f}% width)')
+            break
+        fit = None
+    if fit is None:
         return img, None
-    if cw / ch > w / h:
-        nw = ch * w / h
-        x0 += (cw - nw) / 2
-        cw = nw
-    else:
-        nh = cw * h / w
-        y0 += (ch - nh) / 2
-        ch = nh
-    if cw < w * 0.8:
-        return img, None
+    H, x0, y0, cw, ch = fit
     S = np.array([[w / cw, 0, -x0 * w / cw], [0, h / ch, -y0 * h / ch], [0, 0, 1]])
     Mw = S @ H
     out = cv2.warpPerspective(img, Mw, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
@@ -1201,6 +1223,20 @@ def _merge_ext(frames):
         # take a pixel from the darker bracket well before it is fully blown: near bulbs the
         # red channel clips first and the glow turns cyan/blue in the bright frame
         wgt = np.clip((clip - 0.62) / 0.22, 0, 1)[..., None]
+        if _EXT_EDGE_PX > 0:
+            # leaves / wires against a blown sky: in the bright frame their edges are washed by
+            # the glare of the sky (lavender, pale fringes, wires gone). Take a thin band around
+            # the blown sky from the darker frame too, like an editor masking the whole sky
+            hh_, ww_ = clip.shape[:2]
+            r_ = max(2, int(round(ww_ * _EXT_EDGE_PX / 6000)))
+            blown_ = (clip > 0.9).astype(np.uint8)
+            if blown_.mean() > 0.005:
+                band_ = cv2.dilate(blown_, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r_ + 1, 2 * r_ + 1)))
+                band_ = cv2.GaussianBlur(band_.astype(np.float32), (0, 0), r_ / 2)
+                # only where the darker frame is not near-black (deep shade stays from the bright one)
+                vb_ = frames[k].max(2)
+                band_ *= np.clip((vb_ - 0.08) / 0.1, 0, 1)
+                wgt = np.maximum(wgt, band_[..., None])
         gm = _ghost_map(sm[k - 1], sm[k], scale / max(r, 1.0), scale, out.shape[:2])
         if gm is not None:  # moving leaves/people: one bracket only there, never a mix of two
             # ...and the brighter one unless it is blown: the darker bracket's shadows are
@@ -1215,6 +1251,8 @@ def _merge_ext(frames):
 _EXT_Q = np.array([1, 10, 50, 90, 99], np.float32)
 _EXT_TARGET = np.array([float(x) for x in os.environ.get('HSH_EXT_TARGET', '3,16,53,76,95').split(',')], np.float32)   # HSH exterior finals (L*)
 _EXT_FINISH = os.environ.get('HSH_EXT_FINISH', '0') == '1'
+_EXT_DEFRINGE = os.environ.get('HSH_EXT_DEFRINGE', '1') == '1'
+_EXT_EDGE_PX = float(os.environ.get('HSH_EXT_EDGE_PX', '8'))   # band (px at 6000 wide) around blown sky taken from the darker frame
 _EXT_POP = [float(x) for x in os.environ.get('HSH_EXT_POP', '0.15,0.10,0.2').split(',')]
 _EXT_W = float(os.environ.get('HSH_EXT_W', '1.25'))
 
@@ -1684,7 +1722,7 @@ def _process_exterior_simple(lin, items):
             img = _sky_replace(img, seed=sum(map(ord, os.path.basename(items[0].get('path', 'x')))))
         except Exception as e:
             _wlog(f'sky replace skipped: {e}')
-    img, Mw = _verticals(img)
+    img, Mw = _verticals(img, top_bias=_VERT_TOPBIAS)
     _wlog(f'single exterior: global edit only (exposure x{k:.2f})')
 
     def geometry(other):
@@ -1696,6 +1734,28 @@ def _process_exterior_simple(lin, items):
     return img, geometry
 
 
+def _defringe(img, px=None):
+    """Purple / lavender fringes on leaves and wires against a bright sky (like Camera Raw's
+    Defringe 'purple'): near strong edges, magenta-blue pixels lose their magenta."""
+    h, w = img.shape[:2]
+    r = max(2, int(round(w / 1500)))
+    out = np.empty_like(img)
+    for y0 in range(0, h, 512):
+        ya, yb = max(0, y0 - 16), min(h, y0 + 512 + 16)
+        lab = cv2.cvtColor(np.clip(img[ya:yb], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+        L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+        gx = cv2.Sobel(L, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(L, cv2.CV_32F, 0, 1, ksize=3)
+        e = (np.hypot(gx, gy) > 40).astype(np.uint8)
+        e = cv2.GaussianBlur(cv2.dilate(e, np.ones((2 * r + 1, 2 * r + 1), np.uint8)).astype(np.float32), (0, 0), r)
+        purple = np.clip((A - 1.5) / 6, 0, 1) * np.clip((-B - 1) / 6, 0, 1) * np.clip((L - 35) / 20, 0, 1)
+        k = np.clip(e * 1.5, 0, 1) * purple
+        lab[..., 1] = A * (1 - k)
+        lab[..., 2] = B * (1 - 0.5 * k)          # and a little less blue: the leaf edge, not sky
+        res = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+        out[y0:min(h, y0 + 512)] = res[y0 - ya:y0 - ya + min(512, h - y0)]
+    return out
+
+
 def _process_exterior(frames, items):
     if len(frames) == 1 and os.environ.get('HSH_SINGLE_EXT_SIMPLE', '1') == '1':
         sl = getattr(_merge_ext, 'single_lin', None)
@@ -1705,6 +1765,8 @@ def _process_exterior(frames, items):
     lin = _merge_ext(frames)
     img, xs, ys = _tone_ext(lin)
     del lin
+    if _EXT_DEFRINGE:
+        img = _defringe(img)
     lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
     if lp:
         img = _lens(img, *lp)
@@ -1751,7 +1813,7 @@ def _process_exterior(frames, items):
     except Exception as e:
         _wlog(f'sky replace skipped: {e}')
     img = _contrast_vibrance(img, _FIN_EXT)
-    img, Mw = _verticals(img)
+    img, Mw = _verticals(img, top_bias=_VERT_TOPBIAS)
 
     def geometry(other):
         o = _lens(other, *lp) if lp else other
@@ -2474,6 +2536,14 @@ def _window_blend(img, frames, rad, lin=None):
     else:
         hull = glass
     _wlog(f'blend: whole glass {100 * float(glass.mean()):.2f}% of frame (blown part {100 * float(region.mean()):.2f}%)')
+    out_sc = (getattr(_scene_kind, 'last', None) or {}).get('outdoor', 1.0)
+    if glass.mean() > _WIN_MAXGLASS and out_sc < 0.05:
+        # a third of the frame 'glass' while the scene check sees no outdoors: it's a bright room
+        # (a foyer shot from the open front door, 5811 Woodman P4774599), not windows. Taking it
+        # from the dark photo made a black door and blotchy carpet
+        _wlog(f'blend: {100 * float(glass.mean()):.0f}% of the frame would be window but the scene shows no outdoors -> no window pull')
+        _window_pull.mask = None
+        return img
     # 2) the window layer: brightest darker frame whose windows are (almost) not clipped
     best, best_i = frames[-1], len(frames) - 1
     for i_f, f in enumerate(frames[1:], 1):
@@ -2648,6 +2718,7 @@ def _window_blend(img, frames, rad, lin=None):
 
 _WIN_FIN = float(os.environ.get('HSH_WIN_FIN', '1.0'))
 _WIN_SIMPLE = os.environ.get('HSH_WIN_SIMPLE', '1') == '1'
+_WIN_MAXGLASS = float(os.environ.get('HSH_WIN_MAXGLASS', '0.25'))
 _WIN_CLIPMAX = float(os.environ.get('HSH_WIN_CLIPMAX', '0.25'))
 _WIN_VIEWFRAC = float(os.environ.get('HSH_WIN_VIEWFRAC', '0.5'))
 _WIN_HAZE = [float(x) for x in os.environ.get('HSH_WIN_HAZE', '0.85,0.25').split(',')]
@@ -2840,6 +2911,11 @@ def _scene_kind(frames, items):
             kind = 'exterior'                       # covered patios / pergolas read as a little 'ceiling'
         elif sh['ceiling'] >= 0.02 or sh['outdoor'] < 0.10:
             kind = 'interior'                       # tight rooms (bathrooms) show little ceiling
+        elif sh['outdoor'] >= 0.25:
+            # no ceiling at all and a quarter of the frame outdoors: a shaded porch / front door
+            # close-up shot at a slow shutter (5811 Woodman P4774597). Treated as a room, its sunlit
+            # tree and railings were cut out as 'windows' (dark blocks, blue rails)
+            kind = 'exterior'
         else:
             kind = fallback
         _scene_kind.last = sh
