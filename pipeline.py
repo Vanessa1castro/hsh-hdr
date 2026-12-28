@@ -2998,6 +2998,9 @@ def _llf(L, sigma=1.0, beta=0.25, alpha=1.0, K=12, n=None, RB=0.25):
 _ADOBE = os.environ.get('HSH_MERGE_ADOBE', '1') == '1'
 _ADOBE_HL = float(os.environ.get('HSH_ADOBE_HL', '0.3'))      # how much bright areas (windows) are pulled down: lower = more
 _ADOBE_SIGMA = float(os.environ.get('HSH_ADOBE_SIGMA', '1.2'))  # stops counted as detail (kept), above = edges (compressed)
+_ADOBE_VIEW = float(os.environ.get('HSH_ADOBE_VIEW', '0.9'))   # stops a window view sits above the room mid-tone
+_ADOBE_VIEWSAT = float(os.environ.get('HSH_ADOBE_VIEWSAT', '0.35'))
+_ADOBE_KEEP = float(os.environ.get('HSH_ADOBE_KEEP', '0.9'))   # how much of each view comes back as merged
 _ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
 
 
@@ -3011,10 +3014,43 @@ def _tone_adobe(lin, mid=0.20, work=1500):
     Lo = _llf(L, sigma=_ADOBE_SIGMA, beta=_ADOBE_HL, RB=_ADOBE_HL)
     Lo = Lo - float(np.percentile(Lo, 50)) + np.log2(mid)
     Lo = Lo + _ADOBE_SH * np.clip((np.log2(mid) - 1 - Lo) / 3, 0, 1)
+    # window pull, the editor's way: each window view (much brighter than the room) gets its
+    # own exposure so it sits just above the walls, like a Highlights brush on the glass. Edge-
+    # aware mask from the merge itself; nothing is cut or pasted
+    vm = None
+    _tone_adobe.vm = None
+    try:
+        room = float(np.percentile(L, 75))
+        m = np.clip((L - room - 1.0) / 0.8, 0, 1).astype(np.float32)
+        kk = max(5, work // 60) | 1
+        m = np.maximum(m, cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kk, kk))))
+        m = np.clip(_gf(L, m, max(3, work // 250), 0.02), 0, 1)
+        n_, lab_ = cv2.connectedComponents((m > 0.5).astype(np.uint8))
+        target = np.log2(mid) + _ADOBE_VIEW
+        d = np.zeros_like(L)
+        for i_ in range(1, n_):
+            sel = lab_ == i_
+            if sel.sum() < L.size * 0.0005:
+                continue
+            d[sel] = max(0.0, float(np.median(Lo[sel])) - target)
+        d = cv2.GaussianBlur(cv2.dilate(d, np.ones((kk, kk), np.uint8)), (0, 0), kk / 3)
+        Lo = Lo - d * m
+        vm = m
+        _tone_adobe.vm = m
+        if n_ > 1:
+            _wlog(f'merge: {n_ - 1} window views brought down (up to {float(d.max()):.1f} stops)')
+    except Exception as e:
+        _wlog(f'merge: window pull skipped: {e}')
     g = cv2.resize((Lo - L).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
     out = lin * (k * np.exp2(g))[..., None]
     del g
     out = out / (1 + np.maximum(out - 0.8, 0) * 0.6)
+    if vm is not None and _ADOBE_VIEWSAT > 0:
+        # a little colour and clarity in the views (blue sky, green trees), like Raj's touch-up
+        vmf = cv2.resize(vm, (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
+        Yo = (0.2126 * out[..., 0] + 0.7152 * out[..., 1] + 0.0722 * out[..., 2])[..., None]
+        out = np.maximum(Yo + (out - Yo) * (1 + _ADOBE_VIEWSAT * vmf), 0)
+        del vmf, Yo
     _wlog(f'merge: Photoshop-style tone (highlights {_ADOBE_HL}, shadows {_ADOBE_SH})')
     return np.clip(_srgb_gamma(np.clip(out, 0, 1)), 0, 1).astype(np.float32)
 
@@ -3026,6 +3062,12 @@ def _process_interior(frames, items):
     hl_detail = None if adobe else _radiance_detail(lin)
     rad = cv2.resize(lin, (1500, int(1500 * lin.shape[0] / lin.shape[1])), interpolation=cv2.INTER_AREA).mean(2)
     img = _tone_adobe(lin) if adobe else _tone_int(lin).astype(np.float32)
+    view_keep = None
+    if adobe and getattr(_tone_adobe, 'vm', None) is not None:
+        # the views as the merge made them (deep blue sky, coloured trees): the room steps that
+        # follow (brightening, neutral whites, final whites) wash them out, so they come back at the end
+        vk_m = cv2.resize(_tone_adobe.vm, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)
+        view_keep = (img.copy(), vk_m)
     try:
         lmask = _light_mask(rad, img.shape)
     except Exception:
@@ -3119,15 +3161,28 @@ def _process_interior(frames, items):
             img = _clean_lights(img, np.clip(mg, 0, 1))
         except Exception:
             pass
-    try:
-        img = _window_sky_fill(img, geometry)
-    except Exception as e:
-        _wlog(f'window sky fill failed: {e}')
-    if wopen is not None and not getattr(_window_sky_fill, 'tint', False):
+    if not adobe:
         try:
-            img = _window_sky(img, np.clip(geometry(np.repeat(wopen[..., None], 3, 2))[..., 0], 0, 1))
+            img = _window_sky_fill(img, geometry)
         except Exception as e:
-            _wlog(f'window sky failed: {e}')
+            _wlog(f'window sky fill failed: {e}')
+        if wopen is not None and not getattr(_window_sky_fill, 'tint', False):
+            try:
+                img = _window_sky(img, np.clip(geometry(np.repeat(wopen[..., None], 3, 2))[..., 0], 0, 1))
+            except Exception as e:
+                _wlog(f'window sky failed: {e}')
+    elif view_keep is not None:
+        try:
+            v_img, v_m = view_keep
+            vg = np.clip(geometry(v_img), 0, 1)
+            mg = np.clip(geometry(np.repeat(v_m[..., None], 3, 2))[..., :1], 0, 1) * _ADOBE_KEEP
+            # a little contrast and colour on the views, like Raj's window touch-up
+            vg = np.clip((vg - 0.5) * 1.08 + 0.5, 0, 1)
+            img = img * (1 - mg) + vg * mg
+            del vg, mg, view_keep
+            _wlog('merge: window views kept as merged (blue sky, coloured views)')
+        except Exception as e:
+            _wlog(f'merge: keeping views failed: {e}')
     return img, geometry
 
 
