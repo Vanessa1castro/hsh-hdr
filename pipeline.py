@@ -2996,14 +2996,18 @@ def _llf(L, sigma=1.0, beta=0.25, alpha=1.0, K=12, n=None, RB=0.25):
 
 
 _ADOBE = os.environ.get('HSH_MERGE_ADOBE', '1') == '1'
-_ADOBE_HL = float(os.environ.get('HSH_ADOBE_HL', '0.3'))      # how much bright areas (windows) are pulled down: lower = more
+_ADOBE_HL = float(os.environ.get('HSH_ADOBE_HL', '0.9'))      # how much bright areas (windows) are pulled down: lower = more
 _ADOBE_SIGMA = float(os.environ.get('HSH_ADOBE_SIGMA', '1.2'))  # stops counted as detail (kept), above = edges (compressed)
 _ADOBE_VIEW = float(os.environ.get('HSH_ADOBE_VIEW', '0.9'))   # stops a window view sits above the room mid-tone
 _ADOBE_VIEWSAT = float(os.environ.get('HSH_ADOBE_VIEWSAT', '0.35'))
 _ADOBE_KEEP = float(os.environ.get('HSH_ADOBE_KEEP', '0.9'))   # how much of each view comes back as merged
-_ADOBE_RB = float(os.environ.get('HSH_ADOBE_RB', '0.3'))
+_ADOBE_RB = float(os.environ.get('HSH_ADOBE_RB', '1.0'))
 _ADOBE_GLOWDET = float(os.environ.get('HSH_ADOBE_GLOWDET', '0.06'))
 _ADOBE_GLOWFLAT = os.environ.get('HSH_ADOBE_GLOWFLAT', '0') == '1'
+_ADOBE_SHARP = float(os.environ.get('HSH_ADOBE_SHARP', '0.25'))
+_ADOBE_FINK = float(os.environ.get('HSH_ADOBE_FINK', '0.4'))     # share of the old final contrast/vibrance step
+_ADOBE_FINAL = [float(x) for x in os.environ.get('HSH_ADOBE_FINAL', '30,62,74,81').split(',')] if os.environ.get('HSH_ADOBE_FINAL', '30,62,74,81') else None   # L* at 5/25/50/75 %
+_ADOBE_RICH = float(os.environ.get('HSH_ADOBE_RICH', '0.7'))
 _ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
 
 
@@ -3169,10 +3173,10 @@ def _process_interior(frames, items):
     room_s = room_s * _white_balance.last_gain[None, None, :]
     if wmask is not None and WINDOW_MODE == 'blend' and not adobe:
         img = _view_wb(img, _lens(np.repeat(wmask[..., None], 3, 2), *lp)[..., 0] if lp else wmask)
-    if adobe and wmask is not None:
-        wm_c = np.clip(_lens(np.repeat(wmask[..., None], 3, 2), *lp)[..., 0] if lp else wmask, 0, 1)[..., None]
-        img = _curve_to(img.copy(), _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA, stats_from=room_s) * (1 - wm_c) + img * wm_c
-        del wm_c
+    if adobe:
+        # no stretch curve: on the flat merge it multiplied grout, smudges and wood grain into
+        # grit. Brightness is set at the end with one smooth curve to Raj's levels instead
+        pass
     else:
         img = _curve_to(img, _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA, stats_from=room_s)
     room_s = _curve_to(room_s, _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA)
@@ -3191,7 +3195,7 @@ def _process_interior(frames, items):
     img = _white_balance(img, target=(1.0, 0.997, 0.992), stats_from=room_s)
     room_s = room_s * _white_balance.last_gain[None, None, :]
     img = _clean(img)
-    img = _sharpen(img, lc=0.06)
+    img = _sharpen(img, amt=_ADOBE_SHARP, lc=0.0) if adobe else _sharpen(img, lc=0.06)
     img, Mw = _verticals(img, lines_from=room_s)
     del room_s
 
@@ -3206,16 +3210,45 @@ def _process_interior(frames, items):
     except Exception:
         pass
     try:
-        img = _pop(img, clarity=_INT_POP[0], vib=_INT_POP[1], warm=_INT_POP[2])
+        # the merge already carries the detail: no extra clarity on top (it made tiles, grout
+        # and wood look gritty), only vibrance and warmth
+        img = _pop(img, clarity=0.0 if adobe else _INT_POP[0], vib=_INT_POP[1], warm=_INT_POP[2])
     except Exception:
         pass
-    img = _contrast_vibrance(img, _FIN_INT)
+    img = _contrast_vibrance(img, _FIN_INT * (_ADOBE_FINK if adobe else 1.0))
     if lmask is not None:
         try:
             mg = geometry(np.repeat(lmask[..., None], 3, 2).astype(np.float32))[..., 0]
             img = _clean_lights(img, np.clip(mg, 0, 1))
         except Exception:
             pass
+    if adobe and _ADOBE_FINAL:
+        # final brightness and softness like Raj's finals: bright, clean whites, gentle contrast
+        try:
+            sm_ = cv2.cvtColor(cv2.resize(np.clip(img, 0, 1), (900, int(900 * img.shape[0] / img.shape[1])),
+                                          interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB)[..., 0]
+            q_ = np.percentile(sm_, [5, 25, 50, 75, 99.5])
+            t_ = _ADOBE_FINAL
+            xs = [0] + [float(v) for v in q_[:4]] + [max(float(q_[4]), float(q_[3]) + 1), 100]
+            ys = [0] + [float(min(max(t, v - 25), v + 25)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
+            ok = all(b_ > a_ for a_, b_ in zip(xs, xs[1:])) and all(b_ >= a_ for a_, b_ in zip(ys, ys[1:]))
+            if ok:
+                img = _l_curve(img, xs, ys)
+                # wood, fabrics and plants a bit richer like Raj's (white walls are left alone:
+                # only colours that are already clearly coloured get more)
+                if _ADOBE_RICH > 0:
+                    out_ = np.empty_like(img)
+                    for y0 in range(0, img.shape[0], 512):
+                        lab = cv2.cvtColor(np.clip(img[y0:y0 + 512], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+                        C = np.hypot(lab[..., 1], lab[..., 2])
+                        kx = 1 + _ADOBE_RICH * np.clip((C - 6) / 8, 0, 1) * np.clip((lab[..., 0] - 15) / 20, 0, 1)
+                        lab[..., 1] *= kx
+                        lab[..., 2] *= kx
+                        out_[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+                    img = out_
+                _wlog(f'merge: final brightness L* {q_[1]:.0f}/{q_[2]:.0f}/{q_[3]:.0f} -> {ys[2]:.0f}/{ys[3]:.0f}/{ys[4]:.0f}')
+        except Exception as e:
+            _wlog(f'merge: final brightness skipped: {e}')
     if not adobe:
         try:
             img = _window_sky_fill(img, geometry)
