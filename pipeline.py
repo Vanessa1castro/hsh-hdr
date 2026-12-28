@@ -3080,6 +3080,15 @@ def _tone_adobe(lin, mid=0.20, work=1500):
                 continue
             d[sel] = max(0.0, float(np.median(Lo[sel])) - target)
         d = cv2.GaussianBlur(cv2.dilate(d, np.ones((kk, kk), np.uint8)), (0, 0), kk / 3)
+        # only where there is a view: detail (trees, blinds, buildings) or colour (blue sky).
+        # Smooth white sun glare on a wall that touches a window is left alone (pulling it down
+        # made a dark ring next to the window)
+        sm_rgb = cv2.resize(lin, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_AREA)
+        sat = sm_rgb.std(2) / np.maximum(sm_rgb.mean(2), 1e-6)
+        dmap = cv2.GaussianBlur(det, (0, 0), kk / 2)
+        isview = np.maximum(np.clip((dmap - 0.05) / 0.07, 0, 1), np.clip((cv2.GaussianBlur(sat, (0, 0), 2) - 0.12) / 0.1, 0, 1))
+        isview = np.clip(_gf(L, isview.astype(np.float32), max(3, work // 250), 0.02), 0, 1)
+        m = m * isview
         Lo = Lo - d * m
         vm = m
         _tone_adobe.vm = vm
