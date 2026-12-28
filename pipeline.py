@@ -2955,12 +2955,77 @@ def _view_wb(img, wm, strength=0.85):
     return out
 
 
+
+# ---------------------------------------------------------------------------------------------
+# Photoshop / Lightroom style merge: the brackets are merged into one linear image (like the
+# HDR DNG) and an edge-aware Highlights/Shadows step (local Laplacian filter, Paris/Hasinoff/
+# Kautz, Adobe 2011) fits it to the screen. No window cutting or pasting: window views keep the
+# colour that is in the merge and frames stay clean.
+# ---------------------------------------------------------------------------------------------
+def _llf_gpyr(I,n):
+    p=[I]
+    for _ in range(n-1): p.append(cv2.pyrDown(p[-1]))
+    return p
+def _llf_lpyr(I,n):
+    g=_llf_gpyr(I,n); l=[]
+    for i in range(n-1):
+        u=cv2.pyrUp(g[i+1],dstsize=(g[i].shape[1],g[i].shape[0])); l.append(g[i]-u)
+    l.append(g[-1]); return l
+def _llf(L, sigma=1.0, beta=0.25, alpha=1.0, K=12, n=None, RB=0.25):
+    """Fast local Laplacian filter (Aubry et al. 2014) on log2 luminance.
+    |differences| < sigma = detail (scaled by alpha); larger = edges (compressed by beta)."""
+    lo,hi=float(L.min()),float(L.max())
+    if n is None: n=max(3,int(np.log2(min(L.shape)))-3)
+    G=_llf_gpyr(L,n)
+    out=[np.zeros_like(x) for x in G]
+    levels=np.linspace(lo,hi,K); step=levels[1]-levels[0]
+    for g in levels:
+        d=L-g; a=np.abs(d)
+        r=np.where(a<sigma, g+np.sign(d)*sigma*(a/sigma)**alpha, g+np.sign(d)*(sigma+(a-sigma)*beta)).astype(np.float32)
+        lp=_llf_lpyr(r,n)
+        for i in range(n-1):
+            w=np.clip(1-np.abs(G[i]-g)/step,0,1)
+            out[i]+=w*lp[i]
+    out[-1]=G[-1].copy()
+    # collapse; residual keeps global range -> compress it too
+    res=out[-1]; m=float(np.median(res)); res=m+(res-m)*RB
+    o=res
+    for i in range(n-2,-1,-1):
+        o=cv2.pyrUp(o,dstsize=(out[i].shape[1],out[i].shape[0]))+out[i]
+    return o
+
+
+_ADOBE = os.environ.get('HSH_MERGE_ADOBE', '1') == '1'
+_ADOBE_HL = float(os.environ.get('HSH_ADOBE_HL', '0.3'))      # how much bright areas (windows) are pulled down: lower = more
+_ADOBE_SIGMA = float(os.environ.get('HSH_ADOBE_SIGMA', '1.2'))  # stops counted as detail (kept), above = edges (compressed)
+_ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
+
+
+def _tone_adobe(lin, mid=0.20, work=1500):
+    """Highlights down / Shadows up, edge by edge, then display gamma. Returns sRGB 0..1."""
+    h, w = lin.shape[:2]
+    Y = np.maximum(0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2], 1e-6)
+    s = cv2.resize(Y, (work, int(work * h / w)), interpolation=cv2.INTER_AREA)
+    k = mid / float(np.percentile(s, 50))
+    L = np.log2(s * k).astype(np.float32)
+    Lo = _llf(L, sigma=_ADOBE_SIGMA, beta=_ADOBE_HL, RB=_ADOBE_HL)
+    Lo = Lo - float(np.percentile(Lo, 50)) + np.log2(mid)
+    Lo = Lo + _ADOBE_SH * np.clip((np.log2(mid) - 1 - Lo) / 3, 0, 1)
+    g = cv2.resize((Lo - L).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    out = lin * (k * np.exp2(g))[..., None]
+    del g
+    out = out / (1 + np.maximum(out - 0.8, 0) * 0.6)
+    _wlog(f'merge: Photoshop-style tone (highlights {_ADOBE_HL}, shadows {_ADOBE_SH})')
+    return np.clip(_srgb_gamma(np.clip(out, 0, 1)), 0, 1).astype(np.float32)
+
+
 def _process_interior(frames, items):
     frames = sorted(frames, key=lambda f: -float(f.mean()))
+    adobe = _ADOBE and len(frames) > 1 and not any(it.get('synthetic') for it in items)
     lin = _merge_ext(frames)
-    hl_detail = _radiance_detail(lin)
+    hl_detail = None if adobe else _radiance_detail(lin)
     rad = cv2.resize(lin, (1500, int(1500 * lin.shape[0] / lin.shape[1])), interpolation=cv2.INTER_AREA).mean(2)
-    img = _tone_int(lin).astype(np.float32)
+    img = _tone_adobe(lin) if adobe else _tone_int(lin).astype(np.float32)
     try:
         lmask = _light_mask(rad, img.shape)
     except Exception:
@@ -2971,13 +3036,31 @@ def _process_interior(frames, items):
     # from it, so recovering the windows never changes the exposure, colour or straightening of
     # the rest of the room
     room_s = cv2.resize(img, (1500, int(round(1500 * img.shape[0] / img.shape[1]))), interpolation=cv2.INTER_AREA)
-    if len(frames) > 1:
+    if len(frames) > 1 and not adobe:
         try:
             img = (_window_blend if WINDOW_MODE == 'blend' else _window_pull)(img, frames, rad, lin)
             wmask = getattr(_window_pull, 'mask', None)
             wopen = getattr(_window_pull, 'sky', None)
         except Exception as e:
             _wlog(f'window pull failed: {e}')
+    if adobe:
+        # window views: much brighter than the room in the real light. Used only to keep the room
+        # steps (brightening curve, neutral whites) off the views, never to cut or paste pixels
+        try:
+            r_ = np.log2(np.maximum(rad, 1e-6))
+            room_ = float(np.percentile(r_, 75))
+            m_ = np.clip((r_ - room_ - 1.2) / 1.0, 0, 1).astype(np.float32)
+            kk_ = max(7, rad.shape[1] // 40) | 1
+            m_ = np.maximum(m_, cv2.morphologyEx(m_, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kk_, kk_))))
+            g_ = cv2.resize(img, (rad.shape[1], rad.shape[0]), interpolation=cv2.INTER_AREA).mean(2).astype(np.float32)
+            m_ = np.clip(_gf(g_, m_, max(4, rad.shape[1] // 150), 1e-3), 0, 1)
+            if lmask is not None:
+                lm_s = cv2.resize(lmask.astype(np.float32), (rad.shape[1], rad.shape[0]), interpolation=cv2.INTER_AREA)
+                m_ = m_ * (1 - np.clip(lm_s * 2, 0, 1))
+            wmask = cv2.resize(m_, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)
+            _wlog(f'merge: views kept as merged on {100 * float((wmask > 0.5).mean()):.1f}% of the photo')
+        except Exception as e:
+            _wlog(f'merge: view mask failed: {e}')
     if lmask is not None and wmask is not None:
         lmask = lmask * (1 - np.clip(cv2.dilate(wmask, np.ones((25, 25), np.uint8)) * 2, 0, 1))
     del lin
@@ -2987,9 +3070,14 @@ def _process_interior(frames, items):
         room_s = _lens(room_s, *lp)
     img = _white_balance(img, target=(1.0, 0.996, 0.99), stats_from=room_s)
     room_s = room_s * _white_balance.last_gain[None, None, :]
-    if wmask is not None and WINDOW_MODE == 'blend':
+    if wmask is not None and WINDOW_MODE == 'blend' and not adobe:
         img = _view_wb(img, _lens(np.repeat(wmask[..., None], 3, 2), *lp)[..., 0] if lp else wmask)
-    img = _curve_to(img, _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA, stats_from=room_s)
+    if adobe and wmask is not None:
+        wm_c = np.clip(_lens(np.repeat(wmask[..., None], 3, 2), *lp)[..., 0] if lp else wmask, 0, 1)[..., None]
+        img = _curve_to(img.copy(), _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA, stats_from=room_s) * (1 - wm_c) + img * wm_c
+        del wm_c
+    else:
+        img = _curve_to(img, _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA, stats_from=room_s)
     room_s = _curve_to(room_s, _INT_Q, _INT_TARGET, 0.75, chroma=_INT_CHROMA)
     # window views keep their colour: blue sky and green trees must not be neutralised
     if wmask is not None:
