@@ -3199,12 +3199,16 @@ def _white_lift(img, k, strip=512):
         Cl = cv2.resize(Cs, (Ls.shape[1], Ls.shape[0]), interpolation=cv2.INTER_AREA)
         seed = ((Ls > 80) & (Cl < 8)).astype(np.float32)
         reach = np.clip(_rf_spread(seed, cv2.GaussianBlur(Ls, (0, 0), 1.5), 120.0, 12.0) * 2.5, 0, 1)
+        # smooth, so a reflective surface (a steel fridge) doesn't get a patchy lift
+        reach = cv2.GaussianBlur(reach, (0, 0), 6)
         reach = cv2.resize(reach, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_LINEAR)
-        # neutral surfaces in shade get part of the lift anyway (Raj's bathrooms: floor and
-        # tub all light); the full lift where the shade belongs to a white object
-        deep = np.clip((base - 26) / 12, 0, 1) * (0.45 + 0.55 * reach)
+        # only shade that belongs to a white object is lifted; grey carpet, steel and concrete
+        # keep their tone (lifting every neutral surface washed offices out)
+        deep = np.clip((base - 26) / 12, 0, 1) * reach
+        wl = wl * reach
     except Exception as e:
         deep = None
+        wl = wl * 0
         _wlog(f'merge: deep white lift skipped: {e}')
     add = k * np.clip(91 - base, 0, None) * wc * wl
     if deep is not None:
@@ -3363,7 +3367,7 @@ def _process_interior(frames, items):
             q_ = np.percentile(sm_, [5, 25, 50, 75, 99.5])
             t_ = _ADOBE_FINAL
             xs = [0] + [float(v) for v in q_[:4]] + [max(float(q_[4]), float(q_[3]) + 1), 100]
-            ys = [0] + [float(min(max(t, v - 32), v + 32)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
+            ys = [0] + [float(min(max(t, v - 28), v + 28)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
             ok = all(b_ > a_ for a_, b_ in zip(xs, xs[1:])) and all(b_ >= a_ for a_, b_ in zip(ys, ys[1:]))
             if ok:
                 img = _l_curve(img, xs, ys)
