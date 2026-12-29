@@ -3014,10 +3014,11 @@ _ADOBE_FINK = float(os.environ.get('HSH_ADOBE_FINK', '0.4'))     # share of the 
 _ADOBE_FINAL = [float(x) for x in os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83').split(',')] if os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83') else None   # L* at 5/25/50/75 %
 _ADOBE_RICH = float(os.environ.get('HSH_ADOBE_RICH', '0.7'))
 _ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
+_ADOBE_SUNSAT = float(os.environ.get('HSH_ADOBE_SUNSAT', '0.12'))   # a bright patch with less colour than this is sunlight on a wall, not a window
 _ADOBE_VIEWHL = float(os.environ.get('HSH_ADOBE_VIEWHL', '0.5'))   # extra pull on the brightest part of a view (white sky)
 _ADOBE_VIEWCRISP = float(os.environ.get('HSH_ADOBE_VIEWCRISP', '0.5'))   # clarity on the window views
 _ADOBE_WHITELIFT = float(os.environ.get('HSH_ADOBE_WHITELIFT', '0.65'))   # whites in shade (tub, shower, trim) lifted towards white
-_EXT_SHADOWS = float(os.environ.get('HSH_EXT_SHADOWS', '1.6'))   # exterior: stops of light added to shaded walls (house in shade)
+_EXT_SHADOWS = float(os.environ.get('HSH_EXT_SHADOWS', '0'))   # off: Vanessa preferred the exterior as before update 46   # exterior: stops of light added to shaded walls (house in shade)
 
 
 def _tone_adobe(lin, mid=0.20, work=1500):
@@ -3079,6 +3080,8 @@ def _tone_adobe(lin, mid=0.20, work=1500):
         target = np.log2(mid) + _ADOBE_VIEW
         d = np.zeros_like(L)
         det = np.abs(cv2.Laplacian(cv2.GaussianBlur(L, (0, 0), 0.8), cv2.CV_32F, ksize=3))
+        nsun = 0
+        nbulb = 0
         for i_ in range(1, n_):
             sel = lab_ == i_
             if sel.sum() < L.size * 0.0005:
@@ -3087,6 +3090,27 @@ def _tone_adobe(lin, mid=0.20, work=1500):
             detail = float(np.mean(det[core])) if core.sum() > 50 else 1.0
             if detail < _ADOBE_GLOWDET:
                 continue
+            # sunlight falling on a white wall or shower glass is bright and textured like a view,
+            # but has no colour anywhere in it; every real view has some (sky, trees, a house).
+            # Pulled down, those patches turned into grey rectangles on the wall
+            _sm0 = cv2.resize(lin, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_AREA)[core]
+            _sat0 = _sm0.std(1) / np.maximum(_sm0.mean(1), 1e-6)
+            if float(np.percentile(_sat0, 90)) < _ADOBE_SUNSAT:
+                nsun += 1
+                continue
+            # a lit bulb or pendant: small and orange (tungsten / warm LED). Windows are blue,
+            # green or neutral. Pulled down, bulbs came out dull grey
+            _med = np.median(_sm0, 0)
+            if sel.mean() < 0.005 and _med[0] > 1.8 * max(_med[2], 1e-6):
+                nbulb += 1
+                continue
+            if os.environ.get('HSH_VIEWDIAG'):
+                _sm = cv2.resize(lin, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_AREA)[core]
+                _sat = _sm.std(1) / np.maximum(_sm.mean(1), 1e-6)
+                _ys, _xs = np.nonzero(sel)
+                print('VIEW', i_, 'area%%=%.2f' % (100 * sel.mean()), 'det=%.3f' % detail, 'sat=%.3f' % float(np.median(_sat)),
+                      'sat90=%.3f' % float(np.percentile(_sat, 90)), 'rgb=', np.round(np.median(_sm, 0) / np.median(_sm), 2),
+                      'Lmed=%.2f' % float(np.median(L[sel])), 'room=%.2f' % room, 'bbox', _xs.min(), _ys.min(), _xs.max(), _ys.max())
             d[sel] = max(0.0, float(np.median(Lo[sel])) - target)
         d = cv2.GaussianBlur(cv2.dilate(d, np.ones((kk, kk), np.uint8)), (0, 0), kk / 3)
         # only where there is a view: detail (trees, blinds, buildings) or colour (blue sky).
@@ -3105,6 +3129,10 @@ def _tone_adobe(lin, mid=0.20, work=1500):
             Lo = Lo - _ADOBE_VIEWHL * m * np.clip(Lo - (target + 0.4), 0, None)
         vm = m
         _tone_adobe.vm = vm
+        if nbulb:
+            _wlog(f'merge: {nbulb} light bulbs left bright (not windows)')
+        if nsun:
+            _wlog(f'merge: {nsun} sunlight patches on walls/glass left bright (not windows)')
         if n_ > 1:
             _wlog(f'merge: {n_ - 1} window views brought down (up to {float(d.max()):.1f} stops)')
     except Exception as e:
