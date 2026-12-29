@@ -3012,8 +3012,15 @@ _ADOBE_GLOWFLAT = os.environ.get('HSH_ADOBE_GLOWFLAT', '0') == '1'
 _ADOBE_SHARP = float(os.environ.get('HSH_ADOBE_SHARP', '0.4'))
 _ADOBE_FINK = float(os.environ.get('HSH_ADOBE_FINK', '0.4'))     # share of the old final contrast/vibrance step
 _ADOBE_FINAL = [float(x) for x in os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83').split(',')] if os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83') else None   # L* at 5/25/50/75 %
-_ADOBE_RICH = float(os.environ.get('HSH_ADOBE_RICH', '0.7'))
+_ADOBE_RICH = float(os.environ.get('HSH_ADOBE_RICH', '0.2'))
 _ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
+_ADOBE_AIVIEW = os.environ.get('HSH_ADOBE_AIVIEW', '1') == '1'   # AI window labels added to the views kept as merged
+_ADOBE_SCREENSTOPS = float(os.environ.get('HSH_ADOBE_SCREENSTOPS', '0.3'))   # AI window less than this above the room = screened/tinted
+_ADOBE_SCREENMID = float(os.environ.get('HSH_ADOBE_SCREENMID', '0.16'))   # linear mid level of a screened view
+_ADOBE_EXPO = os.environ.get('HSH_ADOBE_EXPO', '1') == '1'   # final step as an exposure lift (keeps blacks) instead of a fixed-target curve
+_ADOBE_EXPO75 = float(os.environ.get('HSH_ADOBE_EXPO75', '78'))   # L* the light walls (75th percentile) go to
+_ADOBE_SHOULDER = float(os.environ.get('HSH_ADOBE_SHOULDER', '0.5'))   # linear level where whites start rolling off (Raj keeps whites ~L*82)
+_ADOBE_CHROMA = float(os.environ.get('HSH_ADOBE_CHROMA', '0.88'))   # overall colour (Raj's finals are softer than the merge)
 _ADOBE_SUNSAT = float(os.environ.get('HSH_ADOBE_SUNSAT', '0.12'))   # a bright patch with less colour than this is sunlight on a wall, not a window
 _ADOBE_VIEWHL = float(os.environ.get('HSH_ADOBE_VIEWHL', '0.5'))   # extra pull on the brightest part of a view (white sky)
 _ADOBE_VIEWCRISP = float(os.environ.get('HSH_ADOBE_VIEWCRISP', '0.5'))   # clarity on the window views
@@ -3120,7 +3127,10 @@ def _tone_adobe(lin, mid=0.20, work=1500):
         sat = sm_rgb.std(2) / np.maximum(sm_rgb.mean(2), 1e-6)
         dmap = cv2.GaussianBlur(det, (0, 0), kk / 2)
         isview = np.maximum(np.clip((dmap - 0.05) / 0.07, 0, 1), np.clip((cv2.GaussianBlur(sat, (0, 0), 2) - 0.12) / 0.1, 0, 1))
-        isview = np.clip(_gf(L, isview.astype(np.float32), max(3, work // 250), 0.02), 0, 1)
+        # decided per window, then smoothed wide: a pixel-by-pixel decision made a patchwork
+        # of pulled and unpulled spots inside one view (blotchy, "watercolor" windows)
+        isview = cv2.GaussianBlur(isview.astype(np.float32), (0, 0), kk * 1.5)
+        isview = np.clip(isview * 1.6, 0, 1)
         m = m * isview
         Lo = Lo - d * m
         # the brightest part of each view (white sky over the trees) gets its own extra pull,
@@ -3246,6 +3256,8 @@ def _process_interior(frames, items):
     rad = cv2.resize(lin, (1500, int(1500 * lin.shape[0] / lin.shape[1])), interpolation=cv2.INTER_AREA).mean(2)
     img = _tone_adobe(lin) if adobe else _tone_int(lin).astype(np.float32)
     view_keep = None
+    _adobe_ai_view = None
+    _adobe_simple = None
     if adobe and getattr(_tone_adobe, 'vm', None) is not None:
         # the views as the merge made them (deep blue sky, coloured trees): the room steps that
         # follow (brightening, neutral whites, final whites) wash them out, so they come back at the end
@@ -3259,6 +3271,82 @@ def _process_interior(frames, items):
         vk_m = np.minimum(vk_m, gate)
         del Yl, gate
         view_keep = (img.copy(), vk_m)
+    if adobe and _ADOBE_AIVIEW:
+        # windows the brightness rule can't see (sun screens, tinted glass: the view is about as
+        # bright as the room). The AI labels the whole window, so all of it keeps the merged look
+        # instead of a patchwork of kept and brightened areas (the "watercolor" windows)
+        try:
+            sw_ = 1500; sh_ = int(round(sw_ * img.shape[0] / img.shape[1]))
+            lab_ = _scene_labels(cv2.resize(img, (sw_, sh_), interpolation=cv2.INTER_AREA), sw_, sh_)
+            if lab_ is not None:
+                ai_ = np.clip((lab_[0] * (1 - lab_[1]) - 0.35) / 0.3, 0, 1).astype(np.float32)
+                # keep only AI windows that are lit like a view (as bright as the room's light
+                # walls or brighter). A steel fridge or a glass partition reflecting the room is
+                # labelled too, but is darker: kept as merged it became a dark blob
+                lsm_ = cv2.resize(lin, (sw_, sh_), interpolation=cv2.INTER_AREA)
+                Ys_ = np.log2(np.maximum(lsm_.mean(2), 1e-6))
+                r75_ = float(np.percentile(Ys_, 75))
+                # a window's inside is all window: trees seen through it are often labelled
+                # 'plant' (an indoor class) and left a hole that got the room's brightening
+                bin_ = (ai_ > 0.5).astype(np.uint8)
+                cnt_, _h = cv2.findContours(bin_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                fill_ = np.zeros_like(bin_)
+                cv2.drawContours(fill_, cnt_, -1, 1, -1)
+                ai_ = np.maximum(ai_, cv2.GaussianBlur(fill_.astype(np.float32), (0, 0), 1.5) * (fill_ > 0))
+                detm_ = np.abs(cv2.Laplacian(cv2.GaussianBlur(Ys_.astype(np.float32), (0, 0), 0.8), cv2.CV_32F, ksize=3))
+                ncc_, lcc_ = cv2.connectedComponents(fill_)
+                keep_ = np.zeros_like(ai_)
+                simple_ = np.zeros_like(ai_)
+                for c_ in range(1, ncc_):
+                    sel_ = lcc_ == c_
+                    if sel_.mean() < 0.002 or float(np.median(Ys_[sel_])) < r75_ - 0.3:
+                        continue
+                    dt_ = float(np.mean(detm_[sel_]))
+                    # a real view has some colour (sky, trees); a white door or wall the AI
+                    # mistook for a window has none
+                    rgb_ = lsm_[sel_]
+                    sat_ = rgb_.std(1) / np.maximum(rgb_.mean(1), 1e-6)
+                    if float(np.percentile(sat_, 90)) < _ADOBE_SUNSAT:
+                        continue
+                    if os.environ.get('HSH_VIEWDIAG'):
+                        _ys2, _xs2 = np.nonzero(sel_)
+                        print('AIWIN', c_, 'area%%=%.2f' % (100 * sel_.mean()), 'det=%.3f' % dt_, 'Ymed-r75=%.2f' % (float(np.median(Ys_[sel_])) - r75_), 'bbox', _xs2.min(), _ys2.min(), _xs2.max(), _ys2.max())
+                    dy_ = float(np.median(Ys_[sel_])) - r75_
+                    if _ADOBE_SCREENSTOPS <= dy_ < 1.2 and dt_ < 0.5:
+                        # smooth and a little brighter than the walls: frosted glass or a sheer
+                        # blind, not a view; it keeps the room's look (bright, like Raj's)
+                        continue
+                    keep_[sel_] = 1
+                    # screened / tinted windows (not much brighter than the room): the whole
+                    # window gets one clean exposure straight from the merge, like an editor masking
+                    # in the dark frame. Local tone steps made them blotchy ("watercolor")
+                    if float(np.median(Ys_[sel_])) < r75_ + _ADOBE_SCREENSTOPS:
+                        simple_[sel_] = 1
+                keep_ = cv2.GaussianBlur(cv2.dilate(keep_, np.ones((9, 9), np.uint8)), (0, 0), 3)
+                ai_ = ai_ * np.clip(keep_ * 1.5, 0, 1)
+                simple_ = cv2.GaussianBlur(cv2.dilate(simple_, np.ones((9, 9), np.uint8)), (0, 0), 3)
+                sm_ai = ai_ * np.clip(simple_ * 1.5, 0, 1)
+                if float((sm_ai > 0.5).mean()) > 0.002:
+                    Yv = cv2.resize(lin, (sw_, sh_), interpolation=cv2.INTER_AREA).mean(2)
+                    kv = _ADOBE_SCREENMID / max(float(np.median(Yv[sm_ai > 0.5])), 1e-6)
+                    lv = np.clip(lin * kv, 0, None)
+                    lv = lv / (1 + np.maximum(lv - 0.7, 0))          # soft roll-off of the brightest sky
+                    simple_img = np.clip(_srgb_gamma(np.clip(lv, 0, 1)), 0, 1).astype(np.float32)
+                    simple_img = np.clip((simple_img - 0.5) * 1.12 + 0.5, 0, 1)
+                    sm_full = cv2.resize(sm_ai, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)[..., None]
+                    _adobe_simple = (simple_img, sm_full)
+                    _wlog(f'merge: screened windows on {100 * float((sm_ai > 0.5).mean()):.1f}% of the photo -> one clean exposure from the merge')
+                ai_ = cv2.resize(ai_, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)
+                if float((ai_ > 0.5).mean()) > 0.003:
+                    vk0 = view_keep[1] if view_keep is not None else np.zeros(img.shape[:2], np.float32)
+                    v_im = img.copy()
+                    if _adobe_simple is not None:
+                        v_im = v_im * (1 - _adobe_simple[1]) + _adobe_simple[0] * _adobe_simple[1]
+                    view_keep = (v_im, np.maximum(vk0, ai_))
+                    _adobe_ai_view = ai_
+                    _wlog(f'merge: AI found windows on {100 * float((ai_ > 0.5).mean()):.1f}% of the photo (kept as merged)')
+        except Exception as e:
+            _wlog(f'merge: AI window check skipped: {e}')
     try:
         lmask = _light_mask(rad, img.shape)
     except Exception:
@@ -3296,6 +3384,8 @@ def _process_interior(frames, items):
                 # which must get the room's brightening like the rest of the wall, or it stays a
                 # dark blob)
                 wmask = np.minimum(wmask, view_keep[1])
+            if _adobe_ai_view is not None:
+                wmask = np.maximum(wmask, _adobe_ai_view)
             _wlog(f'merge: views kept as merged on {100 * float((wmask > 0.5).mean()):.1f}% of the photo')
         except Exception as e:
             _wlog(f'merge: view mask failed: {e}')
@@ -3369,16 +3459,35 @@ def _process_interior(frames, items):
             xs = [0] + [float(v) for v in q_[:4]] + [max(float(q_[4]), float(q_[3]) + 1), 100]
             ys = [0] + [float(min(max(t, v - 28), v + 28)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
             ok = all(b_ > a_ for a_, b_ in zip(xs, xs[1:])) and all(b_ >= a_ for a_, b_ in zip(ys, ys[1:]))
-            if ok:
+            if ok and _ADOBE_EXPO:
+                # like raising Exposure in Lightroom: the light walls/ceiling go to Raj's level and
+                # dark things (carpet, black desks) stay dark - real blacks and contrast. A curve
+                # pulling every percentile to fixed targets lifted dark carpet into flat grey
+                def _l2y(l_):
+                    l_ = (l_ + 16) / 116.0
+                    return l_ ** 3 if l_ > 6 / 29 else 3 * (6 / 29) ** 2 * (l_ - 4 / 29)
+                kx_ = float(np.clip(_l2y(_ADOBE_EXPO75) / max(_l2y(float(q_[3])), 1e-4), 1.0, 4.0))
+                out_ = np.empty_like(img)
+                sh_ = _ADOBE_SHOULDER
+                for y0 in range(0, img.shape[0], 512):
+                    li = _srgb_lin(np.clip(img[y0:y0 + 512], 0, 1)) * kx_
+                    over = np.maximum(li - sh_, 0)
+                    li = np.minimum(li, sh_) + (1 - sh_) * (1 - np.exp(-over / (1 - sh_)))
+                    out_[y0:y0 + 512] = np.clip(_srgb_gamma(np.clip(li, 0, 1)), 0, 1)
+                img = out_
+                ys = [0, 0] + [float(v) for v in np.percentile(cv2.cvtColor(cv2.resize(np.clip(img, 0, 1), (900, int(900 * img.shape[0] / img.shape[1])), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB)[..., 0], [25, 50, 75])]
+                _wlog(f'merge: exposure +{np.log2(kx_):.2f} stops (light walls to L*{_ADOBE_EXPO75:.0f})')
+            elif ok:
                 img = _l_curve(img, xs, ys)
+            if ok:
                 # wood, fabrics and plants a bit richer like Raj's (white walls are left alone:
                 # only colours that are already clearly coloured get more)
-                if _ADOBE_RICH > 0:
+                if _ADOBE_RICH > 0 or _ADOBE_CHROMA != 1:
                     out_ = np.empty_like(img)
                     for y0 in range(0, img.shape[0], 512):
                         lab = cv2.cvtColor(np.clip(img[y0:y0 + 512], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
                         C = np.hypot(lab[..., 1], lab[..., 2])
-                        kx = 1 + _ADOBE_RICH * np.clip((C - 6) / 8, 0, 1) * np.clip((lab[..., 0] - 15) / 20, 0, 1)
+                        kx = (1 + _ADOBE_RICH * np.clip((C - 6) / 8, 0, 1) * np.clip((lab[..., 0] - 15) / 20, 0, 1)) * _ADOBE_CHROMA
                         lab[..., 1] *= kx
                         lab[..., 2] *= kx
                         out_[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
