@@ -3248,7 +3248,108 @@ def _ext_shadows(img, stops):
     return np.clip(_srgb_gamma(np.clip(lin, 0, 1)), 0, 1).astype(np.float32)
 
 
+_ACR = os.environ.get('HSH_MERGE_ACR', '1') == '1'   # Photoshop/Lightroom way: one merge + global Camera Raw sliders, no masks
+_ACR_R = int(os.environ.get('HSH_ACR_R', '60'))
+_ACR_HK = float(os.environ.get('HSH_ACR_HK', '1.25'))
+_ACR_KNEE = float(os.environ.get('HSH_ACR_KNEE', '0.8'))
+_ACR_SET = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
+    'HSH_ACR', 'shadows=47,highlights=-70,contrast=6,whites=6,blacks=-15,vibrance=10,l75=76').split(','))}
+
+
+def _tone_acr(lin, st=None):
+    """Camera Raw's Basic panel on the 32-bit merge, applied to the whole photo the same way:
+    Exposure (auto, light walls to a set level), Highlights/Shadows (an edge-aware base layer,
+    so detail and edges stay as they are), Whites/Blacks, Contrast, Vibrance. No masks, no
+    per-window treatment: windows are simply the merge's own brighter areas, like in Photoshop."""
+    st = dict(_ACR_SET, **(st or {}))
+    h, w = lin.shape[:2]
+    Y = np.maximum(0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2], 1e-7)
+    work = 1200
+    ws = (work, int(round(work * h / w)))
+    Ys = cv2.resize(Y, ws, interpolation=cv2.INTER_AREA)
+    mid = np.log2(0.18)
+    k0 = 0.18 / float(np.percentile(Ys, 60))
+    Ls = np.log2(Ys * k0)
+    # base layer: large, edge-aware (like ACR's highlight/shadow recovery, which keeps edges)
+    base = _gf(Ls.astype(np.float32), Ls.astype(np.float32), max(6, work // _ACR_R), 0.08)
+    d = base - mid
+    S = st['shadows'] / 100.0
+    H = max(0.0, -st['highlights'] / 100.0)   # Highlights -70 = 0.7 of recovery
+    lift = S * 1.3 * np.clip(-d / 3.0, 0, 1) ** 0.8 * np.clip(-d, 0, None) / np.maximum(np.clip(-d, 0, None), 1e-3) * np.clip(-d, 0, 1.6)
+    # Highlights -: above a knee the bright base (windows, glass doors) is compressed, so a view
+    # several stops brighter than the room lands just above the walls with its detail
+    comp = -np.clip(d - _ACR_KNEE, 0, None) * (1 - max(0.12, 1 - H * _ACR_HK))
+    gain_s = np.exp2(lift + comp).astype(np.float32)
+    gain = cv2.resize(gain_s, (w, h), interpolation=cv2.INTER_LINEAR) * k0
+    out = np.empty((h, w, 3), np.float32)
+    # exposure so the light walls land at the set level after the rendering below
+    def render(x, kx):
+        x = x * kx
+        sh = 0.55
+        over = np.maximum(x - sh, 0)
+        x = np.minimum(x, sh) + (1 - sh) * (1 - np.exp(-over / (1 - sh)))
+        g = _srgb_gamma(np.clip(x, 0, 1))
+        # Blacks / Whites: endpoints; Contrast: gentle S around mid-grey
+        b = -st['blacks'] / 100.0 * 0.06
+        wt = 1 - st['whites'] / 100.0 * 0.04
+        g = np.clip((g - b) / max(wt - b, 1e-3), 0, 1)
+        c = st['contrast'] / 100.0
+        g = np.clip(g + c * 0.6 * (g - 0.5) * (1 - np.abs(2 * g - 1)), 0, 1)
+        return g
+    small = cv2.resize(lin, ws, interpolation=cv2.INTER_AREA) * cv2.resize(gain, ws, interpolation=cv2.INTER_AREA)[..., None]
+    def l75(kx):
+        g = render(small, kx).astype(np.float32)
+        return float(np.percentile(cv2.cvtColor(g, cv2.COLOR_RGB2LAB)[..., 0], 75))
+    lo, hi = 0.25, 8.0
+    for _ in range(18):
+        m_ = (lo * hi) ** 0.5
+        if l75(m_) < st['l75']:
+            lo = m_
+        else:
+            hi = m_
+    kx = (lo * hi) ** 0.5
+    for y0 in range(0, h, 512):
+        out[y0:y0 + 512] = render(lin[y0:y0 + 512] * gain[y0:y0 + 512, :, None], kx)
+    # Vibrance: more colour on the less colourful (protects skin/wood from going orange)
+    v = st['vibrance'] / 100.0
+    if v:
+        for y0 in range(0, h, 512):
+            lab = cv2.cvtColor(out[y0:y0 + 512], cv2.COLOR_RGB2LAB)
+            C = np.hypot(lab[..., 1], lab[..., 2])
+            f = 1 + v * 0.8 * np.clip(1 - C / 40, 0, 1)
+            lab[..., 1] *= f
+            lab[..., 2] *= f
+            out[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    _wlog(f'merge: Camera Raw sliders - exposure {np.log2(kx * k0 / 1.0):+.2f}, shadows {st["shadows"]:.0f}, '
+          f'highlights {st["highlights"]:.0f}, contrast {st["contrast"]:.0f}, whites {st["whites"]:.0f}, '
+          f'blacks {st["blacks"]:.0f}, vibrance {st["vibrance"]:.0f}')
+    return out
+
+
+def _process_interior_acr(frames, items):
+    frames = sorted(frames, key=lambda f: -float(f.mean()))
+    lin = _merge_ext(frames)
+    img = _tone_acr(lin)
+    del lin
+    lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
+    if lp:
+        img = _lens(img, *lp)
+    room_s = cv2.resize(img, (1500, int(round(1500 * img.shape[0] / img.shape[1]))), interpolation=cv2.INTER_AREA)
+    img = _sharpen(img, amt=0.35, lc=0.0)
+    img, Mw = _verticals(img, lines_from=room_s)
+
+    def geometry(other):
+        o = _lens(other, *lp) if lp else other
+        if Mw is not None:
+            o = cv2.warpPerspective(o, Mw, (o.shape[1], o.shape[0]), flags=cv2.INTER_LINEAR,
+                                    borderMode=cv2.BORDER_REFLECT)
+        return o
+    return img, geometry
+
+
 def _process_interior(frames, items):
+    if _ACR and len(frames) > 1 and not any(it.get('synthetic') for it in items):
+        return _process_interior_acr(frames, items)
     frames = sorted(frames, key=lambda f: -float(f.mean()))
     adobe = _ADOBE and len(frames) > 1 and not any(it.get('synthetic') for it in items)
     lin = _merge_ext(frames)
