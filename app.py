@@ -207,6 +207,7 @@ def api_create():
     source = data.get('source', 'dropbox')
     per_set = int(data.get('per_set') or 0)
     sky_replace = bool(data.get('sky_replace'))
+    look = 'natural' if data.get('look') == 'natural' else 'hsh'
     name = (data.get('name') or '').strip()[:120]
     # the address the team types names the photos: "<address>- HsHProd-<n>.jpg" (CR8LA: "- CR8LA-<n>")
     address = _clean_address(name)
@@ -227,11 +228,11 @@ def api_create():
         name = name or meta.get('name', '')
         job = store.create(name or 'Dropbox folder', 'dropbox', link=link, per_set=per_set,
                            save_to_dropbox=data.get('save_to_dropbox', True), address=address, account=acct,
-                           sky_replace=sky_replace)
+                           sky_replace=sky_replace, look=look)
         worker.wake.set()
     else:
         job = store.create(name or 'Uploaded RAWs', 'upload', per_set=per_set, save_to_dropbox=False,
-                           address=address, account=acct, sky_replace=sky_replace)
+                           address=address, account=acct, sky_replace=sky_replace, look=look)
     return jsonify(_public(job))
 
 

@@ -1484,7 +1484,7 @@ def _sky_alpha(img, core, solid_tex=0.01):
     return np.clip(alpha, 0, 1), sold
 
 
-OPTIONS = {'sky_replace': False}   # set per job by the app ("Sky" choice when starting an edit)
+OPTIONS = {'sky_replace': False, 'look': 'hsh'}   # set per job by the app ("Sky" choice when starting an edit)
 
 
 def _sky_color_only(img, alpha, core):
@@ -3012,15 +3012,17 @@ _ADOBE_GLOWFLAT = os.environ.get('HSH_ADOBE_GLOWFLAT', '0') == '1'
 _ADOBE_SHARP = float(os.environ.get('HSH_ADOBE_SHARP', '0.4'))
 _ADOBE_FINK = float(os.environ.get('HSH_ADOBE_FINK', '0.4'))     # share of the old final contrast/vibrance step
 _ADOBE_FINAL = [float(x) for x in os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83').split(',')] if os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83') else None   # L* at 5/25/50/75 %
-_ADOBE_RICH = float(os.environ.get('HSH_ADOBE_RICH', '0.2'))
+_ADOBE_RICH = float(os.environ.get('HSH_ADOBE_RICH', '0.7'))
 _ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
-_ADOBE_AIVIEW = os.environ.get('HSH_ADOBE_AIVIEW', '1') == '1'   # AI window labels added to the views kept as merged
+_ADOBE_AIVIEW = os.environ.get('HSH_ADOBE_AIVIEW', '0') == '1'   # AI window labels added to the views kept as merged
 _ADOBE_SCREENSTOPS = float(os.environ.get('HSH_ADOBE_SCREENSTOPS', '0.3'))   # AI window less than this above the room = screened/tinted
 _ADOBE_SCREENMID = float(os.environ.get('HSH_ADOBE_SCREENMID', '0.16'))   # linear mid level of a screened view
-_ADOBE_EXPO = os.environ.get('HSH_ADOBE_EXPO', '1') == '1'   # final step as an exposure lift (keeps blacks) instead of a fixed-target curve
+_ADOBE_EXPO = os.environ.get('HSH_ADOBE_EXPO', '0') == '1'   # final step as an exposure lift (keeps blacks) instead of a fixed-target curve
 _ADOBE_EXPO75 = float(os.environ.get('HSH_ADOBE_EXPO75', '78'))   # L* the light walls (75th percentile) go to
 _ADOBE_SHOULDER = float(os.environ.get('HSH_ADOBE_SHOULDER', '0.5'))   # linear level where whites start rolling off (Raj keeps whites ~L*82)
-_ADOBE_CHROMA = float(os.environ.get('HSH_ADOBE_CHROMA', '0.88'))   # overall colour (Raj's finals are softer than the merge)
+_ADOBE_CHROMA = float(os.environ.get('HSH_ADOBE_CHROMA', '1.0'))   # overall colour (Raj's finals are softer than the merge)
+_ADOBE_ISVIEWWIDE = os.environ.get('HSH_ADOBE_ISVIEWWIDE', '0') == '1'
+_ADOBE_WLGATE = os.environ.get('HSH_ADOBE_WLGATE', '0') == '1'
 _ADOBE_SUNSAT = float(os.environ.get('HSH_ADOBE_SUNSAT', '0.12'))   # a bright patch with less colour than this is sunlight on a wall, not a window
 _ADOBE_VIEWHL = float(os.environ.get('HSH_ADOBE_VIEWHL', '0.5'))   # extra pull on the brightest part of a view (white sky)
 _ADOBE_VIEWCRISP = float(os.environ.get('HSH_ADOBE_VIEWCRISP', '0.5'))   # clarity on the window views
@@ -3129,8 +3131,11 @@ def _tone_adobe(lin, mid=0.20, work=1500):
         isview = np.maximum(np.clip((dmap - 0.05) / 0.07, 0, 1), np.clip((cv2.GaussianBlur(sat, (0, 0), 2) - 0.12) / 0.1, 0, 1))
         # decided per window, then smoothed wide: a pixel-by-pixel decision made a patchwork
         # of pulled and unpulled spots inside one view (blotchy, "watercolor" windows)
-        isview = cv2.GaussianBlur(isview.astype(np.float32), (0, 0), kk * 1.5)
-        isview = np.clip(isview * 1.6, 0, 1)
+        if _ADOBE_ISVIEWWIDE:
+            isview = cv2.GaussianBlur(isview.astype(np.float32), (0, 0), kk * 1.5)
+            isview = np.clip(isview * 1.6, 0, 1)
+        else:
+            isview = np.clip(_gf(L, isview.astype(np.float32), max(3, work // 250), 0.02), 0, 1)
         m = m * isview
         Lo = Lo - d * m
         # the brightest part of each view (white sky over the trees) gets its own extra pull,
@@ -3210,15 +3215,20 @@ def _white_lift(img, k, strip=512):
         seed = ((Ls > 80) & (Cl < 8)).astype(np.float32)
         reach = np.clip(_rf_spread(seed, cv2.GaussianBlur(Ls, (0, 0), 1.5), 120.0, 12.0) * 2.5, 0, 1)
         # smooth, so a reflective surface (a steel fridge) doesn't get a patchy lift
-        reach = cv2.GaussianBlur(reach, (0, 0), 6)
+        if _ADOBE_WLGATE:
+            reach = cv2.GaussianBlur(reach, (0, 0), 6)
         reach = cv2.resize(reach, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_LINEAR)
         # only shade that belongs to a white object is lifted; grey carpet, steel and concrete
         # keep their tone (lifting every neutral surface washed offices out)
-        deep = np.clip((base - 26) / 12, 0, 1) * reach
-        wl = wl * reach
+        if _ADOBE_WLGATE:
+            deep = np.clip((base - 26) / 12, 0, 1) * reach
+            wl = wl * reach
+        else:
+            deep = np.clip((base - 26) / 12, 0, 1) * (0.45 + 0.55 * reach)
     except Exception as e:
         deep = None
-        wl = wl * 0
+        if _ADOBE_WLGATE:
+            wl = wl * 0
         _wlog(f'merge: deep white lift skipped: {e}')
     add = k * np.clip(91 - base, 0, None) * wc * wl
     if deep is not None:
@@ -3248,12 +3258,12 @@ def _ext_shadows(img, stops):
     return np.clip(_srgb_gamma(np.clip(lin, 0, 1)), 0, 1).astype(np.float32)
 
 
-_ACR = os.environ.get('HSH_MERGE_ACR', '1') == '1'   # Photoshop/Lightroom way: one merge + global Camera Raw sliders, no masks
+_ACR = os.environ.get('HSH_MERGE_ACR', '0') == '1'   # Photoshop/Lightroom way: one merge + global Camera Raw sliders, no masks
 _ACR_R = int(os.environ.get('HSH_ACR_R', '60'))
 _ACR_HK = float(os.environ.get('HSH_ACR_HK', '1.25'))
 _ACR_KNEE = float(os.environ.get('HSH_ACR_KNEE', '0.8'))
 _ACR_SET = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
-    'HSH_ACR', 'shadows=47,highlights=-70,contrast=6,whites=6,blacks=-15,vibrance=10,l75=76').split(','))}
+    'HSH_ACR', 'shadows=47,highlights=-70,contrast=11,whites=6,blacks=-15,vibrance=10,l75=76').split(','))}
 
 
 def _tone_acr(lin, st=None):
@@ -3348,7 +3358,7 @@ def _process_interior_acr(frames, items):
 
 
 def _process_interior(frames, items):
-    if _ACR and len(frames) > 1 and not any(it.get('synthetic') for it in items):
+    if (_ACR or OPTIONS.get('look') == 'natural') and len(frames) > 1 and not any(it.get('synthetic') for it in items):
         return _process_interior_acr(frames, items)
     frames = sorted(frames, key=lambda f: -float(f.mean()))
     adobe = _ADOBE and len(frames) > 1 and not any(it.get('synthetic') for it in items)
@@ -3558,7 +3568,7 @@ def _process_interior(frames, items):
             q_ = np.percentile(sm_, [5, 25, 50, 75, 99.5])
             t_ = _ADOBE_FINAL
             xs = [0] + [float(v) for v in q_[:4]] + [max(float(q_[4]), float(q_[3]) + 1), 100]
-            ys = [0] + [float(min(max(t, v - 28), v + 28)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
+            ys = [0] + [float(min(max(t, v - 32), v + 32)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
             ok = all(b_ > a_ for a_, b_ in zip(xs, xs[1:])) and all(b_ >= a_ for a_, b_ in zip(ys, ys[1:]))
             if ok and _ADOBE_EXPO:
                 # like raising Exposure in Lightroom: the light walls/ceiling go to Raj's level and

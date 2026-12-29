@@ -39,7 +39,7 @@ class JobStore:
     def dir(self, jid):
         return os.path.join(self.root, jid)
 
-    def create(self, name, source, link='', per_set=0, save_to_dropbox=True, address='', account='hsh', sky_replace=False):
+    def create(self, name, source, link='', per_set=0, save_to_dropbox=True, address='', account='hsh', sky_replace=False, look='hsh'):
         jid = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:6]
         d = self.dir(jid)
         for sub in ('raw', 'out', 'preview'):
@@ -50,7 +50,7 @@ class JobStore:
                'created': time.time(), 'updated': time.time(), 'raw_count': 0,
                'sets_total': 0, 'sets_done': 0, 'photos': [], 'failed': [], 'dropbox_dest': '',
                'saved_count': 0, 'error': '', 'address': address or '', 'account': account or 'hsh',
-               'sky_replace': bool(sky_replace)}
+               'sky_replace': bool(sky_replace), 'look': look or 'hsh'}
         self.save(job)
         return job
 
@@ -327,6 +327,7 @@ class Worker(threading.Thread):
                     if it['path'] in remote and not os.path.exists(it['path']):
                         self._dbx(job).download_link_file(job['link'], remote[it['path']][0], it['path'])
                 pipeline.OPTIONS['sky_replace'] = bool(job.get('sky_replace'))
+                pipeline.OPTIONS['look'] = job.get('look') or 'hsh'
                 out, before, after = pipeline.process_set(s)
                 cv2.imwrite(os.path.join(d, 'out', name + '.jpg'), cv2.cvtColor(out, cv2.COLOR_RGB2BGR),
                             [cv2.IMWRITE_JPEG_QUALITY, 95])
