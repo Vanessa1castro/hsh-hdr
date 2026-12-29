@@ -1765,6 +1765,11 @@ def _process_exterior(frames, items):
     lin = _merge_ext(frames)
     img, xs, ys = _tone_ext(lin)
     del lin
+    if _EXT_SHADOWS > 0:
+        try:
+            img = _ext_shadows(img, _EXT_SHADOWS)
+        except Exception as e:
+            _wlog(f'exterior shadows skipped: {e}')
     if _EXT_DEFRINGE:
         img = _defringe(img)
     lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
@@ -2998,17 +3003,21 @@ def _llf(L, sigma=1.0, beta=0.25, alpha=1.0, K=12, n=None, RB=0.25):
 _ADOBE = os.environ.get('HSH_MERGE_ADOBE', '1') == '1'
 _ADOBE_HL = float(os.environ.get('HSH_ADOBE_HL', '0.9'))      # how much bright areas (windows) are pulled down: lower = more
 _ADOBE_SIGMA = float(os.environ.get('HSH_ADOBE_SIGMA', '1.2'))  # stops counted as detail (kept), above = edges (compressed)
-_ADOBE_VIEW = float(os.environ.get('HSH_ADOBE_VIEW', '0.9'))   # stops a window view sits above the room mid-tone
+_ADOBE_VIEW = float(os.environ.get('HSH_ADOBE_VIEW', '0.6'))   # stops a window view sits above the room mid-tone
 _ADOBE_VIEWSAT = float(os.environ.get('HSH_ADOBE_VIEWSAT', '0.35'))
 _ADOBE_KEEP = float(os.environ.get('HSH_ADOBE_KEEP', '0.9'))   # how much of each view comes back as merged
 _ADOBE_RB = float(os.environ.get('HSH_ADOBE_RB', '1.0'))
 _ADOBE_GLOWDET = float(os.environ.get('HSH_ADOBE_GLOWDET', '0.06'))
 _ADOBE_GLOWFLAT = os.environ.get('HSH_ADOBE_GLOWFLAT', '0') == '1'
-_ADOBE_SHARP = float(os.environ.get('HSH_ADOBE_SHARP', '0.25'))
+_ADOBE_SHARP = float(os.environ.get('HSH_ADOBE_SHARP', '0.4'))
 _ADOBE_FINK = float(os.environ.get('HSH_ADOBE_FINK', '0.4'))     # share of the old final contrast/vibrance step
-_ADOBE_FINAL = [float(x) for x in os.environ.get('HSH_ADOBE_FINAL', '30,62,74,81').split(',')] if os.environ.get('HSH_ADOBE_FINAL', '30,62,74,81') else None   # L* at 5/25/50/75 %
+_ADOBE_FINAL = [float(x) for x in os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83').split(',')] if os.environ.get('HSH_ADOBE_FINAL', '31,64,77,83') else None   # L* at 5/25/50/75 %
 _ADOBE_RICH = float(os.environ.get('HSH_ADOBE_RICH', '0.7'))
 _ADOBE_SH = float(os.environ.get('HSH_ADOBE_SH', '0.35'))     # shadows lift
+_ADOBE_VIEWHL = float(os.environ.get('HSH_ADOBE_VIEWHL', '0.5'))   # extra pull on the brightest part of a view (white sky)
+_ADOBE_VIEWCRISP = float(os.environ.get('HSH_ADOBE_VIEWCRISP', '0.5'))   # clarity on the window views
+_ADOBE_WHITELIFT = float(os.environ.get('HSH_ADOBE_WHITELIFT', '0.65'))   # whites in shade (tub, shower, trim) lifted towards white
+_EXT_SHADOWS = float(os.environ.get('HSH_EXT_SHADOWS', '1.6'))   # exterior: stops of light added to shaded walls (house in shade)
 
 
 def _tone_adobe(lin, mid=0.20, work=1500):
@@ -3090,6 +3099,10 @@ def _tone_adobe(lin, mid=0.20, work=1500):
         isview = np.clip(_gf(L, isview.astype(np.float32), max(3, work // 250), 0.02), 0, 1)
         m = m * isview
         Lo = Lo - d * m
+        # the brightest part of each view (white sky over the trees) gets its own extra pull,
+        # so the sky shows blue instead of white
+        if _ADOBE_VIEWHL > 0:
+            Lo = Lo - _ADOBE_VIEWHL * m * np.clip(Lo - (target + 0.4), 0, None)
         vm = m
         _tone_adobe.vm = vm
         if n_ > 1:
@@ -3102,12 +3115,95 @@ def _tone_adobe(lin, mid=0.20, work=1500):
     out = out / (1 + np.maximum(out - 0.8, 0) * 0.6)
     if vm is not None and _ADOBE_VIEWSAT > 0:
         # a little colour and clarity in the views (blue sky, green trees), like Raj's touch-up
-        vmf = cv2.resize(vm, (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
+        # core of the view only: the boost spread onto the white window frames turned them cyan
+        vme = cv2.erode(vm.astype(np.float32), np.ones((5, 5), np.uint8))
+        vmf = cv2.resize(cv2.GaussianBlur(vme, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
         Yo = (0.2126 * out[..., 0] + 0.7152 * out[..., 1] + 0.0722 * out[..., 2])[..., None]
         out = np.maximum(Yo + (out - Yo) * (1 + _ADOBE_VIEWSAT * vmf), 0)
         del vmf, Yo
     _wlog(f'merge: Photoshop-style tone (highlights {_ADOBE_HL}, shadows {_ADOBE_SH})')
     return np.clip(_srgb_gamma(np.clip(out, 0, 1)), 0, 1).astype(np.float32)
+
+
+def _rf_spread(src, guide, sigma_s, sigma_r, iters=3):
+    """Edge-aware spread (domain-transform recursive filter): values travel along smooth
+    shading and stop at edges in the guide."""
+    J = src.astype(np.float64).copy()
+    gx = np.abs(np.diff(guide.astype(np.float64), axis=1))
+    gy = np.abs(np.diff(guide.astype(np.float64), axis=0))
+    dx = 1 + sigma_s / sigma_r * gx
+    dy = 1 + sigma_s / sigma_r * gy
+    for i in range(iters):
+        sh = sigma_s * np.sqrt(3) * 2 ** (iters - i - 1) / np.sqrt(4 ** iters - 1)
+        a = np.exp(-np.sqrt(2) / sh)
+        Vx = a ** dx
+        Vy = a ** dy
+        for c in range(1, J.shape[1]):
+            J[:, c] += Vx[:, c - 1] * (J[:, c - 1] - J[:, c])
+        for c in range(J.shape[1] - 2, -1, -1):
+            J[:, c] += Vx[:, c] * (J[:, c + 1] - J[:, c])
+        for r in range(1, J.shape[0]):
+            J[r] += Vy[r - 1] * (J[r - 1] - J[r])
+        for r in range(J.shape[0] - 2, -1, -1):
+            J[r] += Vy[r] * (J[r + 1] - J[r])
+    return J.astype(np.float32)
+
+
+def _white_lift(img, k, strip=512):
+    """White surfaces in shade (a tub's side, a shower base, trim away from the window) come out
+    grey after the merge; editors brush them back to white. Neutral, already fairly light areas
+    are lifted towards white by their smooth base, so texture and edges stay as they are."""
+    lab = cv2.cvtColor(np.clip(img, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+    L = lab[..., 0]
+    r = max(4, img.shape[1] // 400)
+    sm = cv2.resize(L, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
+    base = cv2.resize(_gf(sm / 100.0, sm / 100.0, max(2, r // 4), 0.004) * 100.0, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_LINEAR)
+    C = np.hypot(lab[..., 1], lab[..., 2])
+    Cs = cv2.GaussianBlur(C, (0, 0), r)
+    wc = np.clip((10 - Cs) / 5, 0, 1)
+    wl = np.clip((base - 40) / 15, 0, 1) * np.clip((93 - base) / 8, 0, 1)
+    # deep shade on a white object (the side of a tub, the base of a shower): reached from the
+    # object's lit white part through smooth shading only. The spread stops at real edges, so a
+    # dark floor or cabinet next to it is never lifted
+    try:
+        ss = 640.0 / L.shape[1]
+        Ls = cv2.resize(L, None, fx=ss, fy=ss, interpolation=cv2.INTER_AREA)
+        Cl = cv2.resize(Cs, (Ls.shape[1], Ls.shape[0]), interpolation=cv2.INTER_AREA)
+        seed = ((Ls > 80) & (Cl < 8)).astype(np.float32)
+        reach = np.clip(_rf_spread(seed, cv2.GaussianBlur(Ls, (0, 0), 1.5), 120.0, 12.0) * 2.5, 0, 1)
+        reach = cv2.resize(reach, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_LINEAR)
+        # neutral surfaces in shade get part of the lift anyway (Raj's bathrooms: floor and
+        # tub all light); the full lift where the shade belongs to a white object
+        deep = np.clip((base - 26) / 12, 0, 1) * (0.45 + 0.55 * reach)
+    except Exception as e:
+        deep = None
+        _wlog(f'merge: deep white lift skipped: {e}')
+    add = k * np.clip(91 - base, 0, None) * wc * wl
+    if deep is not None:
+        add = np.maximum(add, min(1.0, k * 1.25) * np.clip(89 - base, 0, None) * wc * deep)
+    lab[..., 0] = np.clip(L + add, 0, 100)
+    # a lifted white keeps its tint small (grey shade often carries a blue cast)
+    f = 1 - 0.5 * np.clip(add / 10, 0, 1)
+    lab[..., 1] *= f
+    lab[..., 2] *= f
+    _wlog(f'merge: whites in shade lifted ({100 * float((add > 3).mean()):.0f}% of the photo)')
+    return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1).astype(np.float32)
+
+
+def _ext_shadows(img, stops):
+    """Exterior: walls and plants in shade lifted like Lightroom's Shadows slider (smooth,
+    edge-aware base, so no halos at the roof line); the sky and sunny areas are untouched."""
+    h, w = img.shape[:2]
+    sw = 1200; sh = int(sw * h / w)
+    sm = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
+    Ls = cv2.cvtColor(sm, cv2.COLOR_RGB2LAB)[..., 0] / 100.0
+    base = _gf(Ls, Ls, 12, 0.003)
+    wgt = np.clip((0.58 - base) / 0.22, 0, 1) * np.clip((base - 0.05) / 0.08, 0, 1)
+    g = cv2.resize(np.exp2(stops * wgt).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    lin = _srgb_lin(np.clip(img, 0, 1)) * g[..., None]
+    lin = lin / (1 + np.maximum(lin - 0.85, 0) * 0.8)
+    _wlog(f'exterior: shaded areas lifted (up to {stops:.1f} stops on {100 * float((wgt > 0.5).mean()):.0f}% of the photo)')
+    return np.clip(_srgb_gamma(np.clip(lin, 0, 1)), 0, 1).astype(np.float32)
 
 
 def _process_interior(frames, items):
@@ -3239,7 +3335,7 @@ def _process_interior(frames, items):
             q_ = np.percentile(sm_, [5, 25, 50, 75, 99.5])
             t_ = _ADOBE_FINAL
             xs = [0] + [float(v) for v in q_[:4]] + [max(float(q_[4]), float(q_[3]) + 1), 100]
-            ys = [0] + [float(min(max(t, v - 25), v + 25)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
+            ys = [0] + [float(min(max(t, v - 32), v + 32)) for t, v in zip(t_, q_[:4])] + [max(98.0, t_[3] + 1), 100]
             ok = all(b_ > a_ for a_, b_ in zip(xs, xs[1:])) and all(b_ >= a_ for a_, b_ in zip(ys, ys[1:]))
             if ok:
                 img = _l_curve(img, xs, ys)
@@ -3255,6 +3351,8 @@ def _process_interior(frames, items):
                         lab[..., 2] *= kx
                         out_[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
                     img = out_
+                if _ADOBE_WHITELIFT > 0:
+                    img = _white_lift(img, _ADOBE_WHITELIFT)
                 _wlog(f'merge: final brightness L* {q_[1]:.0f}/{q_[2]:.0f}/{q_[3]:.0f} -> {ys[2]:.0f}/{ys[3]:.0f}/{ys[4]:.0f}')
         except Exception as e:
             _wlog(f'merge: final brightness skipped: {e}')
@@ -3275,8 +3373,29 @@ def _process_interior(frames, items):
             mg = np.clip(geometry(np.repeat(v_m[..., None], 3, 2))[..., :1], 0, 1) * _ADOBE_KEEP
             # a little contrast and colour on the views, like Raj's window touch-up
             vg = np.clip((vg - 0.5) * 1.08 + 0.5, 0, 1)
+            if _ADOBE_VIEWCRISP > 0:
+                # crisp views like Raj's: local contrast on leaves, fences and rooftops
+                sg = max(1.5, vg.shape[1] / 1500.0)
+                vg = np.clip(vg + _ADOBE_VIEWCRISP * (vg - cv2.GaussianBlur(vg, (0, 0), sg)), 0, 1)
             img = img * (1 - mg) + vg * mg
-            del vg, mg, view_keep
+            del vg
+            # cyan glow on white window frames (sky light through the glass, pushed by the merge):
+            # frames next to the views go back to white; the blue sky itself is a different blue
+            try:
+                kd = max(5, img.shape[1] // 60) | 1
+                near = cv2.GaussianBlur(cv2.dilate((mg[..., 0] > 0.1).astype(np.float32), np.ones((kd, kd), np.uint8)), (0, 0), kd / 4)
+                out_ = np.empty_like(img)
+                for y0 in range(0, img.shape[0], 512):
+                    lab = cv2.cvtColor(np.clip(img[y0:y0 + 512], 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+                    cy = np.clip((-lab[..., 1] - 6) / 6, 0, 1) * np.clip((-lab[..., 2] - 4) / 6, 0, 1) * np.clip((lab[..., 0] - 45) / 15, 0, 1)
+                    f = 1 - 0.85 * cy * near[y0:y0 + 512]
+                    lab[..., 1] *= f
+                    lab[..., 2] *= f
+                    out_[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+                img = out_
+            except Exception as e:
+                _wlog(f'merge: frame defringe skipped: {e}')
+            del mg, view_keep
             _wlog('merge: window views kept as merged (blue sky, coloured views)')
         except Exception as e:
             _wlog(f'merge: keeping views failed: {e}')
