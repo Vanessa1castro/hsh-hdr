@@ -3283,7 +3283,8 @@ _ACR_VIEWDEF = float(os.environ.get('HSH_ACR_VIEWDEF', '0'))   # extra definitio
 _ACR_VIEWDARK = float(os.environ.get('HSH_ACR_VIEWDARK', '0'))   # stops darker in views
 _ACR_VIEWDESAT = float(os.environ.get('HSH_ACR_VIEWDESAT', '0'))   # views: less cyan, natural blue
 _NATURAL_WIN = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
-    'HSH_NATURAL_WIN', 'contrast=25,clarity=35,vibrance=-30,saturation=-10').split(',') if kv)}
+    'HSH_NATURAL_WIN', 'contrast=20,clarity=35,vibrance=-25').split(',') if kv)}
+_NATURAL_WINHI = float(os.environ.get('HSH_NATURAL_WINHI', '0.42'))   # linear level of the bright part (sky) of a view
 _NATURAL_WINMID = float(os.environ.get('HSH_NATURAL_WINMID', '0.15'))   # linear mid level of a window view (Raj's views ~1 stop under the room)
 _ACR_R = int(os.environ.get('HSH_ACR_R', '60'))
 _ACR_HK = float(os.environ.get('HSH_ACR_HK', '1.6'))
@@ -3423,52 +3424,53 @@ def _natural_windows(img, lin_small):
         keep[sel_] = 1
     if keep.max() == 0:
         return img
-    lcc0_ = lcc_.copy()
-    keep0_ = keep.copy()
     Lg = cv2.cvtColor(small, cv2.COLOR_RGB2LAB)[..., 0] / 100.0
-    # grow each window to its frame: spread along the view (smooth/bright) and stop at edges
-    # (window frames, curtain edges), so the finish always covers the whole glass and never
-    # leaves a step inside a view
-    seed_ = cv2.erode(keep, np.ones((5, 5), np.uint8))
-    reach_ = _rf_spread(seed_, cv2.GaussianBlur((Lg * 100).astype(np.float32), (0, 0), 1.0), 80.0, 10.0)
-    near_ = cv2.dilate(keep, np.ones((61, 61), np.uint8))
-    keep2 = np.clip(reach_ * 3.0, 0, 1) * near_
-    # each grown pixel takes the exposure of the window it grew from
-    keep = np.maximum(keep, (keep2 > 0.5).astype(np.float32))
-    lcc_ = cv2.dilate(lcc_.astype(np.float32), np.ones((61, 61), np.uint8)).astype(np.int32) * (keep > 0)
-    # stay just inside the glass: the frame and its glare keep the room's look (no dark smear)
-    keep = cv2.erode(keep, np.ones((3, 3), np.uint8))
-    m = _gf(Lg.astype(np.float32), cv2.GaussianBlur(keep, (0, 0), 1.0), 2, 0.001)
-    # only the bright view through the glass: dark curtains, frames and screens fade out, so the
-    # AI's outline can never show as a band across a curtain
-    m = m * np.clip((cv2.GaussianBlur(Lg.astype(np.float32), (0, 0), 2) - 0.50) / 0.18, 0, 1)
-    m = cv2.resize(np.clip(m, 0, 1), (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)[..., None]
-    # each window its own exposure straight from the merge (like the dark bracket an editor masks
-    # in): the view's middle goes to Raj's level, then a little contrast and clarity
-    H_, W_ = img.shape[:2]
-    lin_up = None
-    fin = img.copy()
-    kv_map = np.zeros(keep.shape, np.float32)
+    guide_ = cv2.GaussianBlur((Lg * 100).astype(np.float32), (0, 0), 1.5)
     Yl_ = lin_small.mean(2)
+    H_, W_ = img.shape[:2]
+    # each window on its own: grown to its frame (through screens/curtain mesh, stopped by real
+    # edges), with its own exposure - windows never borrow each other's exposure
+    logk = np.zeros(keep.shape, np.float32)
+    cover = np.zeros(keep.shape, np.float32)
     for c_ in range(1, ncc_):
-        sel_ = (lcc_ == c_) & (keep > 0)
-        core_ = (lcc0_ == c_) & (keep0_ > 0)
+        core_ = (lcc_ == c_) & (keep > 0)
         if core_.sum() < 20:
             continue
-        kv_map[sel_] = _NATURAL_WINMID / max(float(np.median(Yl_[core_])), 1e-6)
-    # spread each window's exposure a little past its outline, so the soft edge blends evenly
-    kv_s = cv2.dilate(kv_map, np.ones((7, 7), np.uint8))
-    kv_full = cv2.resize(kv_s, (W_, H_), interpolation=cv2.INTER_NEAREST)
-    return_lin = getattr(_natural_windows, 'lin', None)
-    if return_lin is None:
+        seed_ = cv2.erode(core_.astype(np.float32), np.ones((5, 5), np.uint8))
+        if seed_.sum() < 5:
+            seed_ = core_.astype(np.float32)
+        reach_ = _rf_spread(seed_, guide_, 80.0, 16.0)
+        near_ = cv2.dilate(core_.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
+        reg_ = np.clip(reach_ * 3.0, 0, 1) * near_
+        reg_ = np.maximum(reg_, core_.astype(np.float32))
+        # exposure from the bright part of the view (sky / sunlit), so the sky stays light like
+        # Raj's and trees/buildings get their depth from the merge itself
+        ref_ = float(np.percentile(Yl_[core_], 80))
+        lk_ = np.log2(_NATURAL_WINHI / max(ref_, 1e-6))
+        lk_ = min(lk_, 0.0) if ref_ > 0 else 0.0
+        upd = reg_ > cover
+        logk[upd] = lk_
+        cover = np.maximum(cover, reg_)
+    if cover.max() == 0:
         return img
+    cover = cv2.erode(cover, np.ones((3, 3), np.uint8))
+    m = _gf(Lg.astype(np.float32), cv2.GaussianBlur(cover, (0, 0), 1.0), 2, 0.001)
+    # only the bright view through the glass: dark curtains, screens and frames keep the room's look
+    m = m * np.clip((cv2.GaussianBlur(Lg.astype(np.float32), (0, 0), 2) - 0.50) / 0.18, 0, 1)
+    m = cv2.resize(np.clip(m, 0, 1), (W_, H_), interpolation=cv2.INTER_LINEAR)[..., None]
+    # smooth exposure field (no blocks): spread each window's value a little past its edge
+    logk_s = cv2.dilate(logk, np.ones((7, 7), np.uint8)) if logk.min() >= 0 else -cv2.dilate(-logk, np.ones((7, 7), np.uint8))
+    logk_s = cv2.GaussianBlur(logk_s, (0, 0), 2)
+    kv_full = np.exp2(cv2.resize(logk_s, (W_, H_), interpolation=cv2.INTER_LINEAR))[..., None]
+    lin_full = getattr(_natural_windows, 'lin', None)
+    if lin_full is None:
+        return img
+    fin = img.copy()
     for y0 in range(0, H_, 512):
-        k_ = kv_full[y0:y0 + 512, :, None]
-        x = return_lin[y0:y0 + 512] * k_
+        x = lin_full[y0:y0 + 512] * kv_full[y0:y0 + 512]
         over = np.maximum(x - 0.6, 0)
         x = np.minimum(x, 0.6) + 0.4 * (1 - np.exp(-over / 0.4))
-        g = _srgb_gamma(np.clip(x, 0, 1))
-        fin[y0:y0 + 512] = np.where(k_ > 0, g, fin[y0:y0 + 512])
+        fin[y0:y0 + 512] = _srgb_gamma(np.clip(x, 0, 1))
     u8 = (np.clip(fin, 0, 1) * 255 + 0.5).astype(np.uint8)
     fin = _adj.apply(u8, _NATURAL_WIN).astype(np.float32) / 255.0
     del u8
