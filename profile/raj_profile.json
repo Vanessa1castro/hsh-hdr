@@ -1083,58 +1083,7738 @@
      "fine": 5.376454830169678
     }
    ]
+  },
+  "17938 Bullock St": {
+   "client": "Alon Peters",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "17938_Bullock_St-HsHProd-1.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      576
+     ],
+     "L_pct": [
+      0.67,
+      4.46,
+      21.66,
+      53.87,
+      72.87,
+      94.53,
+      99.66
+     ],
+     "white_Lab": [
+      83.98,
+      -0.11,
+      1.86
+     ],
+     "contrast": {
+      "global_95_5": 90.07,
+      "L_std": 28.7,
+      "mid_slope_75_25": 51.21,
+      "black_share_L15": 16.83,
+      "white_clip_L95": 4.722
+     },
+     "color": {
+      "chroma_mean": 14.29,
+      "chroma_p90": 43.28,
+      "warm_40_90": 17.62,
+      "green_100_160": 28.2,
+      "blue_220_290": 11.02,
+      "red_330_30": 10.31,
+      "white_tint_ab": [
+       -0.11,
+       1.86
+      ],
+      "chroma_bright_L80": 18.03,
+      "chroma_mid_L40_70": 15.38,
+      "sky_Lab": [
+       52.89,
+       -3.2,
+       -15.48
+      ],
+      "lawn_Lab": [
+       53.0,
+       -18.12,
+       28.88
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.06,
+      "lc_s10": 12.96,
+      "lc_s25": 18.27,
+      "fine_s1_5": 5.246,
+      "sobel_mean": 34.36
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-13.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.05,
+      20.93,
+      63.13,
+      74.24,
+      78.94,
+      82.89,
+      86.26
+     ],
+     "white_Lab": [
+      78.24,
+      0.16,
+      0.76
+     ],
+     "contrast": {
+      "global_95_5": 61.96,
+      "L_std": 18.51,
+      "mid_slope_75_25": 15.8,
+      "black_share_L15": 3.716,
+      "white_clip_L95": 0.162
+     },
+     "color": {
+      "chroma_mean": 5.79,
+      "chroma_p90": 14.29,
+      "warm_40_90": 13.84,
+      "green_100_160": 20.47,
+      "blue_220_290": 12.44,
+      "red_330_30": 13.62,
+      "white_tint_ab": [
+       0.16,
+       0.76
+      ],
+      "chroma_bright_L80": 2.25,
+      "chroma_mid_L40_70": 11.18,
+      "sky_Lab": [
+       65.42,
+       -5.0,
+       -18.06
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.58,
+      "lc_s10": 7.78,
+      "lc_s25": 10.48,
+      "fine_s1_5": 3.092,
+      "sobel_mean": 13.52
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-17.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.05,
+      15.19,
+      63.39,
+      76.89,
+      80.87,
+      86.93,
+      89.75
+     ],
+     "white_Lab": [
+      79.54,
+      -0.01,
+      0.06
+     ],
+     "contrast": {
+      "global_95_5": 71.75,
+      "L_std": 21.92,
+      "mid_slope_75_25": 17.48,
+      "black_share_L15": 4.874,
+      "white_clip_L95": 0.022
+     },
+     "color": {
+      "chroma_mean": 2.14,
+      "chroma_p90": 4.75,
+      "warm_40_90": 16.74,
+      "green_100_160": 27.31,
+      "blue_220_290": 7.11,
+      "red_330_30": 15.97,
+      "white_tint_ab": [
+       -0.01,
+       0.06
+      ],
+      "chroma_bright_L80": 0.64,
+      "chroma_mid_L40_70": 7.13,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.09,
+      "lc_s10": 9.76,
+      "lc_s25": 13.9,
+      "fine_s1_5": 2.933,
+      "sobel_mean": 12.55
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-21.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      14.54,
+      43.43,
+      64.97,
+      78.66,
+      81.95,
+      85.89,
+      89.1
+     ],
+     "white_Lab": [
+      80.62,
+      0.06,
+      -0.1
+     ],
+     "contrast": {
+      "global_95_5": 42.47,
+      "L_std": 14.9,
+      "mid_slope_75_25": 16.98,
+      "black_share_L15": 1.031,
+      "white_clip_L95": 0.12
+     },
+     "color": {
+      "chroma_mean": 3.1,
+      "chroma_p90": 9.21,
+      "warm_40_90": 10.57,
+      "green_100_160": 15.3,
+      "blue_220_290": 9.64,
+      "red_330_30": 13.34,
+      "white_tint_ab": [
+       0.06,
+       -0.1
+      ],
+      "chroma_bright_L80": 0.87,
+      "chroma_mid_L40_70": 8.3,
+      "sky_Lab": [
+       71.05,
+       -1.92,
+       -16.21
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.53,
+      "lc_s10": 6.64,
+      "lc_s25": 9.03,
+      "fine_s1_5": 2.381,
+      "sobel_mean": 9.16
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-25.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.47,
+      25.27,
+      66.14,
+      77.91,
+      80.51,
+      84.09,
+      86.22
+     ],
+     "white_Lab": [
+      79.33,
+      0.04,
+      0.06
+     ],
+     "contrast": {
+      "global_95_5": 58.82,
+      "L_std": 17.9,
+      "mid_slope_75_25": 14.36,
+      "black_share_L15": 3.007,
+      "white_clip_L95": 0.099
+     },
+     "color": {
+      "chroma_mean": 1.4,
+      "chroma_p90": 3.18,
+      "warm_40_90": 8.75,
+      "green_100_160": 28.06,
+      "blue_220_290": 15.92,
+      "red_330_30": 26.55,
+      "white_tint_ab": [
+       0.04,
+       0.06
+      ],
+      "chroma_bright_L80": 0.46,
+      "chroma_mid_L40_70": 3.2,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.8,
+      "lc_s10": 7.22,
+      "lc_s25": 10.17,
+      "fine_s1_5": 2.46,
+      "sobel_mean": 10.17
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-29.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.97,
+      22.16,
+      64.08,
+      74.71,
+      78.34,
+      83.73,
+      86.76
+     ],
+     "white_Lab": [
+      77.61,
+      -0.02,
+      0.08
+     ],
+     "contrast": {
+      "global_95_5": 61.57,
+      "L_std": 18.08,
+      "mid_slope_75_25": 14.26,
+      "black_share_L15": 2.729,
+      "white_clip_L95": 0.06
+     },
+     "color": {
+      "chroma_mean": 4.22,
+      "chroma_p90": 11.68,
+      "warm_40_90": 13.97,
+      "green_100_160": 16.29,
+      "blue_220_290": 14.15,
+      "red_330_30": 26.44,
+      "white_tint_ab": [
+       -0.02,
+       0.08
+      ],
+      "chroma_bright_L80": 1.27,
+      "chroma_mid_L40_70": 9.09,
+      "sky_Lab": [
+       65.76,
+       -4.45,
+       -17.48
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.32,
+      "lc_s10": 7.78,
+      "lc_s25": 10.15,
+      "fine_s1_5": 2.699,
+      "sobel_mean": 11.95
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-33.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.09,
+      10.81,
+      32.98,
+      67.52,
+      75.8,
+      82.33,
+      84.8
+     ],
+     "white_Lab": [
+      76.77,
+      0.22,
+      -0.29
+     ],
+     "contrast": {
+      "global_95_5": 71.52,
+      "L_std": 24.51,
+      "mid_slope_75_25": 42.82,
+      "black_share_L15": 7.024,
+      "white_clip_L95": 0.001
+     },
+     "color": {
+      "chroma_mean": 3.7,
+      "chroma_p90": 10.66,
+      "warm_40_90": 14.29,
+      "green_100_160": 8.51,
+      "blue_220_290": 10.16,
+      "red_330_30": 21.79,
+      "white_tint_ab": [
+       0.22,
+       -0.29
+      ],
+      "chroma_bright_L80": 0.83,
+      "chroma_mid_L40_70": 9.16,
+      "sky_Lab": [
+       59.38,
+       3.04,
+       -17.27
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.92,
+      "lc_s10": 7.77,
+      "lc_s25": 11.56,
+      "fine_s1_5": 2.629,
+      "sobel_mean": 10.55
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-37.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.04,
+      14.54,
+      37.99,
+      59.05,
+      74.69,
+      84.45,
+      90.36
+     ],
+     "white_Lab": [
+      78.44,
+      -0.61,
+      -0.64
+     ],
+     "contrast": {
+      "global_95_5": 69.9,
+      "L_std": 22.72,
+      "mid_slope_75_25": 36.7,
+      "black_share_L15": 5.347,
+      "white_clip_L95": 0.396
+     },
+     "color": {
+      "chroma_mean": 2.04,
+      "chroma_p90": 4.48,
+      "warm_40_90": 9.16,
+      "green_100_160": 9.03,
+      "blue_220_290": 8.42,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.61,
+       -0.64
+      ],
+      "chroma_bright_L80": 1.07,
+      "chroma_mid_L40_70": 2.28,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.98,
+      "lc_s10": 8.03,
+      "lc_s25": 12.69,
+      "fine_s1_5": 2.54,
+      "sobel_mean": 12.29
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-41.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      10.44,
+      24.26,
+      54.28,
+      79.02,
+      85.86,
+      92.49,
+      95.51
+     ],
+     "white_Lab": [
+      85.55,
+      0.13,
+      1.92
+     ],
+     "contrast": {
+      "global_95_5": 68.23,
+      "L_std": 22.35,
+      "mid_slope_75_25": 31.59,
+      "black_share_L15": 1.515,
+      "white_clip_L95": 1.302
+     },
+     "color": {
+      "chroma_mean": 4.76,
+      "chroma_p90": 9.21,
+      "warm_40_90": 9.89,
+      "green_100_160": 24.04,
+      "blue_220_290": 10.65,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.13,
+       1.92
+      ],
+      "chroma_bright_L80": 2.24,
+      "chroma_mid_L40_70": 7.57,
+      "sky_Lab": [
+       53.33,
+       -1.8,
+       -15.32
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.11,
+      "lc_s10": 7.71,
+      "lc_s25": 10.51,
+      "fine_s1_5": 2.642,
+      "sobel_mean": 12.94
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-45.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      10.2,
+      23.7,
+      43.33,
+      55.51,
+      67.96,
+      95.79,
+      98.13
+     ],
+     "white_Lab": [
+      90.2,
+      0.01,
+      2.66
+     ],
+     "contrast": {
+      "global_95_5": 72.09,
+      "L_std": 21.42,
+      "mid_slope_75_25": 24.63,
+      "black_share_L15": 1.859,
+      "white_clip_L95": 8.031
+     },
+     "color": {
+      "chroma_mean": 18.79,
+      "chroma_p90": 37.6,
+      "warm_40_90": 10.6,
+      "green_100_160": 30.24,
+      "blue_220_290": 26.8,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.01,
+       2.66
+      ],
+      "chroma_bright_L80": 3.74,
+      "chroma_mid_L40_70": 24.29,
+      "sky_Lab": [
+       65.12,
+       -2.25,
+       -32.03
+      ],
+      "lawn_Lab": [
+       48.4,
+       -14.11,
+       28.64
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.34,
+      "lc_s10": 8.69,
+      "lc_s25": 11.02,
+      "fine_s1_5": 3.613,
+      "sobel_mean": 23.57
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-5.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      576
+     ],
+     "L_pct": [
+      2.02,
+      14.86,
+      38.08,
+      51.98,
+      70.82,
+      86.91,
+      97.56
+     ],
+     "white_Lab": [
+      85.31,
+      -0.92,
+      0.92
+     ],
+     "contrast": {
+      "global_95_5": 72.05,
+      "L_std": 21.85,
+      "mid_slope_75_25": 32.74,
+      "black_share_L15": 5.045,
+      "white_clip_L95": 1.848
+     },
+     "color": {
+      "chroma_mean": 18.76,
+      "chroma_p90": 36.56,
+      "warm_40_90": 16.49,
+      "green_100_160": 24.34,
+      "blue_220_290": 25.22,
+      "red_330_30": 10.16,
+      "white_tint_ab": [
+       -0.92,
+       0.92
+      ],
+      "chroma_bright_L80": 12.39,
+      "chroma_mid_L40_70": 21.69,
+      "sky_Lab": [
+       72.23,
+       -4.63,
+       -28.38
+      ],
+      "lawn_Lab": [
+       45.07,
+       -12.47,
+       24.49
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.32,
+      "lc_s10": 12.7,
+      "lc_s25": 15.84,
+      "fine_s1_5": 5.422,
+      "sobel_mean": 36.12
+     }
+    },
+    {
+     "file": "17938_Bullock_St-HsHProd-9.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      4.43,
+      42.47,
+      64.65,
+      76.67,
+      79.04,
+      82.66,
+      85.46
+     ],
+     "white_Lab": [
+      78.5,
+      -0.42,
+      1.18
+     ],
+     "contrast": {
+      "global_95_5": 40.19,
+      "L_std": 14.76,
+      "mid_slope_75_25": 14.39,
+      "black_share_L15": 2.122,
+      "white_clip_L95": 0.127
+     },
+     "color": {
+      "chroma_mean": 3.99,
+      "chroma_p90": 9.47,
+      "warm_40_90": 9.81,
+      "green_100_160": 20.12,
+      "blue_220_290": 12.26,
+      "red_330_30": 15.92,
+      "white_tint_ab": [
+       -0.42,
+       1.18
+      ],
+      "chroma_bright_L80": 1.18,
+      "chroma_mid_L40_70": 7.96,
+      "sky_Lab": [
+       55.76,
+       -1.96,
+       -18.02
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.09,
+      "lc_s10": 6.11,
+      "lc_s25": 8.55,
+      "fine_s1_5": 2.115,
+      "sobel_mean": 7.84
+     }
+    }
+   ]
+  },
+  "5811 Woodman Ave #2": {
+   "client": "John Mazziotta",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-1-Sky.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      2048,
+      1365
+     ],
+     "L_pct": [
+      1.43,
+      4.08,
+      26.04,
+      55.08,
+      71.47,
+      86.66,
+      90.68
+     ],
+     "white_Lab": [
+      84.76,
+      -1.21,
+      1.16
+     ],
+     "contrast": {
+      "global_95_5": 82.59,
+      "L_std": 27.21,
+      "mid_slope_75_25": 45.42,
+      "black_share_L15": 16.004,
+      "white_clip_L95": 0.292
+     },
+     "color": {
+      "chroma_mean": 19.35,
+      "chroma_p90": 39.65,
+      "warm_40_90": 11.65,
+      "green_100_160": 27.44,
+      "blue_220_290": 29.04,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -1.21,
+       1.16
+      ],
+      "chroma_bright_L80": 1.92,
+      "chroma_mid_L40_70": 30.5,
+      "sky_Lab": [
+       68.29,
+       -1.55,
+       -31.86
+      ],
+      "lawn_Lab": [
+       45.85,
+       -18.32,
+       35.4
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.92,
+      "lc_s10": 10.48,
+      "lc_s25": 13.25,
+      "fine_s1_5": 5.081,
+      "sobel_mean": 27.03
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-10-Sky.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2048,
+      1366
+     ],
+     "L_pct": [
+      7.95,
+      16.79,
+      34.23,
+      48.03,
+      60.32,
+      77.5,
+      88.21
+     ],
+     "white_Lab": [
+      80.04,
+      -1.25,
+      -2.37
+     ],
+     "contrast": {
+      "global_95_5": 60.71,
+      "L_std": 18.55,
+      "mid_slope_75_25": 26.09,
+      "black_share_L15": 3.971,
+      "white_clip_L95": 0.182
+     },
+     "color": {
+      "chroma_mean": 17.8,
+      "chroma_p90": 36.26,
+      "warm_40_90": 24.97,
+      "green_100_160": 21.41,
+      "blue_220_290": 18.5,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -1.25,
+       -2.37
+      ],
+      "chroma_bright_L80": 21.71,
+      "chroma_mid_L40_70": 18.27,
+      "sky_Lab": [
+       69.4,
+       -3.62,
+       -28.34
+      ],
+      "lawn_Lab": [
+       44.2,
+       -14.84,
+       18.49
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.61,
+      "lc_s10": 11.38,
+      "lc_s25": 13.22,
+      "fine_s1_5": 7.23,
+      "sobel_mean": 42.0
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-12.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      4.44,
+      13.21,
+      35.89,
+      53.53,
+      62.4,
+      78.27,
+      88.35
+     ],
+     "white_Lab": [
+      82.85,
+      -0.56,
+      4.32
+     ],
+     "contrast": {
+      "global_95_5": 65.06,
+      "L_std": 19.46,
+      "mid_slope_75_25": 26.51,
+      "black_share_L15": 6.065,
+      "white_clip_L95": 0.341
+     },
+     "color": {
+      "chroma_mean": 25.23,
+      "chroma_p90": 51.0,
+      "warm_40_90": 16.51,
+      "green_100_160": 24.06,
+      "blue_220_290": 32.8,
+      "red_330_30": 28.03,
+      "white_tint_ab": [
+       -0.56,
+       4.32
+      ],
+      "chroma_bright_L80": 8.46,
+      "chroma_mid_L40_70": 33.19,
+      "sky_Lab": [
+       59.66,
+       -9.06,
+       -34.26
+      ],
+      "lawn_Lab": [
+       46.48,
+       -14.97,
+       27.0
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.32,
+      "lc_s10": 11.03,
+      "lc_s25": 12.73,
+      "fine_s1_5": 7.027,
+      "sobel_mean": 34.95
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-15.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2048,
+      1365
+     ],
+     "L_pct": [
+      9.51,
+      20.77,
+      45.98,
+      73.41,
+      80.27,
+      86.45,
+      91.03
+     ],
+     "white_Lab": [
+      79.58,
+      0.19,
+      1.65
+     ],
+     "contrast": {
+      "global_95_5": 65.68,
+      "L_std": 21.88,
+      "mid_slope_75_25": 34.29,
+      "black_share_L15": 2.477,
+      "white_clip_L95": 0.054
+     },
+     "color": {
+      "chroma_mean": 5.13,
+      "chroma_p90": 11.18,
+      "warm_40_90": 10.27,
+      "green_100_160": 9.48,
+      "blue_220_290": 7.87,
+      "red_330_30": 8.84,
+      "white_tint_ab": [
+       0.19,
+       1.65
+      ],
+      "chroma_bright_L80": 1.59,
+      "chroma_mid_L40_70": 8.19,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.45,
+      "lc_s10": 8.73,
+      "lc_s25": 12.51,
+      "fine_s1_5": 3.092,
+      "sobel_mean": 13.16
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-19.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2499,
+      1667
+     ],
+     "L_pct": [
+      8.83,
+      17.23,
+      35.67,
+      51.14,
+      65.14,
+      79.95,
+      86.87
+     ],
+     "white_Lab": [
+      77.76,
+      -3.05,
+      -6.92
+     ],
+     "contrast": {
+      "global_95_5": 62.72,
+      "L_std": 19.39,
+      "mid_slope_75_25": 29.47,
+      "black_share_L15": 3.394,
+      "white_clip_L95": 0.141
+     },
+     "color": {
+      "chroma_mean": 16.38,
+      "chroma_p90": 28.94,
+      "warm_40_90": 28.39,
+      "green_100_160": 26.69,
+      "blue_220_290": 15.76,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -3.05,
+       -6.92
+      ],
+      "chroma_bright_L80": 19.12,
+      "chroma_mid_L40_70": 18.58,
+      "sky_Lab": [
+       65.21,
+       -6.1,
+       -19.44
+      ],
+      "lawn_Lab": [
+       46.74,
+       -17.32,
+       26.96
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.79,
+      "lc_s10": 9.57,
+      "lc_s25": 11.47,
+      "fine_s1_5": 5.69,
+      "sobel_mean": 27.78
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-22.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2498,
+      1667
+     ],
+     "L_pct": [
+      10.09,
+      22.92,
+      42.83,
+      59.28,
+      71.25,
+      79.33,
+      84.81
+     ],
+     "white_Lab": [
+      76.69,
+      -6.8,
+      2.15
+     ],
+     "contrast": {
+      "global_95_5": 56.4,
+      "L_std": 18.1,
+      "mid_slope_75_25": 28.42,
+      "black_share_L15": 2.173,
+      "white_clip_L95": 0.104
+     },
+     "color": {
+      "chroma_mean": 16.21,
+      "chroma_p90": 43.74,
+      "warm_40_90": 17.61,
+      "green_100_160": 15.44,
+      "blue_220_290": 41.27,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -6.8,
+       2.15
+      ],
+      "chroma_bright_L80": 5.05,
+      "chroma_mid_L40_70": 23.37,
+      "sky_Lab": [
+       56.96,
+       -1.45,
+       -42.86
+      ],
+      "lawn_Lab": [
+       54.71,
+       -15.34,
+       14.71
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.53,
+      "lc_s10": 8.2,
+      "lc_s25": 9.88,
+      "fine_s1_5": 4.491,
+      "sobel_mean": 21.69
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-27.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      7.78,
+      27.0,
+      57.15,
+      68.01,
+      82.41,
+      88.69,
+      91.91
+     ],
+     "white_Lab": [
+      82.41,
+      -0.18,
+      2.39
+     ],
+     "contrast": {
+      "global_95_5": 61.69,
+      "L_std": 18.6,
+      "mid_slope_75_25": 25.26,
+      "black_share_L15": 2.444,
+      "white_clip_L95": 0.527
+     },
+     "color": {
+      "chroma_mean": 11.25,
+      "chroma_p90": 30.84,
+      "warm_40_90": 20.2,
+      "green_100_160": 9.34,
+      "blue_220_290": 9.54,
+      "red_330_30": 19.35,
+      "white_tint_ab": [
+       -0.18,
+       2.39
+      ],
+      "chroma_bright_L80": 2.36,
+      "chroma_mid_L40_70": 19.0,
+      "sky_Lab": [
+       62.91,
+       -5.6,
+       -13.25
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.94,
+      "lc_s10": 7.11,
+      "lc_s25": 8.38,
+      "fine_s1_5": 3.989,
+      "sobel_mean": 17.05
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-3.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      7.4,
+      19.27,
+      40.46,
+      48.43,
+      73.0,
+      87.9,
+      97.49
+     ],
+     "white_Lab": [
+      83.11,
+      -2.67,
+      3.01
+     ],
+     "contrast": {
+      "global_95_5": 68.63,
+      "L_std": 21.9,
+      "mid_slope_75_25": 32.54,
+      "black_share_L15": 2.869,
+      "white_clip_L95": 2.635
+     },
+     "color": {
+      "chroma_mean": 23.17,
+      "chroma_p90": 58.69,
+      "warm_40_90": 10.5,
+      "green_100_160": 13.28,
+      "blue_220_290": 50.45,
+      "red_330_30": 21.88,
+      "white_tint_ab": [
+       -2.67,
+       3.01
+      ],
+      "chroma_bright_L80": 5.73,
+      "chroma_mid_L40_70": 36.7,
+      "sky_Lab": [
+       53.64,
+       6.42,
+       -50.76
+      ],
+      "lawn_Lab": [
+       47.73,
+       -11.46,
+       28.05
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.18,
+      "lc_s10": 11.64,
+      "lc_s25": 14.72,
+      "fine_s1_5": 6.359,
+      "sobel_mean": 29.4
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-32.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      4.82,
+      24.41,
+      55.88,
+      64.22,
+      77.83,
+      84.27,
+      90.16
+     ],
+     "white_Lab": [
+      79.34,
+      0.43,
+      -0.4
+     ],
+     "contrast": {
+      "global_95_5": 59.85,
+      "L_std": 17.79,
+      "mid_slope_75_25": 21.95,
+      "black_share_L15": 2.98,
+      "white_clip_L95": 0.242
+     },
+     "color": {
+      "chroma_mean": 5.21,
+      "chroma_p90": 13.02,
+      "warm_40_90": 22.62,
+      "green_100_160": null,
+      "blue_220_290": 8.3,
+      "red_330_30": 9.55,
+      "white_tint_ab": [
+       0.43,
+       -0.4
+      ],
+      "chroma_bright_L80": 2.05,
+      "chroma_mid_L40_70": 6.7,
+      "sky_Lab": [
+       59.61,
+       -0.52,
+       -15.22
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.2,
+      "lc_s10": 8.26,
+      "lc_s25": 10.8,
+      "fine_s1_5": 4.057,
+      "sobel_mean": 15.78
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-38.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2048,
+      1365
+     ],
+     "L_pct": [
+      45.9,
+      58.79,
+      67.14,
+      73.54,
+      76.95,
+      84.06,
+      88.07
+     ],
+     "white_Lab": [
+      76.64,
+      -3.22,
+      -4.56
+     ],
+     "contrast": {
+      "global_95_5": 25.27,
+      "L_std": 8.47,
+      "mid_slope_75_25": 9.81,
+      "black_share_L15": 0.157,
+      "white_clip_L95": 0.065
+     },
+     "color": {
+      "chroma_mean": 12.86,
+      "chroma_p90": 29.08,
+      "warm_40_90": 25.55,
+      "green_100_160": 9.66,
+      "blue_220_290": 7.51,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -3.22,
+       -4.56
+      ],
+      "chroma_bright_L80": 5.5,
+      "chroma_mid_L40_70": 22.6,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.72,
+      "lc_s10": 4.63,
+      "lc_s25": 5.64,
+      "fine_s1_5": 2.647,
+      "sobel_mean": 7.4
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-43.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2048,
+      1365
+     ],
+     "L_pct": [
+      49.09,
+      57.01,
+      63.81,
+      74.38,
+      81.99,
+      89.86,
+      94.53
+     ],
+     "white_Lab": [
+      80.98,
+      -0.04,
+      3.91
+     ],
+     "contrast": {
+      "global_95_5": 32.84,
+      "L_std": 11.59,
+      "mid_slope_75_25": 18.18,
+      "black_share_L15": 0.332,
+      "white_clip_L95": 0.863
+     },
+     "color": {
+      "chroma_mean": 13.31,
+      "chroma_p90": 33.7,
+      "warm_40_90": 23.44,
+      "green_100_160": 6.85,
+      "blue_220_290": 8.72,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.04,
+       3.91
+      ],
+      "chroma_bright_L80": 2.36,
+      "chroma_mid_L40_70": 28.02,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.78,
+      "lc_s10": 4.95,
+      "lc_s25": 5.92,
+      "fine_s1_5": 2.362,
+      "sobel_mean": 7.16
+     }
+    },
+    {
+     "file": "5811_Woodman_Ave__-__HsHProd-7.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      1.19,
+      7.81,
+      32.45,
+      64.95,
+      80.59,
+      92.33,
+      95.29
+     ],
+     "white_Lab": [
+      86.99,
+      -1.22,
+      3.0
+     ],
+     "contrast": {
+      "global_95_5": 84.52,
+      "L_std": 27.54,
+      "mid_slope_75_25": 48.14,
+      "black_share_L15": 8.573,
+      "white_clip_L95": 1.248
+     },
+     "color": {
+      "chroma_mean": 11.74,
+      "chroma_p90": 22.25,
+      "warm_40_90": 18.19,
+      "green_100_160": 19.76,
+      "blue_220_290": 8.0,
+      "red_330_30": 29.63,
+      "white_tint_ab": [
+       -1.22,
+       3.0
+      ],
+      "chroma_bright_L80": 7.11,
+      "chroma_mid_L40_70": 16.92,
+      "sky_Lab": null,
+      "lawn_Lab": [
+       52.94,
+       -14.59,
+       25.29
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.14,
+      "lc_s10": 14.31,
+      "lc_s25": 16.77,
+      "fine_s1_5": 7.032,
+      "sobel_mean": 39.05
+     }
+    }
+   ]
+  },
+  "17115 Bircher St": {
+   "client": "John Mazziotta",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      3.36,
+      11.38,
+      34.36,
+      52.89,
+      65.48,
+      86.82,
+      95.52
+     ],
+     "white_Lab": [
+      87.23,
+      1.26,
+      4.04
+     ],
+     "contrast": {
+      "global_95_5": 75.44,
+      "L_std": 22.54,
+      "mid_slope_75_25": 31.12,
+      "black_share_L15": 7.401,
+      "white_clip_L95": 1.091
+     },
+     "color": {
+      "chroma_mean": 23.7,
+      "chroma_p90": 41.65,
+      "warm_40_90": 18.85,
+      "green_100_160": 28.56,
+      "blue_220_290": 33.24,
+      "red_330_30": 10.71,
+      "white_tint_ab": [
+       1.26,
+       4.04
+      ],
+      "chroma_bright_L80": 11.88,
+      "chroma_mid_L40_70": 29.19,
+      "sky_Lab": [
+       61.88,
+       -1.05,
+       -35.93
+      ],
+      "lawn_Lab": [
+       46.45,
+       -11.17,
+       32.05
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.36,
+      "lc_s10": 13.49,
+      "lc_s25": 15.71,
+      "fine_s1_5": 7.992,
+      "sobel_mean": 51.24
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-12.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      5.49,
+      16.35,
+      41.1,
+      54.77,
+      71.22,
+      90.31,
+      98.0
+     ],
+     "white_Lab": [
+      81.22,
+      -0.35,
+      1.97
+     ],
+     "contrast": {
+      "global_95_5": 73.96,
+      "L_std": 21.28,
+      "mid_slope_75_25": 30.12,
+      "black_share_L15": 4.445,
+      "white_clip_L95": 2.656
+     },
+     "color": {
+      "chroma_mean": 14.47,
+      "chroma_p90": 35.47,
+      "warm_40_90": 12.24,
+      "green_100_160": 27.4,
+      "blue_220_290": 23.32,
+      "red_330_30": 14.97,
+      "white_tint_ab": [
+       -0.35,
+       1.97
+      ],
+      "chroma_bright_L80": 5.06,
+      "chroma_mid_L40_70": 15.32,
+      "sky_Lab": [
+       72.54,
+       -3.63,
+       -26.62
+      ],
+      "lawn_Lab": [
+       43.84,
+       -13.36,
+       30.97
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.77,
+      "lc_s10": 11.71,
+      "lc_s25": 13.56,
+      "fine_s1_5": 6.341,
+      "sobel_mean": 38.4
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-18.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      4.41,
+      18.04,
+      38.94,
+      58.34,
+      75.9,
+      91.24,
+      97.5
+     ],
+     "white_Lab": [
+      88.5,
+      -0.11,
+      2.54
+     ],
+     "contrast": {
+      "global_95_5": 73.21,
+      "L_std": 23.07,
+      "mid_slope_75_25": 36.96,
+      "black_share_L15": 3.826,
+      "white_clip_L95": 2.366
+     },
+     "color": {
+      "chroma_mean": 27.86,
+      "chroma_p90": 45.96,
+      "warm_40_90": 14.8,
+      "green_100_160": 36.48,
+      "blue_220_290": 32.47,
+      "red_330_30": 13.63,
+      "white_tint_ab": [
+       -0.11,
+       2.54
+      ],
+      "chroma_bright_L80": 12.59,
+      "chroma_mid_L40_70": 35.85,
+      "sky_Lab": [
+       72.5,
+       -5.25,
+       -34.41
+      ],
+      "lawn_Lab": [
+       43.33,
+       -14.34,
+       37.59
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.75,
+      "lc_s10": 12.39,
+      "lc_s25": 15.19,
+      "fine_s1_5": 6.449,
+      "sobel_mean": 37.95
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-24.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      4.17,
+      12.35,
+      32.67,
+      52.16,
+      63.29,
+      81.81,
+      90.06
+     ],
+     "white_Lab": [
+      80.95,
+      0.71,
+      2.82
+     ],
+     "contrast": {
+      "global_95_5": 69.46,
+      "L_std": 21.03,
+      "mid_slope_75_25": 30.62,
+      "black_share_L15": 6.712,
+      "white_clip_L95": 0.303
+     },
+     "color": {
+      "chroma_mean": 22.6,
+      "chroma_p90": 43.69,
+      "warm_40_90": 14.08,
+      "green_100_160": 29.23,
+      "blue_220_290": 35.15,
+      "red_330_30": 10.31,
+      "white_tint_ab": [
+       0.71,
+       2.82
+      ],
+      "chroma_bright_L80": 10.01,
+      "chroma_mid_L40_70": 26.83,
+      "sky_Lab": [
+       60.32,
+       -0.2,
+       -38.15
+      ],
+      "lawn_Lab": [
+       39.2,
+       -13.02,
+       31.94
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.73,
+      "lc_s10": 10.91,
+      "lc_s25": 13.74,
+      "fine_s1_5": 5.898,
+      "sobel_mean": 34.53
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-29.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      21.86,
+      35.68,
+      51.01,
+      74.41,
+      86.63,
+      94.27,
+      96.73
+     ],
+     "white_Lab": [
+      83.6,
+      -0.73,
+      3.35
+     ],
+     "contrast": {
+      "global_95_5": 58.59,
+      "L_std": 19.85,
+      "mid_slope_75_25": 35.62,
+      "black_share_L15": 0.556,
+      "white_clip_L95": 3.076
+     },
+     "color": {
+      "chroma_mean": 6.59,
+      "chroma_p90": 14.06,
+      "warm_40_90": 13.84,
+      "green_100_160": 7.35,
+      "blue_220_290": 14.21,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.73,
+       3.35
+      ],
+      "chroma_bright_L80": 2.34,
+      "chroma_mid_L40_70": 11.27,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.14,
+      "lc_s10": 6.32,
+      "lc_s25": 8.9,
+      "fine_s1_5": 2.155,
+      "sobel_mean": 8.75
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-35.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      7.32,
+      46.71,
+      60.48,
+      82.6,
+      85.46,
+      89.81,
+      93.65
+     ],
+     "white_Lab": [
+      84.32,
+      -0.23,
+      0.24
+     ],
+     "contrast": {
+      "global_95_5": 43.1,
+      "L_std": 16.79,
+      "mid_slope_75_25": 24.98,
+      "black_share_L15": 1.333,
+      "white_clip_L95": 0.852
+     },
+     "color": {
+      "chroma_mean": 3.23,
+      "chroma_p90": 8.94,
+      "warm_40_90": 8.92,
+      "green_100_160": 15.23,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.23,
+       0.24
+      ],
+      "chroma_bright_L80": 1.31,
+      "chroma_mid_L40_70": 7.97,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.17,
+      "lc_s10": 6.06,
+      "lc_s25": 8.68,
+      "fine_s1_5": 2.45,
+      "sobel_mean": 8.25
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-40.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      20.14,
+      41.28,
+      56.37,
+      75.1,
+      80.55,
+      86.27,
+      94.08
+     ],
+     "white_Lab": [
+      79.56,
+      -0.19,
+      -0.02
+     ],
+     "contrast": {
+      "global_95_5": 45.0,
+      "L_std": 15.94,
+      "mid_slope_75_25": 24.19,
+      "black_share_L15": 0.632,
+      "white_clip_L95": 0.745
+     },
+     "color": {
+      "chroma_mean": 4.9,
+      "chroma_p90": 10.69,
+      "warm_40_90": 9.54,
+      "green_100_160": 26.35,
+      "blue_220_290": 11.14,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.19,
+       -0.02
+      ],
+      "chroma_bright_L80": 2.93,
+      "chroma_mid_L40_70": 8.51,
+      "sky_Lab": [
+       66.03,
+       0.35,
+       -14.77
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.54,
+      "lc_s10": 7.38,
+      "lc_s25": 9.36,
+      "fine_s1_5": 3.534,
+      "sobel_mean": 14.34
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-46.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      32.76,
+      42.01,
+      52.91,
+      72.85,
+      77.0,
+      81.25,
+      92.08
+     ],
+     "white_Lab": [
+      76.82,
+      -0.29,
+      1.94
+     ],
+     "contrast": {
+      "global_95_5": 39.24,
+      "L_std": 14.47,
+      "mid_slope_75_25": 24.08,
+      "black_share_L15": 0.133,
+      "white_clip_L95": 0.486
+     },
+     "color": {
+      "chroma_mean": 3.18,
+      "chroma_p90": 5.62,
+      "warm_40_90": 7.49,
+      "green_100_160": 6.68,
+      "blue_220_290": null,
+      "red_330_30": 7.06,
+      "white_tint_ab": [
+       -0.29,
+       1.94
+      ],
+      "chroma_bright_L80": 2.3,
+      "chroma_mid_L40_70": 3.92,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.47,
+      "lc_s10": 4.76,
+      "lc_s25": 6.33,
+      "fine_s1_5": 2.085,
+      "sobel_mean": 9.36
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-52.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      2.87,
+      20.23,
+      49.68,
+      66.2,
+      77.64,
+      90.83,
+      100.0
+     ],
+     "white_Lab": [
+      80.93,
+      -0.04,
+      0.13
+     ],
+     "contrast": {
+      "global_95_5": 70.61,
+      "L_std": 21.71,
+      "mid_slope_75_25": 27.96,
+      "black_share_L15": 3.942,
+      "white_clip_L95": 3.794
+     },
+     "color": {
+      "chroma_mean": 3.66,
+      "chroma_p90": 10.13,
+      "warm_40_90": 13.27,
+      "green_100_160": 10.95,
+      "blue_220_290": 13.35,
+      "red_330_30": 25.74,
+      "white_tint_ab": [
+       -0.04,
+       0.13
+      ],
+      "chroma_bright_L80": 1.85,
+      "chroma_mid_L40_70": 4.2,
+      "sky_Lab": [
+       77.46,
+       -2.31,
+       -25.73
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.76,
+      "lc_s10": 8.99,
+      "lc_s25": 11.51,
+      "fine_s1_5": 3.898,
+      "sobel_mean": 18.75
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-57.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      17.96,
+      44.55,
+      59.01,
+      76.48,
+      78.7,
+      84.03,
+      91.9
+     ],
+     "white_Lab": [
+      78.73,
+      -0.28,
+      0.75
+     ],
+     "contrast": {
+      "global_95_5": 39.48,
+      "L_std": 14.57,
+      "mid_slope_75_25": 19.7,
+      "black_share_L15": 0.961,
+      "white_clip_L95": 0.47
+     },
+     "color": {
+      "chroma_mean": 3.18,
+      "chroma_p90": 8.55,
+      "warm_40_90": 8.54,
+      "green_100_160": 16.32,
+      "blue_220_290": 17.5,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.28,
+       0.75
+      ],
+      "chroma_bright_L80": 1.42,
+      "chroma_mid_L40_70": 6.57,
+      "sky_Lab": [
+       75.58,
+       0.81,
+       -20.92
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.94,
+      "lc_s10": 5.73,
+      "lc_s25": 8.0,
+      "fine_s1_5": 2.39,
+      "sobel_mean": 8.19
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-63.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      16.18,
+      49.28,
+      61.07,
+      82.97,
+      85.38,
+      90.41,
+      96.7
+     ],
+     "white_Lab": [
+      84.83,
+      -0.56,
+      1.31
+     ],
+     "contrast": {
+      "global_95_5": 41.13,
+      "L_std": 16.01,
+      "mid_slope_75_25": 24.32,
+      "black_share_L15": 0.94,
+      "white_clip_L95": 1.396
+     },
+     "color": {
+      "chroma_mean": 4.43,
+      "chroma_p90": 11.53,
+      "warm_40_90": 10.14,
+      "green_100_160": 9.84,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.56,
+       1.31
+      ],
+      "chroma_bright_L80": 1.73,
+      "chroma_mid_L40_70": 10.16,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.11,
+      "lc_s10": 6.25,
+      "lc_s25": 8.66,
+      "fine_s1_5": 2.274,
+      "sobel_mean": 8.55
+     }
+    },
+    {
+     "file": "17115_Bircher_St__Granada_Hills_-HsHProd-7.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      5.76,
+      16.53,
+      38.49,
+      55.8,
+      73.44,
+      83.4,
+      92.02
+     ],
+     "white_Lab": [
+      79.99,
+      0.78,
+      5.1
+     ],
+     "contrast": {
+      "global_95_5": 66.87,
+      "L_std": 21.29,
+      "mid_slope_75_25": 34.94,
+      "black_share_L15": 4.212,
+      "white_clip_L95": 0.41
+     },
+     "color": {
+      "chroma_mean": 21.72,
+      "chroma_p90": 45.21,
+      "warm_40_90": 12.26,
+      "green_100_160": 26.11,
+      "blue_220_290": 39.48,
+      "red_330_30": 10.65,
+      "white_tint_ab": [
+       0.78,
+       5.1
+      ],
+      "chroma_bright_L80": 8.79,
+      "chroma_mid_L40_70": 31.2,
+      "sky_Lab": [
+       57.5,
+       1.21,
+       -41.48
+      ],
+      "lawn_Lab": [
+       39.02,
+       -9.97,
+       29.11
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.99,
+      "lc_s10": 10.06,
+      "lc_s25": 12.16,
+      "fine_s1_5": 5.401,
+      "sobel_mean": 29.77
+     }
+    }
+   ]
+  },
+  "3827 Bowsprit Cir": {
+   "client": "Troy Rosen",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-1.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      10.49,
+      24.02,
+      46.54,
+      55.33,
+      67.67,
+      80.33,
+      84.09
+     ],
+     "white_Lab": [
+      77.95,
+      0.15,
+      2.65
+     ],
+     "contrast": {
+      "global_95_5": 56.31,
+      "L_std": 16.59,
+      "mid_slope_75_25": 21.13,
+      "black_share_L15": 1.801,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 22.16,
+      "chroma_p90": 44.04,
+      "warm_40_90": 20.81,
+      "green_100_160": 30.42,
+      "blue_220_290": 35.33,
+      "red_330_30": 10.91,
+      "white_tint_ab": [
+       0.15,
+       2.65
+      ],
+      "chroma_bright_L80": 0.62,
+      "chroma_mid_L40_70": 29.44,
+      "sky_Lab": [
+       56.32,
+       -4.23,
+       -36.75
+      ],
+      "lawn_Lab": [
+       43.45,
+       -13.73,
+       31.12
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.63,
+      "lc_s10": 9.12,
+      "lc_s25": 11.92,
+      "fine_s1_5": 4.063,
+      "sobel_mean": 22.81
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-16.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      9.33,
+      15.5,
+      32.22,
+      49.36,
+      66.76,
+      82.86,
+      94.62
+     ],
+     "white_Lab": [
+      84.73,
+      -2.29,
+      -2.3
+     ],
+     "contrast": {
+      "global_95_5": 67.36,
+      "L_std": 21.27,
+      "mid_slope_75_25": 34.54,
+      "black_share_L15": 4.562,
+      "white_clip_L95": 0.925
+     },
+     "color": {
+      "chroma_mean": 13.44,
+      "chroma_p90": 30.36,
+      "warm_40_90": 15.18,
+      "green_100_160": 17.41,
+      "blue_220_290": 19.31,
+      "red_330_30": 10.5,
+      "white_tint_ab": [
+       -2.29,
+       -2.3
+      ],
+      "chroma_bright_L80": 14.19,
+      "chroma_mid_L40_70": 14.7,
+      "sky_Lab": [
+       71.29,
+       -6.9,
+       -24.36
+      ],
+      "lawn_Lab": [
+       48.05,
+       -10.31,
+       22.29
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.04,
+      "lc_s10": 11.49,
+      "lc_s25": 14.09,
+      "fine_s1_5": 5.938,
+      "sobel_mean": 38.56
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-24.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      18.33,
+      24.13,
+      51.03,
+      69.37,
+      78.36,
+      84.75,
+      87.85
+     ],
+     "white_Lab": [
+      78.71,
+      -0.65,
+      3.74
+     ],
+     "contrast": {
+      "global_95_5": 60.61,
+      "L_std": 19.99,
+      "mid_slope_75_25": 27.33,
+      "black_share_L15": 0.401,
+      "white_clip_L95": 0.007
+     },
+     "color": {
+      "chroma_mean": 10.66,
+      "chroma_p90": 22.97,
+      "warm_40_90": 16.36,
+      "green_100_160": 7.64,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.65,
+       3.74
+      ],
+      "chroma_bright_L80": 4.92,
+      "chroma_mid_L40_70": 16.37,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.73,
+      "lc_s10": 5.74,
+      "lc_s25": 8.18,
+      "fine_s1_5": 1.876,
+      "sobel_mean": 9.75
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-32.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      13.4,
+      22.94,
+      43.54,
+      53.85,
+      60.38,
+      71.69,
+      81.93
+     ],
+     "white_Lab": [
+      81.37,
+      0.18,
+      3.68
+     ],
+     "contrast": {
+      "global_95_5": 48.75,
+      "L_std": 14.46,
+      "mid_slope_75_25": 16.83,
+      "black_share_L15": 1.406,
+      "white_clip_L95": 0.188
+     },
+     "color": {
+      "chroma_mean": 21.83,
+      "chroma_p90": 45.69,
+      "warm_40_90": 18.86,
+      "green_100_160": 31.63,
+      "blue_220_290": 21.62,
+      "red_330_30": 8.39,
+      "white_tint_ab": [
+       0.18,
+       3.68
+      ],
+      "chroma_bright_L80": 10.74,
+      "chroma_mid_L40_70": 23.2,
+      "sky_Lab": [
+       56.37,
+       -3.9,
+       -35.09
+      ],
+      "lawn_Lab": [
+       47.18,
+       -12.75,
+       33.02
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.99,
+      "lc_s10": 9.9,
+      "lc_s25": 11.47,
+      "fine_s1_5": 5.287,
+      "sobel_mean": 32.4
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-40.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1022,
+      683
+     ],
+     "L_pct": [
+      3.63,
+      18.51,
+      37.9,
+      51.47,
+      58.8,
+      76.35,
+      89.28
+     ],
+     "white_Lab": [
+      82.31,
+      0.3,
+      1.09
+     ],
+     "contrast": {
+      "global_95_5": 57.84,
+      "L_std": 17.02,
+      "mid_slope_75_25": 20.9,
+      "black_share_L15": 3.792,
+      "white_clip_L95": 0.361
+     },
+     "color": {
+      "chroma_mean": 21.74,
+      "chroma_p90": 43.55,
+      "warm_40_90": 16.71,
+      "green_100_160": 24.47,
+      "blue_220_290": 29.21,
+      "red_330_30": 14.94,
+      "white_tint_ab": [
+       0.3,
+       1.09
+      ],
+      "chroma_bright_L80": 4.61,
+      "chroma_mid_L40_70": 27.37,
+      "sky_Lab": [
+       57.13,
+       -3.51,
+       -34.21
+      ],
+      "lawn_Lab": [
+       39.11,
+       -8.73,
+       28.94
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.76,
+      "lc_s10": 9.97,
+      "lc_s25": 11.96,
+      "fine_s1_5": 4.874,
+      "sobel_mean": 29.29
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-47.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      10.7,
+      21.66,
+      42.52,
+      58.56,
+      65.48,
+      73.34,
+      81.34
+     ],
+     "white_Lab": [
+      77.58,
+      0.12,
+      -0.99
+     ],
+     "contrast": {
+      "global_95_5": 51.68,
+      "L_std": 16.21,
+      "mid_slope_75_25": 22.96,
+      "black_share_L15": 2.165,
+      "white_clip_L95": 0.106
+     },
+     "color": {
+      "chroma_mean": 19.87,
+      "chroma_p90": 41.35,
+      "warm_40_90": 18.79,
+      "green_100_160": 33.39,
+      "blue_220_290": 19.07,
+      "red_330_30": 8.95,
+      "white_tint_ab": [
+       0.12,
+       -0.99
+      ],
+      "chroma_bright_L80": 10.17,
+      "chroma_mid_L40_70": 20.97,
+      "sky_Lab": [
+       61.77,
+       -2.24,
+       -30.86
+      ],
+      "lawn_Lab": [
+       49.02,
+       -13.88,
+       36.23
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.74,
+      "lc_s10": 10.73,
+      "lc_s25": 12.27,
+      "fine_s1_5": 5.711,
+      "sobel_mean": 35.76
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-55.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1023,
+      683
+     ],
+     "L_pct": [
+      15.26,
+      47.86,
+      64.06,
+      68.38,
+      70.95,
+      76.56,
+      92.81
+     ],
+     "white_Lab": [
+      73.85,
+      -0.25,
+      1.01
+     ],
+     "contrast": {
+      "global_95_5": 28.69,
+      "L_std": 10.99,
+      "mid_slope_75_25": 6.89,
+      "black_share_L15": 0.992,
+      "white_clip_L95": 0.595
+     },
+     "color": {
+      "chroma_mean": 5.48,
+      "chroma_p90": 11.87,
+      "warm_40_90": 10.4,
+      "green_100_160": 27.94,
+      "blue_220_290": 16.48,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.25,
+       1.01
+      ],
+      "chroma_bright_L80": 4.11,
+      "chroma_mid_L40_70": 6.35,
+      "sky_Lab": [
+       70.57,
+       -3.5,
+       -24.07
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.65,
+      "lc_s10": 5.56,
+      "lc_s25": 7.14,
+      "fine_s1_5": 1.986,
+      "sobel_mean": 7.31
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-63.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      21.8,
+      47.29,
+      61.51,
+      73.19,
+      76.92,
+      93.88,
+      100.0
+     ],
+     "white_Lab": [
+      78.72,
+      -0.01,
+      1.62
+     ],
+     "contrast": {
+      "global_95_5": 46.59,
+      "L_std": 13.97,
+      "mid_slope_75_25": 15.41,
+      "black_share_L15": 0.731,
+      "white_clip_L95": 4.016
+     },
+     "color": {
+      "chroma_mean": 3.81,
+      "chroma_p90": 8.93,
+      "warm_40_90": 9.44,
+      "green_100_160": 26.94,
+      "blue_220_290": 14.27,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.01,
+       1.62
+      ],
+      "chroma_bright_L80": 2.47,
+      "chroma_mid_L40_70": 5.87,
+      "sky_Lab": [
+       75.06,
+       -8.07,
+       -19.22
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.35,
+      "lc_s10": 7.81,
+      "lc_s25": 9.77,
+      "fine_s1_5": 2.705,
+      "sobel_mean": 11.06
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-71.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      43.79,
+      48.88,
+      59.33,
+      72.51,
+      77.56,
+      83.04,
+      88.02
+     ],
+     "white_Lab": [
+      77.21,
+      0.03,
+      -0.05
+     ],
+     "contrast": {
+      "global_95_5": 34.16,
+      "L_std": 11.21,
+      "mid_slope_75_25": 18.24,
+      "black_share_L15": 0.0,
+      "white_clip_L95": 0.107
+     },
+     "color": {
+      "chroma_mean": 2.91,
+      "chroma_p90": 7.25,
+      "warm_40_90": 7.05,
+      "green_100_160": null,
+      "blue_220_290": 11.73,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.03,
+       -0.05
+      ],
+      "chroma_bright_L80": 2.01,
+      "chroma_mid_L40_70": 5.27,
+      "sky_Lab": [
+       68.79,
+       -3.06,
+       -14.4
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.3,
+      "lc_s10": 3.08,
+      "lc_s25": 4.12,
+      "fine_s1_5": 1.491,
+      "sobel_mean": 5.1
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-78.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      43.84,
+      49.86,
+      64.84,
+      72.74,
+      75.72,
+      87.21,
+      93.62
+     ],
+     "white_Lab": [
+      76.53,
+      -0.12,
+      1.75
+     ],
+     "contrast": {
+      "global_95_5": 37.35,
+      "L_std": 10.7,
+      "mid_slope_75_25": 10.88,
+      "black_share_L15": 0.048,
+      "white_clip_L95": 0.555
+     },
+     "color": {
+      "chroma_mean": 4.23,
+      "chroma_p90": 10.12,
+      "warm_40_90": 9.43,
+      "green_100_160": null,
+      "blue_220_290": 12.47,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.12,
+       1.75
+      ],
+      "chroma_bright_L80": 3.13,
+      "chroma_mid_L40_70": 7.25,
+      "sky_Lab": [
+       86.01,
+       -5.68,
+       -15.78
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.88,
+      "lc_s10": 3.85,
+      "lc_s25": 5.1,
+      "fine_s1_5": 1.681,
+      "sobel_mean": 6.63
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-86.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      6.93,
+      17.45,
+      44.86,
+      55.58,
+      70.68,
+      81.95,
+      84.78
+     ],
+     "white_Lab": [
+      78.35,
+      0.56,
+      2.51
+     ],
+     "contrast": {
+      "global_95_5": 64.5,
+      "L_std": 19.22,
+      "mid_slope_75_25": 25.82,
+      "black_share_L15": 3.935,
+      "white_clip_L95": 0.001
+     },
+     "color": {
+      "chroma_mean": 15.7,
+      "chroma_p90": 42.52,
+      "warm_40_90": 14.18,
+      "green_100_160": 36.83,
+      "blue_220_290": 32.51,
+      "red_330_30": 8.41,
+      "white_tint_ab": [
+       0.56,
+       2.51
+      ],
+      "chroma_bright_L80": 1.61,
+      "chroma_mid_L40_70": 22.79,
+      "sky_Lab": [
+       52.62,
+       -1.89,
+       -38.12
+      ],
+      "lawn_Lab": [
+       47.11,
+       -18.62,
+       36.2
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.01,
+      "lc_s10": 8.74,
+      "lc_s25": 12.46,
+      "fine_s1_5": 3.577,
+      "sobel_mean": 18.19
+     }
+    },
+    {
+     "file": "3827_Bowsprit_Cir-_HsHProd-9.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      3.38,
+      8.7,
+      26.9,
+      42.38,
+      56.37,
+      74.01,
+      84.6
+     ],
+     "white_Lab": [
+      78.39,
+      1.15,
+      2.09
+     ],
+     "contrast": {
+      "global_95_5": 65.31,
+      "L_std": 19.93,
+      "mid_slope_75_25": 29.47,
+      "black_share_L15": 12.22,
+      "white_clip_L95": 0.083
+     },
+     "color": {
+      "chroma_mean": 10.31,
+      "chroma_p90": 21.66,
+      "warm_40_90": 12.03,
+      "green_100_160": 18.0,
+      "blue_220_290": 12.77,
+      "red_330_30": 10.39,
+      "white_tint_ab": [
+       1.15,
+       2.09
+      ],
+      "chroma_bright_L80": 7.09,
+      "chroma_mid_L40_70": 13.03,
+      "sky_Lab": [
+       56.32,
+       -2.32,
+       -20.8
+      ],
+      "lawn_Lab": [
+       48.25,
+       -10.72,
+       23.02
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.11,
+      "lc_s10": 11.74,
+      "lc_s25": 14.33,
+      "fine_s1_5": 5.958,
+      "sobel_mean": 40.63
+     }
+    }
+   ]
+  },
+  "2854 Instone Ct": {
+   "client": "Troy Rosen",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "2854_Instone_Ct-HsHProd-1.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      0.02,
+      2.81,
+      30.05,
+      42.23,
+      76.06,
+      93.9,
+      96.73
+     ],
+     "white_Lab": [
+      87.12,
+      -0.47,
+      1.78
+     ],
+     "contrast": {
+      "global_95_5": 91.09,
+      "L_std": 28.19,
+      "mid_slope_75_25": 46.01,
+      "black_share_L15": 10.983,
+      "white_clip_L95": 3.439
+     },
+     "color": {
+      "chroma_mean": 9.94,
+      "chroma_p90": 27.39,
+      "warm_40_90": 22.0,
+      "green_100_160": 19.32,
+      "blue_220_290": 15.16,
+      "red_330_30": 13.92,
+      "white_tint_ab": [
+       -0.47,
+       1.78
+      ],
+      "chroma_bright_L80": 2.35,
+      "chroma_mid_L40_70": 17.58,
+      "sky_Lab": [
+       73.87,
+       -6.18,
+       -23.92
+      ],
+      "lawn_Lab": [
+       37.85,
+       -8.17,
+       20.94
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.96,
+      "lc_s10": 13.14,
+      "lc_s25": 16.33,
+      "fine_s1_5": 5.978,
+      "sobel_mean": 38.47
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-13.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.16,
+      24.47,
+      56.12,
+      71.45,
+      81.0,
+      89.61,
+      94.3
+     ],
+     "white_Lab": [
+      80.61,
+      0.46,
+      1.21
+     ],
+     "contrast": {
+      "global_95_5": 65.14,
+      "L_std": 20.18,
+      "mid_slope_75_25": 24.88,
+      "black_share_L15": 2.442,
+      "white_clip_L95": 0.796
+     },
+     "color": {
+      "chroma_mean": 6.45,
+      "chroma_p90": 14.97,
+      "warm_40_90": 11.79,
+      "green_100_160": 24.53,
+      "blue_220_290": 11.59,
+      "red_330_30": 14.69,
+      "white_tint_ab": [
+       0.46,
+       1.21
+      ],
+      "chroma_bright_L80": 3.08,
+      "chroma_mid_L40_70": 9.4,
+      "sky_Lab": [
+       67.14,
+       -3.76,
+       -15.0
+      ],
+      "lawn_Lab": [
+       46.93,
+       -12.59,
+       24.25
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.16,
+      "lc_s10": 10.47,
+      "lc_s25": 13.06,
+      "fine_s1_5": 5.174,
+      "sobel_mean": 25.88
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-17.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1019,
+      680
+     ],
+     "L_pct": [
+      17.52,
+      41.58,
+      65.65,
+      73.13,
+      76.77,
+      80.79,
+      83.07
+     ],
+     "white_Lab": [
+      76.13,
+      0.4,
+      3.33
+     ],
+     "contrast": {
+      "global_95_5": 39.22,
+      "L_std": 13.13,
+      "mid_slope_75_25": 11.12,
+      "black_share_L15": 0.81,
+      "white_clip_L95": 0.061
+     },
+     "color": {
+      "chroma_mean": 5.45,
+      "chroma_p90": 10.62,
+      "warm_40_90": 12.13,
+      "green_100_160": 8.31,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.4,
+       3.33
+      ],
+      "chroma_bright_L80": 2.02,
+      "chroma_mid_L40_70": 8.1,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.67,
+      "lc_s10": 5.53,
+      "lc_s25": 7.48,
+      "fine_s1_5": 1.865,
+      "sobel_mean": 7.72
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-21.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1019,
+      680
+     ],
+     "L_pct": [
+      4.35,
+      48.24,
+      66.66,
+      72.81,
+      77.19,
+      82.39,
+      86.81
+     ],
+     "white_Lab": [
+      76.49,
+      0.04,
+      5.51
+     ],
+     "contrast": {
+      "global_95_5": 34.14,
+      "L_std": 13.05,
+      "mid_slope_75_25": 10.53,
+      "black_share_L15": 1.774,
+      "white_clip_L95": 0.083
+     },
+     "color": {
+      "chroma_mean": 8.13,
+      "chroma_p90": 14.33,
+      "warm_40_90": 11.04,
+      "green_100_160": 8.71,
+      "blue_220_290": 10.9,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.04,
+       5.51
+      ],
+      "chroma_bright_L80": 4.02,
+      "chroma_mid_L40_70": 11.93,
+      "sky_Lab": [
+       54.19,
+       -9.13,
+       -14.59
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.02,
+      "lc_s10": 6.13,
+      "lc_s25": 8.73,
+      "fine_s1_5": 2.023,
+      "sobel_mean": 8.64
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-24.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      44.53,
+      53.42,
+      61.36,
+      68.9,
+      76.32,
+      83.28,
+      87.99
+     ],
+     "white_Lab": [
+      77.72,
+      -0.07,
+      4.9
+     ],
+     "contrast": {
+      "global_95_5": 29.85,
+      "L_std": 9.85,
+      "mid_slope_75_25": 14.97,
+      "black_share_L15": 0.041,
+      "white_clip_L95": 0.021
+     },
+     "color": {
+      "chroma_mean": 7.69,
+      "chroma_p90": 16.22,
+      "warm_40_90": 13.4,
+      "green_100_160": 8.74,
+      "blue_220_290": 7.37,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.07,
+       4.9
+      ],
+      "chroma_bright_L80": 4.88,
+      "chroma_mid_L40_70": 8.34,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.66,
+      "lc_s10": 4.24,
+      "lc_s25": 6.02,
+      "fine_s1_5": 1.309,
+      "sobel_mean": 6.8
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-28.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      43.32,
+      50.13,
+      61.27,
+      73.41,
+      77.7,
+      81.97,
+      86.83
+     ],
+     "white_Lab": [
+      76.65,
+      -0.01,
+      4.48
+     ],
+     "contrast": {
+      "global_95_5": 31.84,
+      "L_std": 10.68,
+      "mid_slope_75_25": 16.44,
+      "black_share_L15": 0.017,
+      "white_clip_L95": 0.033
+     },
+     "color": {
+      "chroma_mean": 8.79,
+      "chroma_p90": 20.3,
+      "warm_40_90": 14.71,
+      "green_100_160": 6.9,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.01,
+       4.48
+      ],
+      "chroma_bright_L80": 2.31,
+      "chroma_mid_L40_70": 17.28,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.1,
+      "lc_s10": 3.14,
+      "lc_s25": 4.27,
+      "fine_s1_5": 1.123,
+      "sobel_mean": 5.54
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-32.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      38.84,
+      51.2,
+      69.07,
+      75.46,
+      79.6,
+      85.31,
+      89.0
+     ],
+     "white_Lab": [
+      78.24,
+      0.07,
+      4.62
+     ],
+     "contrast": {
+      "global_95_5": 34.11,
+      "L_std": 11.03,
+      "mid_slope_75_25": 10.52,
+      "black_share_L15": 0.031,
+      "white_clip_L95": 0.024
+     },
+     "color": {
+      "chroma_mean": 7.15,
+      "chroma_p90": 15.03,
+      "warm_40_90": 12.1,
+      "green_100_160": 7.56,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.07,
+       4.62
+      ],
+      "chroma_bright_L80": 2.3,
+      "chroma_mid_L40_70": 13.87,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.13,
+      "lc_s10": 4.4,
+      "lc_s25": 5.68,
+      "fine_s1_5": 1.653,
+      "sobel_mean": 7.11
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-36.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1018,
+      680
+     ],
+     "L_pct": [
+      55.4,
+      64.61,
+      73.19,
+      75.46,
+      77.13,
+      80.44,
+      85.1
+     ],
+     "white_Lab": [
+      75.93,
+      0.24,
+      2.99
+     ],
+     "contrast": {
+      "global_95_5": 15.83,
+      "L_std": 5.24,
+      "mid_slope_75_25": 3.94,
+      "black_share_L15": 0.003,
+      "white_clip_L95": 0.101
+     },
+     "color": {
+      "chroma_mean": 3.86,
+      "chroma_p90": 7.03,
+      "warm_40_90": 8.38,
+      "green_100_160": 7.04,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.24,
+       2.99
+      ],
+      "chroma_bright_L80": 3.02,
+      "chroma_mid_L40_70": 6.92,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 1.47,
+      "lc_s10": 2.2,
+      "lc_s25": 2.99,
+      "fine_s1_5": 0.797,
+      "sobel_mean": 3.38
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-40.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      61.85,
+      67.6,
+      77.32,
+      85.9,
+      87.37,
+      90.22,
+      91.97
+     ],
+     "white_Lab": [
+      84.21,
+      0.06,
+      5.65
+     ],
+     "contrast": {
+      "global_95_5": 22.63,
+      "L_std": 7.6,
+      "mid_slope_75_25": 10.05,
+      "black_share_L15": 0.019,
+      "white_clip_L95": 0.043
+     },
+     "color": {
+      "chroma_mean": 6.02,
+      "chroma_p90": 8.14,
+      "warm_40_90": 7.3,
+      "green_100_160": 6.72,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.06,
+       5.65
+      ],
+      "chroma_bright_L80": 5.58,
+      "chroma_mid_L40_70": 8.02,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.11,
+      "lc_s10": 2.64,
+      "lc_s25": 3.25,
+      "fine_s1_5": 1.494,
+      "sobel_mean": 6.23
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-44.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      1.65,
+      13.05,
+      37.51,
+      65.5,
+      88.97,
+      92.31,
+      93.95
+     ],
+     "white_Lab": [
+      89.12,
+      0.08,
+      2.17
+     ],
+     "contrast": {
+      "global_95_5": 79.26,
+      "L_std": 27.22,
+      "mid_slope_75_25": 51.46,
+      "black_share_L15": 5.82,
+      "white_clip_L95": 0.312
+     },
+     "color": {
+      "chroma_mean": 10.01,
+      "chroma_p90": 34.71,
+      "warm_40_90": 20.85,
+      "green_100_160": 19.49,
+      "blue_220_290": 31.46,
+      "red_330_30": 16.51,
+      "white_tint_ab": [
+       0.08,
+       2.17
+      ],
+      "chroma_bright_L80": 2.59,
+      "chroma_mid_L40_70": 19.67,
+      "sky_Lab": [
+       69.56,
+       -4.99,
+       -33.85
+      ],
+      "lawn_Lab": [
+       34.49,
+       -10.63,
+       20.61
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.65,
+      "lc_s10": 10.58,
+      "lc_s25": 13.8,
+      "fine_s1_5": 4.216,
+      "sobel_mean": 22.6
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-5.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      0.55,
+      2.53,
+      23.3,
+      50.02,
+      71.96,
+      88.55,
+      93.32
+     ],
+     "white_Lab": [
+      85.47,
+      -0.69,
+      -0.23
+     ],
+     "contrast": {
+      "global_95_5": 86.02,
+      "L_std": 27.53,
+      "mid_slope_75_25": 48.66,
+      "black_share_L15": 16.469,
+      "white_clip_L95": 0.42
+     },
+     "color": {
+      "chroma_mean": 11.1,
+      "chroma_p90": 25.25,
+      "warm_40_90": 12.94,
+      "green_100_160": 15.04,
+      "blue_220_290": 20.22,
+      "red_330_30": 11.03,
+      "white_tint_ab": [
+       -0.69,
+       -0.23
+      ],
+      "chroma_bright_L80": 13.89,
+      "chroma_mid_L40_70": 9.46,
+      "sky_Lab": [
+       77.16,
+       -5.75,
+       -21.94
+      ],
+      "lawn_Lab": [
+       48.51,
+       -9.52,
+       19.65
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.8,
+      "lc_s10": 11.44,
+      "lc_s25": 14.82,
+      "fine_s1_5": 5.542,
+      "sobel_mean": 35.21
+     }
+    },
+    {
+     "file": "2854_Instone_Ct-HsHProd-9.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      0.23,
+      3.66,
+      27.27,
+      40.3,
+      58.18,
+      87.12,
+      95.04
+     ],
+     "white_Lab": [
+      82.81,
+      0.04,
+      1.95
+     ],
+     "contrast": {
+      "global_95_5": 83.45,
+      "L_std": 23.91,
+      "mid_slope_75_25": 30.91,
+      "black_share_L15": 12.518,
+      "white_clip_L95": 1.013
+     },
+     "color": {
+      "chroma_mean": 10.97,
+      "chroma_p90": 23.27,
+      "warm_40_90": 11.47,
+      "green_100_160": 16.14,
+      "blue_220_290": 17.79,
+      "red_330_30": 9.83,
+      "white_tint_ab": [
+       0.04,
+       1.95
+      ],
+      "chroma_bright_L80": 15.0,
+      "chroma_mid_L40_70": 10.83,
+      "sky_Lab": [
+       76.98,
+       -7.34,
+       -26.21
+      ],
+      "lawn_Lab": [
+       42.99,
+       -7.63,
+       20.89
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.97,
+      "lc_s10": 13.9,
+      "lc_s25": 17.09,
+      "fine_s1_5": 5.449,
+      "sobel_mean": 39.7
+     }
+    }
+   ]
+  },
+  "6442 Bellingham Ave": {
+   "client": "Ashot Grigoryan",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-1-Sky.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      1.93,
+      7.98,
+      44.25,
+      72.07,
+      82.46,
+      90.78,
+      97.02
+     ],
+     "white_Lab": [
+      86.13,
+      -0.05,
+      2.72
+     ],
+     "contrast": {
+      "global_95_5": 82.79,
+      "L_std": 26.19,
+      "mid_slope_75_25": 38.21,
+      "black_share_L15": 8.691,
+      "white_clip_L95": 1.162
+     },
+     "color": {
+      "chroma_mean": 15.26,
+      "chroma_p90": 38.56,
+      "warm_40_90": 16.38,
+      "green_100_160": 9.31,
+      "blue_220_290": 27.66,
+      "red_330_30": 32.67,
+      "white_tint_ab": [
+       -0.05,
+       2.72
+      ],
+      "chroma_bright_L80": 8.24,
+      "chroma_mid_L40_70": 16.26,
+      "sky_Lab": [
+       75.8,
+       -2.6,
+       -30.26
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.74,
+      "lc_s10": 9.34,
+      "lc_s25": 12.43,
+      "fine_s1_5": 4.014,
+      "sobel_mean": 17.22
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-10-Sky.JPG",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      0.81,
+      3.55,
+      21.47,
+      42.82,
+      76.78,
+      92.86,
+      97.25
+     ],
+     "white_Lab": [
+      85.63,
+      -1.43,
+      0.26
+     ],
+     "contrast": {
+      "global_95_5": 89.31,
+      "L_std": 29.1,
+      "mid_slope_75_25": 55.32,
+      "black_share_L15": 18.441,
+      "white_clip_L95": 2.871
+     },
+     "color": {
+      "chroma_mean": 9.62,
+      "chroma_p90": 22.46,
+      "warm_40_90": 21.52,
+      "green_100_160": 14.06,
+      "blue_220_290": 14.84,
+      "red_330_30": 18.66,
+      "white_tint_ab": [
+       -1.43,
+       0.26
+      ],
+      "chroma_bright_L80": 5.96,
+      "chroma_mid_L40_70": 10.85,
+      "sky_Lab": [
+       72.06,
+       -5.4,
+       -20.14
+      ],
+      "lawn_Lab": [
+       40.45,
+       -10.08,
+       20.5
+      ]
+     },
+     "clarity": {
+      "lc_s4": 12.54,
+      "lc_s10": 16.75,
+      "lc_s25": 19.91,
+      "fine_s1_5": 7.671,
+      "sobel_mean": 44.09
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-15.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      2.22,
+      5.99,
+      33.37,
+      60.89,
+      77.23,
+      83.28,
+      89.93
+     ],
+     "white_Lab": [
+      81.59,
+      -1.33,
+      1.87
+     ],
+     "contrast": {
+      "global_95_5": 77.29,
+      "L_std": 26.25,
+      "mid_slope_75_25": 43.87,
+      "black_share_L15": 12.616,
+      "white_clip_L95": 0.042
+     },
+     "color": {
+      "chroma_mean": 17.36,
+      "chroma_p90": 37.48,
+      "warm_40_90": 20.61,
+      "green_100_160": 11.72,
+      "blue_220_290": 24.86,
+      "red_330_30": 16.75,
+      "white_tint_ab": [
+       -1.33,
+       1.87
+      ],
+      "chroma_bright_L80": 16.2,
+      "chroma_mid_L40_70": 12.12,
+      "sky_Lab": [
+       75.16,
+       -0.31,
+       -32.79
+      ],
+      "lawn_Lab": [
+       50.08,
+       -8.56,
+       20.66
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.82,
+      "lc_s10": 10.76,
+      "lc_s25": 14.18,
+      "fine_s1_5": 4.703,
+      "sobel_mean": 21.13
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-19.JPG",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      2.03,
+      7.37,
+      32.4,
+      58.64,
+      74.69,
+      88.05,
+      94.75
+     ],
+     "white_Lab": [
+      82.67,
+      -0.66,
+      1.16
+     ],
+     "contrast": {
+      "global_95_5": 80.68,
+      "L_std": 25.25,
+      "mid_slope_75_25": 42.29,
+      "black_share_L15": 8.213,
+      "white_clip_L95": 0.911
+     },
+     "color": {
+      "chroma_mean": 13.42,
+      "chroma_p90": 36.38,
+      "warm_40_90": 13.96,
+      "green_100_160": 17.32,
+      "blue_220_290": 26.86,
+      "red_330_30": 24.98,
+      "white_tint_ab": [
+       -0.66,
+       1.16
+      ],
+      "chroma_bright_L80": 6.96,
+      "chroma_mid_L40_70": 20.05,
+      "sky_Lab": [
+       69.0,
+       -10.46,
+       -29.52
+      ],
+      "lawn_Lab": [
+       38.35,
+       -8.21,
+       23.58
+      ]
+     },
+     "clarity": {
+      "lc_s4": 12.02,
+      "lc_s10": 15.51,
+      "lc_s25": 18.28,
+      "fine_s1_5": 7.783,
+      "sobel_mean": 43.48
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-26.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      0.29,
+      4.3,
+      36.47,
+      60.29,
+      75.07,
+      88.34,
+      99.66
+     ],
+     "white_Lab": [
+      80.44,
+      0.15,
+      -1.01
+     ],
+     "contrast": {
+      "global_95_5": 84.04,
+      "L_std": 26.27,
+      "mid_slope_75_25": 38.6,
+      "black_share_L15": 12.588,
+      "white_clip_L95": 2.009
+     },
+     "color": {
+      "chroma_mean": 3.93,
+      "chroma_p90": 7.58,
+      "warm_40_90": 18.63,
+      "green_100_160": 12.12,
+      "blue_220_290": 9.63,
+      "red_330_30": 17.91,
+      "white_tint_ab": [
+       0.15,
+       -1.01
+      ],
+      "chroma_bright_L80": 2.57,
+      "chroma_mid_L40_70": 5.75,
+      "sky_Lab": [
+       59.6,
+       5.58,
+       -25.97
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 8.04,
+      "lc_s10": 11.7,
+      "lc_s25": 15.82,
+      "fine_s1_5": 4.776,
+      "sobel_mean": 22.49
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-34.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      0.0,
+      5.1,
+      30.11,
+      50.76,
+      69.21,
+      81.27,
+      87.56
+     ],
+     "white_Lab": [
+      76.74,
+      0.34,
+      -1.63
+     ],
+     "contrast": {
+      "global_95_5": 76.17,
+      "L_std": 23.51,
+      "mid_slope_75_25": 39.09,
+      "black_share_L15": 11.072,
+      "white_clip_L95": 0.093
+     },
+     "color": {
+      "chroma_mean": 2.94,
+      "chroma_p90": 6.03,
+      "warm_40_90": 9.22,
+      "green_100_160": 11.24,
+      "blue_220_290": 11.4,
+      "red_330_30": 15.02,
+      "white_tint_ab": [
+       0.34,
+       -1.63
+      ],
+      "chroma_bright_L80": 3.59,
+      "chroma_mid_L40_70": 2.67,
+      "sky_Lab": [
+       61.17,
+       3.33,
+       -18.55
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.48,
+      "lc_s10": 9.33,
+      "lc_s25": 12.44,
+      "fine_s1_5": 3.848,
+      "sobel_mean": 17.47
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-42.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      0.21,
+      3.0,
+      29.26,
+      55.83,
+      68.81,
+      76.75,
+      85.13
+     ],
+     "white_Lab": [
+      74.85,
+      0.11,
+      -0.76
+     ],
+     "contrast": {
+      "global_95_5": 73.74,
+      "L_std": 24.26,
+      "mid_slope_75_25": 39.55,
+      "black_share_L15": 14.9,
+      "white_clip_L95": 0.357
+     },
+     "color": {
+      "chroma_mean": 5.1,
+      "chroma_p90": 12.78,
+      "warm_40_90": 14.7,
+      "green_100_160": 9.6,
+      "blue_220_290": 9.89,
+      "red_330_30": 11.92,
+      "white_tint_ab": [
+       0.11,
+       -0.76
+      ],
+      "chroma_bright_L80": 3.79,
+      "chroma_mid_L40_70": 6.56,
+      "sky_Lab": [
+       67.02,
+       0.68,
+       -17.07
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.18,
+      "lc_s10": 10.34,
+      "lc_s25": 14.27,
+      "fine_s1_5": 4.253,
+      "sobel_mean": 21.23
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-5-Sky.JPG",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      3.02,
+      7.55,
+      26.04,
+      45.86,
+      75.41,
+      85.31,
+      95.34
+     ],
+     "white_Lab": [
+      83.31,
+      -1.09,
+      1.41
+     ],
+     "contrast": {
+      "global_95_5": 77.76,
+      "L_std": 26.4,
+      "mid_slope_75_25": 49.37,
+      "black_share_L15": 12.185,
+      "white_clip_L95": 1.181
+     },
+     "color": {
+      "chroma_mean": 12.3,
+      "chroma_p90": 26.94,
+      "warm_40_90": 15.74,
+      "green_100_160": 14.8,
+      "blue_220_290": 16.91,
+      "red_330_30": 15.18,
+      "white_tint_ab": [
+       -1.09,
+       1.41
+      ],
+      "chroma_bright_L80": 9.07,
+      "chroma_mid_L40_70": 11.48,
+      "sky_Lab": [
+       72.7,
+       -4.74,
+       -23.22
+      ],
+      "lawn_Lab": [
+       39.76,
+       -10.63,
+       19.68
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.43,
+      "lc_s10": 14.8,
+      "lc_s25": 17.55,
+      "fine_s1_5": 7.204,
+      "sobel_mean": 41.38
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-50.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      1.06,
+      4.66,
+      29.77,
+      51.78,
+      68.81,
+      76.72,
+      100.0
+     ],
+     "white_Lab": [
+      75.57,
+      0.14,
+      -0.65
+     ],
+     "contrast": {
+      "global_95_5": 72.06,
+      "L_std": 23.62,
+      "mid_slope_75_25": 39.04,
+      "black_share_L15": 12.509,
+      "white_clip_L95": 1.321
+     },
+     "color": {
+      "chroma_mean": 6.3,
+      "chroma_p90": 15.7,
+      "warm_40_90": 14.54,
+      "green_100_160": 8.48,
+      "blue_220_290": 10.84,
+      "red_330_30": 15.32,
+      "white_tint_ab": [
+       0.14,
+       -0.65
+      ],
+      "chroma_bright_L80": 2.99,
+      "chroma_mid_L40_70": 8.09,
+      "sky_Lab": [
+       58.03,
+       -1.5,
+       -15.8
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.46,
+      "lc_s10": 10.33,
+      "lc_s25": 13.56,
+      "fine_s1_5": 4.503,
+      "sobel_mean": 22.03
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-59.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      1.23,
+      21.58,
+      55.79,
+      69.06,
+      71.86,
+      81.99,
+      92.64
+     ],
+     "white_Lab": [
+      75.0,
+      0.15,
+      1.68
+     ],
+     "contrast": {
+      "global_95_5": 60.42,
+      "L_std": 19.12,
+      "mid_slope_75_25": 16.07,
+      "black_share_L15": 3.103,
+      "white_clip_L95": 0.453
+     },
+     "color": {
+      "chroma_mean": 4.49,
+      "chroma_p90": 8.53,
+      "warm_40_90": 8.47,
+      "green_100_160": 9.09,
+      "blue_220_290": 12.65,
+      "red_330_30": 30.26,
+      "white_tint_ab": [
+       0.15,
+       1.68
+      ],
+      "chroma_bright_L80": 4.96,
+      "chroma_mid_L40_70": 4.68,
+      "sky_Lab": [
+       67.12,
+       -2.22,
+       -19.16
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.22,
+      "lc_s10": 8.61,
+      "lc_s25": 11.07,
+      "fine_s1_5": 3.762,
+      "sobel_mean": 15.52
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-67.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      0.94,
+      10.44,
+      47.91,
+      65.08,
+      68.62,
+      79.08,
+      84.83
+     ],
+     "white_Lab": [
+      76.11,
+      0.03,
+      1.69
+     ],
+     "contrast": {
+      "global_95_5": 68.63,
+      "L_std": 19.94,
+      "mid_slope_75_25": 20.7,
+      "black_share_L15": 6.553,
+      "white_clip_L95": 0.574
+     },
+     "color": {
+      "chroma_mean": 6.82,
+      "chroma_p90": 15.41,
+      "warm_40_90": 13.22,
+      "green_100_160": 10.78,
+      "blue_220_290": 9.87,
+      "red_330_30": 31.96,
+      "white_tint_ab": [
+       0.03,
+       1.69
+      ],
+      "chroma_bright_L80": 3.07,
+      "chroma_mid_L40_70": 6.59,
+      "sky_Lab": [
+       54.84,
+       -0.73,
+       -30.29
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.16,
+      "lc_s10": 9.93,
+      "lc_s25": 12.88,
+      "fine_s1_5": 4.488,
+      "sobel_mean": 19.59
+     }
+    },
+    {
+     "file": "6442_Bellingham_Ave__-__HsHProd-72.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      2.8,
+      7.76,
+      33.25,
+      54.77,
+      62.91,
+      89.47,
+      94.9
+     ],
+     "white_Lab": [
+      77.79,
+      -2.19,
+      3.04
+     ],
+     "contrast": {
+      "global_95_5": 81.71,
+      "L_std": 22.84,
+      "mid_slope_75_25": 29.66,
+      "black_share_L15": 10.736,
+      "white_clip_L95": 0.952
+     },
+     "color": {
+      "chroma_mean": 13.37,
+      "chroma_p90": 30.01,
+      "warm_40_90": 17.67,
+      "green_100_160": 16.43,
+      "blue_220_290": 14.78,
+      "red_330_30": 13.21,
+      "white_tint_ab": [
+       -2.19,
+       3.04
+      ],
+      "chroma_bright_L80": 20.36,
+      "chroma_mid_L40_70": 17.17,
+      "sky_Lab": [
+       61.53,
+       -5.87,
+       -22.83
+      ],
+      "lawn_Lab": [
+       54.71,
+       -4.58,
+       17.39
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.17,
+      "lc_s10": 9.69,
+      "lc_s25": 14.1,
+      "fine_s1_5": 3.531,
+      "sobel_mean": 19.05
+     }
+    }
+   ]
+  },
+  "5800 Kanan Rd unit #278": {
+   "client": "Trisha Perez",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-1-.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.51,
+      18.77,
+      56.6,
+      74.45,
+      79.1,
+      84.98,
+      91.25
+     ],
+     "white_Lab": [
+      78.64,
+      0.4,
+      0.26
+     ],
+     "contrast": {
+      "global_95_5": 66.21,
+      "L_std": 20.33,
+      "mid_slope_75_25": 22.49,
+      "black_share_L15": 3.891,
+      "white_clip_L95": 0.217
+     },
+     "color": {
+      "chroma_mean": 8.02,
+      "chroma_p90": 21.63,
+      "warm_40_90": 17.18,
+      "green_100_160": 22.79,
+      "blue_220_290": 14.45,
+      "red_330_30": 17.29,
+      "white_tint_ab": [
+       0.4,
+       0.26
+      ],
+      "chroma_bright_L80": 3.93,
+      "chroma_mid_L40_70": 14.99,
+      "sky_Lab": [
+       71.35,
+       1.28,
+       -16.97
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.52,
+      "lc_s10": 10.17,
+      "lc_s25": 13.18,
+      "fine_s1_5": 4.585,
+      "sobel_mean": 22.42
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-10.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      13.45,
+      38.78,
+      68.62,
+      76.59,
+      84.01,
+      89.43,
+      95.91
+     ],
+     "white_Lab": [
+      83.12,
+      0.78,
+      1.84
+     ],
+     "contrast": {
+      "global_95_5": 50.66,
+      "L_std": 15.93,
+      "mid_slope_75_25": 15.4,
+      "black_share_L15": 1.052,
+      "white_clip_L95": 1.358
+     },
+     "color": {
+      "chroma_mean": 9.43,
+      "chroma_p90": 21.16,
+      "warm_40_90": 17.61,
+      "green_100_160": 23.41,
+      "blue_220_290": 21.22,
+      "red_330_30": 27.8,
+      "white_tint_ab": [
+       0.78,
+       1.84
+      ],
+      "chroma_bright_L80": 1.92,
+      "chroma_mid_L40_70": 18.45,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.79,
+      "lc_s10": 5.85,
+      "lc_s25": 8.34,
+      "fine_s1_5": 2.011,
+      "sobel_mean": 7.94
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-14.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      6.99,
+      34.41,
+      59.0,
+      75.09,
+      80.57,
+      87.57,
+      89.4
+     ],
+     "white_Lab": [
+      81.23,
+      0.41,
+      1.75
+     ],
+     "contrast": {
+      "global_95_5": 53.16,
+      "L_std": 17.58,
+      "mid_slope_75_25": 21.58,
+      "black_share_L15": 1.779,
+      "white_clip_L95": 0.048
+     },
+     "color": {
+      "chroma_mean": 13.08,
+      "chroma_p90": 31.21,
+      "warm_40_90": 24.76,
+      "green_100_160": 22.37,
+      "blue_220_290": 14.62,
+      "red_330_30": 14.69,
+      "white_tint_ab": [
+       0.41,
+       1.75
+      ],
+      "chroma_bright_L80": 3.49,
+      "chroma_mid_L40_70": 25.46,
+      "sky_Lab": [
+       60.62,
+       -7.12,
+       -15.34
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.62,
+      "lc_s10": 7.1,
+      "lc_s25": 10.05,
+      "fine_s1_5": 2.369,
+      "sobel_mean": 10.3
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-18.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1019,
+      680
+     ],
+     "L_pct": [
+      0.08,
+      2.92,
+      41.68,
+      67.72,
+      79.17,
+      86.45,
+      90.97
+     ],
+     "white_Lab": [
+      80.88,
+      1.44,
+      1.89
+     ],
+     "contrast": {
+      "global_95_5": 83.53,
+      "L_std": 27.21,
+      "mid_slope_75_25": 37.49,
+      "black_share_L15": 13.432,
+      "white_clip_L95": 0.336
+     },
+     "color": {
+      "chroma_mean": 12.66,
+      "chroma_p90": 28.79,
+      "warm_40_90": 18.85,
+      "green_100_160": 24.0,
+      "blue_220_290": 9.88,
+      "red_330_30": 21.69,
+      "white_tint_ab": [
+       1.44,
+       1.89
+      ],
+      "chroma_bright_L80": 3.8,
+      "chroma_mid_L40_70": 21.08,
+      "sky_Lab": [
+       63.49,
+       2.46,
+       -15.79
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.72,
+      "lc_s10": 10.36,
+      "lc_s25": 14.25,
+      "fine_s1_5": 3.363,
+      "sobel_mean": 17.07
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-23.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      12.5,
+      50.31,
+      79.04,
+      83.01,
+      85.46,
+      88.24,
+      92.07
+     ],
+     "white_Lab": [
+      83.07,
+      0.1,
+      -0.39
+     ],
+     "contrast": {
+      "global_95_5": 37.94,
+      "L_std": 13.56,
+      "mid_slope_75_25": 6.42,
+      "black_share_L15": 1.113,
+      "white_clip_L95": 0.441
+     },
+     "color": {
+      "chroma_mean": 3.23,
+      "chroma_p90": 7.08,
+      "warm_40_90": 9.44,
+      "green_100_160": 6.84,
+      "blue_220_290": 7.44,
+      "red_330_30": 12.03,
+      "white_tint_ab": [
+       0.1,
+       -0.39
+      ],
+      "chroma_bright_L80": 2.51,
+      "chroma_mid_L40_70": 7.51,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.04,
+      "lc_s10": 8.26,
+      "lc_s25": 9.69,
+      "fine_s1_5": 3.468,
+      "sobel_mean": 14.64
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-27.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      7.32,
+      32.42,
+      59.78,
+      75.61,
+      78.83,
+      81.43,
+      84.95
+     ],
+     "white_Lab": [
+      77.78,
+      1.74,
+      3.7
+     ],
+     "contrast": {
+      "global_95_5": 49.01,
+      "L_std": 16.35,
+      "mid_slope_75_25": 19.04,
+      "black_share_L15": 1.7,
+      "white_clip_L95": 0.01
+     },
+     "color": {
+      "chroma_mean": 6.24,
+      "chroma_p90": 9.2,
+      "warm_40_90": 11.59,
+      "green_100_160": 15.14,
+      "blue_220_290": 10.61,
+      "red_330_30": 14.0,
+      "white_tint_ab": [
+       1.74,
+       3.7
+      ],
+      "chroma_bright_L80": 4.12,
+      "chroma_mid_L40_70": 6.43,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.56,
+      "lc_s10": 6.74,
+      "lc_s25": 9.31,
+      "fine_s1_5": 2.34,
+      "sobel_mean": 9.24
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-3-.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      1.21,
+      13.78,
+      49.57,
+      71.59,
+      78.86,
+      83.82,
+      90.81
+     ],
+     "white_Lab": [
+      78.54,
+      0.45,
+      -0.35
+     ],
+     "contrast": {
+      "global_95_5": 70.04,
+      "L_std": 22.32,
+      "mid_slope_75_25": 29.3,
+      "black_share_L15": 5.383,
+      "white_clip_L95": 0.281
+     },
+     "color": {
+      "chroma_mean": 9.15,
+      "chroma_p90": 21.41,
+      "warm_40_90": 14.42,
+      "green_100_160": 31.2,
+      "blue_220_290": 15.01,
+      "red_330_30": 19.21,
+      "white_tint_ab": [
+       0.45,
+       -0.35
+      ],
+      "chroma_bright_L80": 4.75,
+      "chroma_mid_L40_70": 15.9,
+      "sky_Lab": [
+       74.32,
+       0.09,
+       -17.24
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.79,
+      "lc_s10": 10.61,
+      "lc_s25": 13.75,
+      "fine_s1_5": 4.649,
+      "sobel_mean": 23.35
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-31.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      30.29,
+      37.25,
+      54.46,
+      71.77,
+      82.46,
+      88.57,
+      97.71
+     ],
+     "white_Lab": [
+      83.38,
+      0.64,
+      -0.0
+     ],
+     "contrast": {
+      "global_95_5": 51.32,
+      "L_std": 17.12,
+      "mid_slope_75_25": 28.0,
+      "black_share_L15": 0.042,
+      "white_clip_L95": 1.291
+     },
+     "color": {
+      "chroma_mean": 22.01,
+      "chroma_p90": 48.55,
+      "warm_40_90": 39.72,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.64,
+       -0.0
+      ],
+      "chroma_bright_L80": 1.3,
+      "chroma_mid_L40_70": 41.33,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.7,
+      "lc_s10": 5.1,
+      "lc_s25": 7.08,
+      "fine_s1_5": 2.163,
+      "sobel_mean": 14.17
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-35.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      62.5,
+      72.11,
+      78.66,
+      82.29,
+      89.75,
+      98.25,
+      99.68
+     ],
+     "white_Lab": [
+      82.34,
+      0.81,
+      2.11
+     ],
+     "contrast": {
+      "global_95_5": 26.14,
+      "L_std": 8.98,
+      "mid_slope_75_25": 11.1,
+      "black_share_L15": 0.084,
+      "white_clip_L95": 13.403
+     },
+     "color": {
+      "chroma_mean": 4.78,
+      "chroma_p90": 14.52,
+      "warm_40_90": 12.36,
+      "green_100_160": 12.78,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.81,
+       2.11
+      ],
+      "chroma_bright_L80": 5.74,
+      "chroma_mid_L40_70": 11.98,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.65,
+      "lc_s10": 4.06,
+      "lc_s25": 5.39,
+      "fine_s1_5": 1.367,
+      "sobel_mean": 5.14
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-39.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1020,
+      680
+     ],
+     "L_pct": [
+      3.34,
+      21.12,
+      43.98,
+      58.25,
+      73.03,
+      85.9,
+      91.72
+     ],
+     "white_Lab": [
+      81.15,
+      1.36,
+      4.75
+     ],
+     "contrast": {
+      "global_95_5": 64.78,
+      "L_std": 19.79,
+      "mid_slope_75_25": 29.05,
+      "black_share_L15": 3.224,
+      "white_clip_L95": 0.229
+     },
+     "color": {
+      "chroma_mean": 15.0,
+      "chroma_p90": 32.73,
+      "warm_40_90": 10.77,
+      "green_100_160": 21.13,
+      "blue_220_290": 25.24,
+      "red_330_30": 13.87,
+      "white_tint_ab": [
+       1.36,
+       4.75
+      ],
+      "chroma_bright_L80": 9.13,
+      "chroma_mid_L40_70": 16.48,
+      "sky_Lab": [
+       67.96,
+       -13.1,
+       -24.85
+      ],
+      "lawn_Lab": [
+       47.55,
+       -9.08,
+       21.06
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.49,
+      "lc_s10": 9.89,
+      "lc_s25": 12.37,
+      "fine_s1_5": 4.543,
+      "sobel_mean": 29.11
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-43.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.88,
+      6.07,
+      28.54,
+      54.63,
+      69.8,
+      89.58,
+      96.23
+     ],
+     "white_Lab": [
+      86.98,
+      -0.16,
+      2.49
+     ],
+     "contrast": {
+      "global_95_5": 83.51,
+      "L_std": 25.67,
+      "mid_slope_75_25": 41.26,
+      "black_share_L15": 13.024,
+      "white_clip_L95": 1.633
+     },
+     "color": {
+      "chroma_mean": 17.74,
+      "chroma_p90": 39.89,
+      "warm_40_90": 16.8,
+      "green_100_160": 26.22,
+      "blue_220_290": 30.64,
+      "red_330_30": 10.77,
+      "white_tint_ab": [
+       -0.16,
+       2.49
+      ],
+      "chroma_bright_L80": 8.62,
+      "chroma_mid_L40_70": 23.22,
+      "sky_Lab": [
+       68.35,
+       -6.78,
+       -33.49
+      ],
+      "lawn_Lab": [
+       43.95,
+       -14.16,
+       31.72
+      ]
+     },
+     "clarity": {
+      "lc_s4": 12.1,
+      "lc_s10": 14.88,
+      "lc_s25": 17.79,
+      "fine_s1_5": 8.35,
+      "sobel_mean": 50.73
+     }
+    },
+    {
+     "file": "5800_Kanan_Rd_unit-HsHProd-6.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      1019,
+      680
+     ],
+     "L_pct": [
+      5.35,
+      24.24,
+      44.88,
+      56.21,
+      67.19,
+      83.24,
+      92.18
+     ],
+     "white_Lab": [
+      79.25,
+      -0.76,
+      0.76
+     ],
+     "contrast": {
+      "global_95_5": 59.0,
+      "L_std": 17.63,
+      "mid_slope_75_25": 22.31,
+      "black_share_L15": 2.56,
+      "white_clip_L95": 0.444
+     },
+     "color": {
+      "chroma_mean": 13.83,
+      "chroma_p90": 31.01,
+      "warm_40_90": 11.87,
+      "green_100_160": 23.18,
+      "blue_220_290": 20.6,
+      "red_330_30": 24.91,
+      "white_tint_ab": [
+       -0.76,
+       0.76
+      ],
+      "chroma_bright_L80": 14.78,
+      "chroma_mid_L40_70": 13.72,
+      "sky_Lab": [
+       76.77,
+       -6.74,
+       -25.64
+      ],
+      "lawn_Lab": [
+       50.22,
+       -13.76,
+       23.63
+      ]
+     },
+     "clarity": {
+      "lc_s4": 5.01,
+      "lc_s10": 7.46,
+      "lc_s25": 10.11,
+      "fine_s1_5": 2.65,
+      "sobel_mean": 15.36
+     }
+    }
+   ]
+  },
+  "5530 Spanish Oak Ln": {
+   "client": "Stephanie Vitacco",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-1.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      5272,
+      2962
+     ],
+     "L_pct": [
+      3.73,
+      8.33,
+      23.42,
+      49.35,
+      72.26,
+      87.62,
+      93.28
+     ],
+     "white_Lab": [
+      77.66,
+      -1.27,
+      -0.99
+     ],
+     "contrast": {
+      "global_95_5": 79.3,
+      "L_std": 26.9,
+      "mid_slope_75_25": 48.84,
+      "black_share_L15": 14.749,
+      "white_clip_L95": 0.498
+     },
+     "color": {
+      "chroma_mean": 13.21,
+      "chroma_p90": 34.39,
+      "warm_40_90": 12.79,
+      "green_100_160": 16.87,
+      "blue_220_290": 23.41,
+      "red_330_30": 11.21,
+      "white_tint_ab": [
+       -1.27,
+       -0.99
+      ],
+      "chroma_bright_L80": 19.91,
+      "chroma_mid_L40_70": 14.07,
+      "sky_Lab": [
+       77.5,
+       -12.85,
+       -27.08
+      ],
+      "lawn_Lab": [
+       44.19,
+       -11.46,
+       19.68
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.85,
+      "lc_s10": 14.12,
+      "lc_s25": 16.75,
+      "fine_s1_5": 8.771,
+      "sobel_mean": 42.1
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-12.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6003,
+      4003
+     ],
+     "L_pct": [
+      3.96,
+      18.56,
+      29.08,
+      71.4,
+      77.47,
+      81.51,
+      85.1
+     ],
+     "white_Lab": [
+      77.38,
+      0.26,
+      -0.04
+     ],
+     "contrast": {
+      "global_95_5": 62.95,
+      "L_std": 24.78,
+      "mid_slope_75_25": 48.38,
+      "black_share_L15": 3.519,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 5.09,
+      "chroma_p90": 9.02,
+      "warm_40_90": 11.02,
+      "green_100_160": 22.48,
+      "blue_220_290": 9.53,
+      "red_330_30": 38.06,
+      "white_tint_ab": [
+       0.26,
+       -0.04
+      ],
+      "chroma_bright_L80": 1.9,
+      "chroma_mid_L40_70": 11.61,
+      "sky_Lab": [
+       65.52,
+       -5.17,
+       -29.23
+      ],
+      "lawn_Lab": [
+       39.43,
+       -19.23,
+       24.42
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.05,
+      "lc_s10": 8.95,
+      "lc_s25": 12.73,
+      "fine_s1_5": 3.798,
+      "sobel_mean": 15.75
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-18.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6000,
+      4000
+     ],
+     "L_pct": [
+      0.82,
+      5.25,
+      27.47,
+      51.56,
+      72.16,
+      82.86,
+      93.6
+     ],
+     "white_Lab": [
+      78.27,
+      0.03,
+      -2.37
+     ],
+     "contrast": {
+      "global_95_5": 77.61,
+      "L_std": 25.31,
+      "mid_slope_75_25": 44.69,
+      "black_share_L15": 11.91,
+      "white_clip_L95": 0.212
+     },
+     "color": {
+      "chroma_mean": 8.06,
+      "chroma_p90": 17.16,
+      "warm_40_90": 12.07,
+      "green_100_160": 17.48,
+      "blue_220_290": 8.29,
+      "red_330_30": 8.53,
+      "white_tint_ab": [
+       0.03,
+       -2.37
+      ],
+      "chroma_bright_L80": 4.66,
+      "chroma_mid_L40_70": 9.75,
+      "sky_Lab": [
+       68.13,
+       -1.41,
+       -19.84
+      ],
+      "lawn_Lab": [
+       40.41,
+       -14.11,
+       17.44
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.96,
+      "lc_s10": 11.72,
+      "lc_s25": 15.01,
+      "fine_s1_5": 5.905,
+      "sobel_mean": 30.82
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-23.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6000,
+      4000
+     ],
+     "L_pct": [
+      28.75,
+      44.91,
+      64.7,
+      80.19,
+      82.89,
+      86.58,
+      92.03
+     ],
+     "white_Lab": [
+      81.89,
+      0.43,
+      1.29
+     ],
+     "contrast": {
+      "global_95_5": 41.67,
+      "L_std": 14.26,
+      "mid_slope_75_25": 18.19,
+      "black_share_L15": 0.097,
+      "white_clip_L95": 0.006
+     },
+     "color": {
+      "chroma_mean": 6.09,
+      "chroma_p90": 19.29,
+      "warm_40_90": 18.98,
+      "green_100_160": null,
+      "blue_220_290": 10.83,
+      "red_330_30": 9.23,
+      "white_tint_ab": [
+       0.43,
+       1.29
+      ],
+      "chroma_bright_L80": 2.09,
+      "chroma_mid_L40_70": 16.04,
+      "sky_Lab": [
+       74.95,
+       1.1,
+       -13.66
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.53,
+      "lc_s10": 3.49,
+      "lc_s25": 4.72,
+      "fine_s1_5": 1.658,
+      "sobel_mean": 4.73
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-29.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6000,
+      4000
+     ],
+     "L_pct": [
+      31.94,
+      49.18,
+      67.62,
+      78.81,
+      81.46,
+      85.25,
+      95.79
+     ],
+     "white_Lab": [
+      80.47,
+      0.63,
+      2.13
+     ],
+     "contrast": {
+      "global_95_5": 36.07,
+      "L_std": 13.34,
+      "mid_slope_75_25": 13.84,
+      "black_share_L15": 0.502,
+      "white_clip_L95": 1.167
+     },
+     "color": {
+      "chroma_mean": 9.29,
+      "chroma_p90": 32.6,
+      "warm_40_90": 29.47,
+      "green_100_160": null,
+      "blue_220_290": 8.26,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.63,
+       2.13
+      ],
+      "chroma_bright_L80": 2.56,
+      "chroma_mid_L40_70": 28.43,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.52,
+      "lc_s10": 5.35,
+      "lc_s25": 7.44,
+      "fine_s1_5": 2.073,
+      "sobel_mean": 6.14
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-34.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6000,
+      4000
+     ],
+     "L_pct": [
+      14.35,
+      29.05,
+      63.37,
+      70.98,
+      73.85,
+      77.91,
+      85.08
+     ],
+     "white_Lab": [
+      74.18,
+      0.17,
+      2.81
+     ],
+     "contrast": {
+      "global_95_5": 48.86,
+      "L_std": 14.7,
+      "mid_slope_75_25": 10.48,
+      "black_share_L15": 1.156,
+      "white_clip_L95": 0.025
+     },
+     "color": {
+      "chroma_mean": 7.22,
+      "chroma_p90": 22.87,
+      "warm_40_90": 19.72,
+      "green_100_160": 7.43,
+      "blue_220_290": 11.78,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.17,
+       2.81
+      ],
+      "chroma_bright_L80": 6.66,
+      "chroma_mid_L40_70": 9.84,
+      "sky_Lab": [
+       72.53,
+       -0.21,
+       -17.88
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.13,
+      "lc_s10": 5.7,
+      "lc_s25": 7.65,
+      "fine_s1_5": 2.641,
+      "sobel_mean": 9.6
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-40.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6004,
+      4003
+     ],
+     "L_pct": [
+      6.24,
+      23.33,
+      45.87,
+      63.27,
+      69.45,
+      75.83,
+      82.89
+     ],
+     "white_Lab": [
+      74.13,
+      -0.61,
+      -0.86
+     ],
+     "contrast": {
+      "global_95_5": 52.5,
+      "L_std": 17.6,
+      "mid_slope_75_25": 23.58,
+      "black_share_L15": 2.438,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 6.17,
+      "chroma_p90": 12.59,
+      "warm_40_90": 14.7,
+      "green_100_160": 7.12,
+      "blue_220_290": 15.15,
+      "red_330_30": 14.35,
+      "white_tint_ab": [
+       -0.61,
+       -0.86
+      ],
+      "chroma_bright_L80": 4.36,
+      "chroma_mid_L40_70": 6.4,
+      "sky_Lab": [
+       65.39,
+       -1.83,
+       -27.55
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.49,
+      "lc_s10": 7.6,
+      "lc_s25": 10.22,
+      "fine_s1_5": 3.509,
+      "sobel_mean": 16.26
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-45.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6006,
+      4008
+     ],
+     "L_pct": [
+      25.52,
+      35.82,
+      65.82,
+      74.35,
+      77.28,
+      81.28,
+      84.8
+     ],
+     "white_Lab": [
+      76.49,
+      0.28,
+      2.15
+     ],
+     "contrast": {
+      "global_95_5": 45.46,
+      "L_std": 14.69,
+      "mid_slope_75_25": 11.46,
+      "black_share_L15": 0.127,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 4.17,
+      "chroma_p90": 8.21,
+      "warm_40_90": 11.97,
+      "green_100_160": 8.58,
+      "blue_220_290": 21.39,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.28,
+       2.15
+      ],
+      "chroma_bright_L80": 1.85,
+      "chroma_mid_L40_70": 7.04,
+      "sky_Lab": [
+       69.88,
+       -13.1,
+       -25.87
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.37,
+      "lc_s10": 5.68,
+      "lc_s25": 7.26,
+      "fine_s1_5": 3.05,
+      "sobel_mean": 10.91
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-51.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      6011,
+      4009
+     ],
+     "L_pct": [
+      38.35,
+      54.88,
+      61.21,
+      70.7,
+      74.43,
+      83.05,
+      88.98
+     ],
+     "white_Lab": [
+      75.32,
+      0.47,
+      5.22
+     ],
+     "contrast": {
+      "global_95_5": 28.17,
+      "L_std": 9.51,
+      "mid_slope_75_25": 13.22,
+      "black_share_L15": 0.06,
+      "white_clip_L95": 0.112
+     },
+     "color": {
+      "chroma_mean": 7.2,
+      "chroma_p90": 12.09,
+      "warm_40_90": 8.32,
+      "green_100_160": 10.25,
+      "blue_220_290": 7.43,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.47,
+       5.22
+      ],
+      "chroma_bright_L80": 3.98,
+      "chroma_mid_L40_70": 8.82,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.11,
+      "lc_s10": 4.35,
+      "lc_s25": 5.54,
+      "fine_s1_5": 1.799,
+      "sobel_mean": 6.11
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-56.jpg",
+     "type": "interior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      6007,
+      4008
+     ],
+     "L_pct": [
+      39.54,
+      54.46,
+      73.22,
+      78.6,
+      82.05,
+      86.06,
+      88.61
+     ],
+     "white_Lab": [
+      80.69,
+      1.86,
+      6.16
+     ],
+     "contrast": {
+      "global_95_5": 31.6,
+      "L_std": 9.68,
+      "mid_slope_75_25": 8.83,
+      "black_share_L15": 0.003,
+      "white_clip_L95": 0.011
+     },
+     "color": {
+      "chroma_mean": 8.04,
+      "chroma_p90": 11.11,
+      "warm_40_90": 9.1,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       1.86,
+       6.16
+      ],
+      "chroma_bright_L80": 6.24,
+      "chroma_mid_L40_70": 11.08,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.0,
+      "lc_s10": 3.64,
+      "lc_s25": 4.57,
+      "fine_s1_5": 2.388,
+      "sobel_mean": 7.27
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-62.jpg",
+     "type": "exterior",
+     "camera": "Panasonic DC-S1",
+     "size": [
+      3000,
+      2000
+     ],
+     "L_pct": [
+      6.3,
+      20.54,
+      41.61,
+      54.79,
+      64.8,
+      76.34,
+      82.74
+     ],
+     "white_Lab": [
+      76.24,
+      2.68,
+      4.97
+     ],
+     "contrast": {
+      "global_95_5": 55.8,
+      "L_std": 17.05,
+      "mid_slope_75_25": 23.19,
+      "black_share_L15": 2.909,
+      "white_clip_L95": 0.189
+     },
+     "color": {
+      "chroma_mean": 12.68,
+      "chroma_p90": 29.08,
+      "warm_40_90": 11.08,
+      "green_100_160": 25.35,
+      "blue_220_290": 30.65,
+      "red_330_30": 9.13,
+      "white_tint_ab": [
+       2.68,
+       4.97
+      ],
+      "chroma_bright_L80": 14.79,
+      "chroma_mid_L40_70": 12.99,
+      "sky_Lab": [
+       68.63,
+       -3.81,
+       -32.78
+      ],
+      "lawn_Lab": [
+       46.63,
+       -18.06,
+       24.11
+      ]
+     },
+     "clarity": {
+      "lc_s4": 12.16,
+      "lc_s10": 13.71,
+      "lc_s25": 14.92,
+      "fine_s1_5": 9.717,
+      "sobel_mean": 55.91
+     }
+    },
+    {
+     "file": "5530_Spanish_Oak_Ln-_HsHProd-7.jpg",
+     "type": "drone",
+     "camera": "Hasselblad L2D-20c",
+     "size": [
+      5272,
+      2962
+     ],
+     "L_pct": [
+      5.07,
+      11.37,
+      28.22,
+      47.46,
+      70.23,
+      92.8,
+      98.75
+     ],
+     "white_Lab": [
+      88.7,
+      -0.69,
+      3.84
+     ],
+     "contrast": {
+      "global_95_5": 81.43,
+      "L_std": 25.76,
+      "mid_slope_75_25": 42.01,
+      "black_share_L15": 8.03,
+      "white_clip_L95": 2.953
+     },
+     "color": {
+      "chroma_mean": 15.76,
+      "chroma_p90": 31.73,
+      "warm_40_90": 20.91,
+      "green_100_160": 18.53,
+      "blue_220_290": 21.12,
+      "red_330_30": 12.15,
+      "white_tint_ab": [
+       -0.69,
+       3.84
+      ],
+      "chroma_bright_L80": 15.54,
+      "chroma_mid_L40_70": 21.89,
+      "sky_Lab": [
+       58.64,
+       -14.36,
+       -28.98
+      ],
+      "lawn_Lab": [
+       48.11,
+       -8.57,
+       21.87
+      ]
+     },
+     "clarity": {
+      "lc_s4": 12.09,
+      "lc_s10": 14.98,
+      "lc_s25": 17.57,
+      "fine_s1_5": 8.257,
+      "sobel_mean": 50.06
+     }
+    }
+   ]
+  },
+  "10501 Wilshire Blvd #917": {
+   "client": "Carmit Weissman",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-1.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      14.81,
+      32.62,
+      57.26,
+      71.35,
+      77.25,
+      83.73,
+      87.64
+     ],
+     "white_Lab": [
+      77.43,
+      0.15,
+      0.23
+     ],
+     "contrast": {
+      "global_95_5": 51.11,
+      "L_std": 16.43,
+      "mid_slope_75_25": 20.0,
+      "black_share_L15": 1.011,
+      "white_clip_L95": 0.001
+     },
+     "color": {
+      "chroma_mean": 4.67,
+      "chroma_p90": 11.91,
+      "warm_40_90": 11.32,
+      "green_100_160": 8.33,
+      "blue_220_290": 10.44,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.15,
+       0.23
+      ],
+      "chroma_bright_L80": 0.64,
+      "chroma_mid_L40_70": 8.08,
+      "sky_Lab": [
+       69.53,
+       -8.04,
+       -23.15
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.59,
+      "lc_s10": 5.68,
+      "lc_s25": 8.66,
+      "fine_s1_5": 1.853,
+      "sobel_mean": 8.45
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-11.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      3.53,
+      26.95,
+      57.59,
+      74.37,
+      80.53,
+      87.69,
+      93.73
+     ],
+     "white_Lab": [
+      80.23,
+      -0.22,
+      1.6
+     ],
+     "contrast": {
+      "global_95_5": 60.74,
+      "L_std": 19.39,
+      "mid_slope_75_25": 22.94,
+      "black_share_L15": 2.647,
+      "white_clip_L95": 0.4
+     },
+     "color": {
+      "chroma_mean": 4.1,
+      "chroma_p90": 8.94,
+      "warm_40_90": 9.74,
+      "green_100_160": 10.11,
+      "blue_220_290": 10.67,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.22,
+       1.6
+      ],
+      "chroma_bright_L80": 2.17,
+      "chroma_mid_L40_70": 6.42,
+      "sky_Lab": [
+       58.97,
+       1.67,
+       -15.11
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.67,
+      "lc_s10": 6.83,
+      "lc_s25": 9.67,
+      "fine_s1_5": 2.758,
+      "sobel_mean": 12.91
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-16.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      19.46,
+      28.37,
+      52.97,
+      77.78,
+      81.26,
+      88.48,
+      95.3
+     ],
+     "white_Lab": [
+      81.01,
+      -0.47,
+      2.36
+     ],
+     "contrast": {
+      "global_95_5": 60.11,
+      "L_std": 19.95,
+      "mid_slope_75_25": 28.29,
+      "black_share_L15": 0.294,
+      "white_clip_L95": 1.135
+     },
+     "color": {
+      "chroma_mean": 9.63,
+      "chroma_p90": 29.4,
+      "warm_40_90": 10.7,
+      "green_100_160": 10.76,
+      "blue_220_290": 24.92,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.47,
+       2.36
+      ],
+      "chroma_bright_L80": 10.03,
+      "chroma_mid_L40_70": 6.5,
+      "sky_Lab": [
+       80.29,
+       -5.72,
+       -27.43
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.01,
+      "lc_s10": 7.25,
+      "lc_s25": 10.25,
+      "fine_s1_5": 2.75,
+      "sobel_mean": 13.64
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-21.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      20.3,
+      41.61,
+      73.61,
+      79.02,
+      81.38,
+      86.38,
+      90.43
+     ],
+     "white_Lab": [
+      79.84,
+      -0.06,
+      0.72
+     ],
+     "contrast": {
+      "global_95_5": 44.76,
+      "L_std": 13.57,
+      "mid_slope_75_25": 7.78,
+      "black_share_L15": 0.741,
+      "white_clip_L95": 0.221
+     },
+     "color": {
+      "chroma_mean": 4.13,
+      "chroma_p90": 9.9,
+      "warm_40_90": 11.57,
+      "green_100_160": 12.51,
+      "blue_220_290": 18.37,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.06,
+       0.72
+      ],
+      "chroma_bright_L80": 3.24,
+      "chroma_mid_L40_70": 7.86,
+      "sky_Lab": [
+       79.85,
+       -7.74,
+       -23.93
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.35,
+      "lc_s10": 6.32,
+      "lc_s25": 8.64,
+      "fine_s1_5": 2.286,
+      "sobel_mean": 8.52
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-26.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      3.18,
+      11.81,
+      36.16,
+      59.28,
+      70.21,
+      85.18,
+      95.42
+     ],
+     "white_Lab": [
+      90.04,
+      -0.12,
+      2.86
+     ],
+     "contrast": {
+      "global_95_5": 73.37,
+      "L_std": 22.76,
+      "mid_slope_75_25": 34.05,
+      "black_share_L15": 6.761,
+      "white_clip_L95": 1.094
+     },
+     "color": {
+      "chroma_mean": 20.92,
+      "chroma_p90": 40.42,
+      "warm_40_90": 15.65,
+      "green_100_160": 17.68,
+      "blue_220_290": 30.67,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.12,
+       2.86
+      ],
+      "chroma_bright_L80": 16.29,
+      "chroma_mid_L40_70": 28.05,
+      "sky_Lab": [
+       70.01,
+       -5.99,
+       -31.74
+      ],
+      "lawn_Lab": [
+       44.83,
+       -9.03,
+       22.27
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.85,
+      "lc_s10": 9.25,
+      "lc_s25": 11.73,
+      "fine_s1_5": 4.025,
+      "sobel_mean": 22.39
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-30.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      31.48,
+      51.7,
+      70.16,
+      76.93,
+      80.15,
+      84.45,
+      100.0
+     ],
+     "white_Lab": [
+      78.77,
+      0.22,
+      0.93
+     ],
+     "contrast": {
+      "global_95_5": 32.75,
+      "L_std": 11.22,
+      "mid_slope_75_25": 9.99,
+      "black_share_L15": 0.221,
+      "white_clip_L95": 1.704
+     },
+     "color": {
+      "chroma_mean": 3.52,
+      "chroma_p90": 7.74,
+      "warm_40_90": 8.46,
+      "green_100_160": 7.29,
+      "blue_220_290": 10.0,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.22,
+       0.93
+      ],
+      "chroma_bright_L80": 1.18,
+      "chroma_mid_L40_70": 6.92,
+      "sky_Lab": [
+       52.28,
+       -0.54,
+       -15.32
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.97,
+      "lc_s10": 5.96,
+      "lc_s25": 7.88,
+      "fine_s1_5": 1.947,
+      "sobel_mean": 9.56
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-35.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      7.73,
+      21.8,
+      53.08,
+      60.51,
+      70.29,
+      87.82,
+      93.5
+     ],
+     "white_Lab": [
+      84.22,
+      0.17,
+      2.49
+     ],
+     "contrast": {
+      "global_95_5": 66.02,
+      "L_std": 17.7,
+      "mid_slope_75_25": 17.22,
+      "black_share_L15": 3.274,
+      "white_clip_L95": 0.565
+     },
+     "color": {
+      "chroma_mean": 17.53,
+      "chroma_p90": 38.76,
+      "warm_40_90": 10.5,
+      "green_100_160": 19.03,
+      "blue_220_290": 28.58,
+      "red_330_30": 8.79,
+      "white_tint_ab": [
+       0.17,
+       2.49
+      ],
+      "chroma_bright_L80": 10.69,
+      "chroma_mid_L40_70": 19.55,
+      "sky_Lab": [
+       63.58,
+       -5.74,
+       -30.38
+      ],
+      "lawn_Lab": [
+       46.08,
+       -10.94,
+       23.73
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.24,
+      "lc_s10": 10.27,
+      "lc_s25": 12.72,
+      "fine_s1_5": 3.858,
+      "sobel_mean": 19.32
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-40.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.31,
+      16.39,
+      47.06,
+      67.7,
+      77.61,
+      85.51,
+      90.81
+     ],
+     "white_Lab": [
+      78.76,
+      0.13,
+      0.25
+     ],
+     "contrast": {
+      "global_95_5": 69.12,
+      "L_std": 21.67,
+      "mid_slope_75_25": 30.55,
+      "black_share_L15": 4.463,
+      "white_clip_L95": 0.414
+     },
+     "color": {
+      "chroma_mean": 2.25,
+      "chroma_p90": 5.68,
+      "warm_40_90": 9.98,
+      "green_100_160": 16.21,
+      "blue_220_290": 12.74,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.13,
+       0.25
+      ],
+      "chroma_bright_L80": 0.5,
+      "chroma_mid_L40_70": 3.25,
+      "sky_Lab": [
+       62.26,
+       -2.89,
+       -25.0
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.38,
+      "lc_s10": 9.59,
+      "lc_s25": 13.23,
+      "fine_s1_5": 3.362,
+      "sobel_mean": 16.5
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-45.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.34,
+      11.79,
+      42.11,
+      71.42,
+      81.59,
+      88.34,
+      95.37
+     ],
+     "white_Lab": [
+      81.5,
+      0.01,
+      0.27
+     ],
+     "contrast": {
+      "global_95_5": 76.56,
+      "L_std": 24.57,
+      "mid_slope_75_25": 39.47,
+      "black_share_L15": 6.178,
+      "white_clip_L95": 1.103
+     },
+     "color": {
+      "chroma_mean": 3.13,
+      "chroma_p90": 5.62,
+      "warm_40_90": 16.83,
+      "green_100_160": 16.03,
+      "blue_220_290": 10.0,
+      "red_330_30": 30.92,
+      "white_tint_ab": [
+       0.01,
+       0.27
+      ],
+      "chroma_bright_L80": 0.87,
+      "chroma_mid_L40_70": 4.2,
+      "sky_Lab": [
+       60.89,
+       -3.41,
+       -14.68
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.12,
+      "lc_s10": 10.25,
+      "lc_s25": 13.9,
+      "fine_s1_5": 4.052,
+      "sobel_mean": 16.9
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-50.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      3.47,
+      12.99,
+      42.85,
+      63.95,
+      74.7,
+      80.51,
+      86.91
+     ],
+     "white_Lab": [
+      76.26,
+      -0.02,
+      0.5
+     ],
+     "contrast": {
+      "global_95_5": 67.51,
+      "L_std": 21.78,
+      "mid_slope_75_25": 31.85,
+      "black_share_L15": 6.162,
+      "white_clip_L95": 0.127
+     },
+     "color": {
+      "chroma_mean": 6.12,
+      "chroma_p90": 12.11,
+      "warm_40_90": 8.48,
+      "green_100_160": 8.61,
+      "blue_220_290": 12.13,
+      "red_330_30": 29.51,
+      "white_tint_ab": [
+       -0.02,
+       0.5
+      ],
+      "chroma_bright_L80": 1.42,
+      "chroma_mid_L40_70": 9.5,
+      "sky_Lab": [
+       62.92,
+       -0.24,
+       -16.89
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.29,
+      "lc_s10": 6.75,
+      "lc_s25": 9.94,
+      "fine_s1_5": 2.146,
+      "sobel_mean": 10.14
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-55.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.55,
+      6.07,
+      42.59,
+      67.88,
+      73.64,
+      85.01,
+      90.03
+     ],
+     "white_Lab": [
+      78.33,
+      -0.32,
+      -2.31
+     ],
+     "contrast": {
+      "global_95_5": 78.94,
+      "L_std": 24.18,
+      "mid_slope_75_25": 31.05,
+      "black_share_L15": 9.055,
+      "white_clip_L95": 0.182
+     },
+     "color": {
+      "chroma_mean": 5.38,
+      "chroma_p90": 13.75,
+      "warm_40_90": 8.63,
+      "green_100_160": 19.3,
+      "blue_220_290": 8.17,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.32,
+       -2.31
+      ],
+      "chroma_bright_L80": 3.45,
+      "chroma_mid_L40_70": 5.02,
+      "sky_Lab": [
+       76.46,
+       -3.83,
+       -14.98
+      ],
+      "lawn_Lab": [
+       40.69,
+       -15.31,
+       19.48
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.37,
+      "lc_s10": 11.46,
+      "lc_s25": 14.2,
+      "fine_s1_5": 5.031,
+      "sobel_mean": 25.73
+     }
+    },
+    {
+     "file": "10501_Wilshire_Blvd__917-HsHProd-6.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.53,
+      22.0,
+      60.08,
+      77.75,
+      82.6,
+      86.17,
+      88.31
+     ],
+     "white_Lab": [
+      81.03,
+      0.15,
+      1.03
+     ],
+     "contrast": {
+      "global_95_5": 64.17,
+      "L_std": 20.3,
+      "mid_slope_75_25": 22.53,
+      "black_share_L15": 3.514,
+      "white_clip_L95": 0.351
+     },
+     "color": {
+      "chroma_mean": 4.79,
+      "chroma_p90": 13.69,
+      "warm_40_90": 14.81,
+      "green_100_160": 11.88,
+      "blue_220_290": 10.88,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.15,
+       1.03
+      ],
+      "chroma_bright_L80": 1.83,
+      "chroma_mid_L40_70": 10.59,
+      "sky_Lab": [
+       57.65,
+       -2.41,
+       -16.01
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.06,
+      "lc_s10": 7.62,
+      "lc_s25": 10.65,
+      "fine_s1_5": 2.673,
+      "sobel_mean": 13.13
+     }
+    }
+   ]
+  },
+  "12035 Magnolia Blvd": {
+   "client": "APLA Group",
+   "analyzed": "2026-12-30",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      1.56,
+      16.38,
+      51.09,
+      59.56,
+      69.75,
+      85.47,
+      96.45
+     ],
+     "white_Lab": [
+      77.89,
+      0.33,
+      4.66
+     ],
+     "contrast": {
+      "global_95_5": 69.1,
+      "L_std": 19.09,
+      "mid_slope_75_25": 18.66,
+      "black_share_L15": 4.588,
+      "white_clip_L95": 1.702
+     },
+     "color": {
+      "chroma_mean": 19.74,
+      "chroma_p90": 36.92,
+      "warm_40_90": 9.21,
+      "green_100_160": 25.35,
+      "blue_220_290": 32.55,
+      "red_330_30": 22.46,
+      "white_tint_ab": [
+       0.33,
+       4.66
+      ],
+      "chroma_bright_L80": 8.2,
+      "chroma_mid_L40_70": 25.77,
+      "sky_Lab": [
+       59.98,
+       -4.29,
+       -33.56
+      ],
+      "lawn_Lab": [
+       38.84,
+       -11.6,
+       27.75
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.7,
+      "lc_s10": 9.63,
+      "lc_s25": 12.46,
+      "fine_s1_5": 3.659,
+      "sobel_mean": 18.49
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-12.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      1.9,
+      15.55,
+      36.83,
+      53.83,
+      67.45,
+      86.69,
+      97.38
+     ],
+     "white_Lab": [
+      82.24,
+      -0.15,
+      1.75
+     ],
+     "contrast": {
+      "global_95_5": 71.14,
+      "L_std": 21.0,
+      "mid_slope_75_25": 30.62,
+      "black_share_L15": 4.789,
+      "white_clip_L95": 1.44
+     },
+     "color": {
+      "chroma_mean": 13.53,
+      "chroma_p90": 33.74,
+      "warm_40_90": 13.16,
+      "green_100_160": 19.17,
+      "blue_220_290": 25.97,
+      "red_330_30": 13.75,
+      "white_tint_ab": [
+       -0.15,
+       1.75
+      ],
+      "chroma_bright_L80": 4.27,
+      "chroma_mid_L40_70": 17.5,
+      "sky_Lab": [
+       62.04,
+       -6.59,
+       -27.33
+      ],
+      "lawn_Lab": [
+       37.31,
+       -8.41,
+       22.4
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.98,
+      "lc_s10": 13.43,
+      "lc_s25": 16.36,
+      "fine_s1_5": 5.778,
+      "sobel_mean": 37.55
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-17.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      2.27,
+      8.81,
+      31.14,
+      48.07,
+      67.46,
+      86.6,
+      94.49
+     ],
+     "white_Lab": [
+      82.91,
+      1.37,
+      3.48
+     ],
+     "contrast": {
+      "global_95_5": 77.79,
+      "L_std": 23.45,
+      "mid_slope_75_25": 36.32,
+      "black_share_L15": 9.865,
+      "white_clip_L95": 0.767
+     },
+     "color": {
+      "chroma_mean": 10.24,
+      "chroma_p90": 25.84,
+      "warm_40_90": 11.64,
+      "green_100_160": 17.58,
+      "blue_220_290": 16.53,
+      "red_330_30": 9.92,
+      "white_tint_ab": [
+       1.37,
+       3.48
+      ],
+      "chroma_bright_L80": 5.31,
+      "chroma_mid_L40_70": 12.51,
+      "sky_Lab": [
+       68.11,
+       -7.18,
+       -22.61
+      ],
+      "lawn_Lab": [
+       45.02,
+       -8.39,
+       22.61
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.51,
+      "lc_s10": 12.15,
+      "lc_s25": 16.12,
+      "fine_s1_5": 4.692,
+      "sobel_mean": 31.61
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-22.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      0.82,
+      7.86,
+      44.05,
+      61.62,
+      74.52,
+      91.53,
+      98.18
+     ],
+     "white_Lab": [
+      82.84,
+      0.49,
+      3.69
+     ],
+     "contrast": {
+      "global_95_5": 83.67,
+      "L_std": 24.0,
+      "mid_slope_75_25": 30.47,
+      "black_share_L15": 7.612,
+      "white_clip_L95": 2.89
+     },
+     "color": {
+      "chroma_mean": 8.36,
+      "chroma_p90": 19.83,
+      "warm_40_90": 10.33,
+      "green_100_160": 25.96,
+      "blue_220_290": 9.97,
+      "red_330_30": 20.78,
+      "white_tint_ab": [
+       0.49,
+       3.69
+      ],
+      "chroma_bright_L80": 3.37,
+      "chroma_mid_L40_70": 11.06,
+      "sky_Lab": [
+       60.86,
+       -4.51,
+       -18.68
+      ],
+      "lawn_Lab": [
+       47.82,
+       -10.03,
+       28.32
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.33,
+      "lc_s10": 11.98,
+      "lc_s25": 15.69,
+      "fine_s1_5": 4.435,
+      "sobel_mean": 26.85
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-27.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      5.73,
+      13.6,
+      31.12,
+      56.62,
+      70.14,
+      87.66,
+      94.71
+     ],
+     "white_Lab": [
+      82.8,
+      0.64,
+      2.34
+     ],
+     "contrast": {
+      "global_95_5": 74.07,
+      "L_std": 24.06,
+      "mid_slope_75_25": 39.01,
+      "black_share_L15": 6.175,
+      "white_clip_L95": 0.928
+     },
+     "color": {
+      "chroma_mean": 8.06,
+      "chroma_p90": 16.41,
+      "warm_40_90": 10.86,
+      "green_100_160": 22.61,
+      "blue_220_290": 9.66,
+      "red_330_30": 12.94,
+      "white_tint_ab": [
+       0.64,
+       2.34
+      ],
+      "chroma_bright_L80": 3.94,
+      "chroma_mid_L40_70": 10.59,
+      "sky_Lab": [
+       51.68,
+       -0.18,
+       -14.9
+      ],
+      "lawn_Lab": [
+       49.71,
+       -12.07,
+       30.28
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.29,
+      "lc_s10": 10.83,
+      "lc_s25": 14.88,
+      "fine_s1_5": 4.008,
+      "sobel_mean": 24.96
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-33.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      0.27,
+      4.19,
+      42.22,
+      55.11,
+      77.53,
+      93.41,
+      99.25
+     ],
+     "white_Lab": [
+      85.86,
+      0.14,
+      2.5
+     ],
+     "contrast": {
+      "global_95_5": 89.22,
+      "L_std": 25.71,
+      "mid_slope_75_25": 35.31,
+      "black_share_L15": 9.869,
+      "white_clip_L95": 3.796
+     },
+     "color": {
+      "chroma_mean": 9.87,
+      "chroma_p90": 31.26,
+      "warm_40_90": 11.35,
+      "green_100_160": 25.94,
+      "blue_220_290": 9.79,
+      "red_330_30": 12.04,
+      "white_tint_ab": [
+       0.14,
+       2.5
+      ],
+      "chroma_bright_L80": 2.6,
+      "chroma_mid_L40_70": 13.51,
+      "sky_Lab": null,
+      "lawn_Lab": [
+       48.68,
+       -11.25,
+       27.48
+      ]
+     },
+     "clarity": {
+      "lc_s4": 10.34,
+      "lc_s10": 12.73,
+      "lc_s25": 15.5,
+      "fine_s1_5": 7.064,
+      "sobel_mean": 40.8
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-38.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      0.82,
+      6.04,
+      41.09,
+      62.88,
+      71.95,
+      88.95,
+      97.84
+     ],
+     "white_Lab": [
+      87.03,
+      1.23,
+      5.36
+     ],
+     "contrast": {
+      "global_95_5": 82.92,
+      "L_std": 24.82,
+      "mid_slope_75_25": 30.87,
+      "black_share_L15": 9.926,
+      "white_clip_L95": 1.805
+     },
+     "color": {
+      "chroma_mean": 14.17,
+      "chroma_p90": 31.75,
+      "warm_40_90": 12.56,
+      "green_100_160": 37.27,
+      "blue_220_290": 13.63,
+      "red_330_30": 39.64,
+      "white_tint_ab": [
+       1.23,
+       5.36
+      ],
+      "chroma_bright_L80": 6.24,
+      "chroma_mid_L40_70": 17.85,
+      "sky_Lab": [
+       50.9,
+       -1.88,
+       -14.67
+      ],
+      "lawn_Lab": [
+       48.31,
+       -17.22,
+       41.8
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.4,
+      "lc_s10": 10.28,
+      "lc_s25": 13.53,
+      "fine_s1_5": 4.351,
+      "sobel_mean": 24.49
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-43.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.21,
+      9.75,
+      33.43,
+      54.01,
+      66.05,
+      76.15,
+      80.77
+     ],
+     "white_Lab": [
+      78.97,
+      -0.7,
+      2.19
+     ],
+     "contrast": {
+      "global_95_5": 66.4,
+      "L_std": 20.75,
+      "mid_slope_75_25": 32.62,
+      "black_share_L15": 8.729,
+      "white_clip_L95": 0.025
+     },
+     "color": {
+      "chroma_mean": 22.37,
+      "chroma_p90": 40.54,
+      "warm_40_90": 14.33,
+      "green_100_160": 24.35,
+      "blue_220_290": 37.76,
+      "red_330_30": 33.25,
+      "white_tint_ab": [
+       -0.7,
+       2.19
+      ],
+      "chroma_bright_L80": 13.56,
+      "chroma_mid_L40_70": 29.83,
+      "sky_Lab": [
+       57.27,
+       -4.74,
+       -38.96
+      ],
+      "lawn_Lab": [
+       43.99,
+       -15.86,
+       27.0
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.46,
+      "lc_s10": 10.47,
+      "lc_s25": 12.17,
+      "fine_s1_5": 5.243,
+      "sobel_mean": 28.96
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-48.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.91,
+      21.86,
+      46.84,
+      57.82,
+      68.01,
+      94.52,
+      98.09
+     ],
+     "white_Lab": [
+      86.55,
+      0.01,
+      4.64
+     ],
+     "contrast": {
+      "global_95_5": 72.66,
+      "L_std": 20.72,
+      "mid_slope_75_25": 21.16,
+      "black_share_L15": 3.089,
+      "white_clip_L95": 4.114
+     },
+     "color": {
+      "chroma_mean": 19.42,
+      "chroma_p90": 35.68,
+      "warm_40_90": 10.88,
+      "green_100_160": 17.76,
+      "blue_220_290": 32.98,
+      "red_330_30": 33.57,
+      "white_tint_ab": [
+       0.01,
+       4.64
+      ],
+      "chroma_bright_L80": 11.55,
+      "chroma_mid_L40_70": 23.55,
+      "sky_Lab": [
+       51.99,
+       -3.98,
+       -33.27
+      ],
+      "lawn_Lab": [
+       41.03,
+       -9.51,
+       25.52
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.21,
+      "lc_s10": 9.97,
+      "lc_s25": 12.78,
+      "fine_s1_5": 4.022,
+      "sobel_mean": 18.74
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-54.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      49.27,
+      53.69,
+      61.32,
+      79.4,
+      83.33,
+      87.27,
+      91.5
+     ],
+     "white_Lab": [
+      81.82,
+      -0.28,
+      2.89
+     ],
+     "contrast": {
+      "global_95_5": 33.58,
+      "L_std": 12.07,
+      "mid_slope_75_25": 22.0,
+      "black_share_L15": 0.049,
+      "white_clip_L95": 0.493
+     },
+     "color": {
+      "chroma_mean": 4.12,
+      "chroma_p90": 6.79,
+      "warm_40_90": 6.81,
+      "green_100_160": 6.53,
+      "blue_220_290": 21.34,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.28,
+       2.89
+      ],
+      "chroma_bright_L80": 2.4,
+      "chroma_mid_L40_70": 6.28,
+      "sky_Lab": [
+       81.07,
+       -6.31,
+       -20.64
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 1.76,
+      "lc_s10": 2.51,
+      "lc_s25": 3.55,
+      "fine_s1_5": 1.081,
+      "sobel_mean": 4.41
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-59.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      8.8,
+      27.87,
+      44.45,
+      51.2,
+      60.75,
+      77.02,
+      94.15
+     ],
+     "white_Lab": [
+      80.53,
+      0.06,
+      6.44
+     ],
+     "contrast": {
+      "global_95_5": 49.15,
+      "L_std": 15.01,
+      "mid_slope_75_25": 16.31,
+      "black_share_L15": 1.798,
+      "white_clip_L95": 0.849
+     },
+     "color": {
+      "chroma_mean": 22.09,
+      "chroma_p90": 34.34,
+      "warm_40_90": 12.39,
+      "green_100_160": 20.59,
+      "blue_220_290": 32.33,
+      "red_330_30": 27.24,
+      "white_tint_ab": [
+       0.06,
+       6.44
+      ],
+      "chroma_bright_L80": 11.4,
+      "chroma_mid_L40_70": 25.82,
+      "sky_Lab": [
+       54.84,
+       -4.78,
+       -32.25
+      ],
+      "lawn_Lab": [
+       37.16,
+       -11.13,
+       24.12
+      ]
+     },
+     "clarity": {
+      "lc_s4": 5.45,
+      "lc_s10": 7.49,
+      "lc_s25": 9.6,
+      "fine_s1_5": 3.219,
+      "sobel_mean": 13.63
+     }
+    },
+    {
+     "file": "12035_Magnolia_Blvd-HsHProd-6.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      1.37,
+      6.68,
+      33.96,
+      51.37,
+      70.71,
+      83.87,
+      90.11
+     ],
+     "white_Lab": [
+      79.81,
+      0.05,
+      1.73
+     ],
+     "contrast": {
+      "global_95_5": 77.19,
+      "L_std": 23.68,
+      "mid_slope_75_25": 36.75,
+      "black_share_L15": 10.002,
+      "white_clip_L95": 0.212
+     },
+     "color": {
+      "chroma_mean": 11.8,
+      "chroma_p90": 29.36,
+      "warm_40_90": 11.74,
+      "green_100_160": 16.41,
+      "blue_220_290": 20.52,
+      "red_330_30": 11.86,
+      "white_tint_ab": [
+       0.05,
+       1.73
+      ],
+      "chroma_bright_L80": 8.25,
+      "chroma_mid_L40_70": 14.46,
+      "sky_Lab": [
+       70.39,
+       -4.34,
+       -26.08
+      ],
+      "lawn_Lab": [
+       42.93,
+       -9.16,
+       20.12
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.85,
+      "lc_s10": 13.75,
+      "lc_s25": 17.2,
+      "fine_s1_5": 5.508,
+      "sobel_mean": 37.19
+     }
+    }
+   ]
   }
  },
- "note": "Raj MLS finals, LAB stats. Running means in totals; per-property raw in properties.",
+ "note": "Raj MLS finals, LAB stats (OpenCV float LAB, resized to 1200 px wide). totals = schema-2 photos (2026-12-30 onward): mean / p10 / p90 / n per value and type. totals_legacy_all = the few values comparable with the first 4 properties (schema 1), all photos. Clarity: lc_sN = std(L - GaussianBlur(L, sigma N)); fine = sigma 1.5; sobel = mean Sobel magnitude on L. Caution: most MLS files are 1024 px wide (upscaled to 1200), some are 2000-6000 px (downscaled), which inflates their clarity numbers; check size before comparing.",
  "totals": {
   "interior": {
-   "n": 27,
-   "L_pct_5_25_50_75_95": [
-    32.21,
-    57.57,
-    72.06,
-    78.65,
-    86.75
-   ],
-   "white_Lab": [
-    81.15,
-    0.19,
-    3.32
-   ],
-   "warm_chroma": 19.98,
-   "sky_Lab": [
-    68.68,
-    -4.26,
-    -21.58
-   ],
-   "local_contrast": 8.69,
-   "fine_detail": 2.84,
-   "mean_chroma": 9.18
+   "n_photos": 64,
+   "n_properties": 10,
+   "L_pct[0]": {
+    "mean": 18.1,
+    "p10": 1.07,
+    "p90": 44.32,
+    "n": 64
+   },
+   "L_pct[1]": {
+    "mean": 34.34,
+    "p10": 11.1,
+    "p90": 54.23,
+    "n": 64
+   },
+   "L_pct[2]": {
+    "mean": 57.89,
+    "p10": 41.81,
+    "p90": 69.83,
+    "n": 64
+   },
+   "L_pct[3]": {
+    "mean": 72.72,
+    "p10": 64.48,
+    "p90": 79.29,
+    "n": 64
+   },
+   "L_pct[4]": {
+    "mean": 78.93,
+    "p10": 74.02,
+    "p90": 84.97,
+    "n": 64
+   },
+   "L_pct[5]": {
+    "mean": 85.27,
+    "p10": 80.59,
+    "p90": 90.11,
+    "n": 64
+   },
+   "L_pct[6]": {
+    "mean": 91.03,
+    "p10": 85.11,
+    "p90": 97.42,
+    "n": 64
+   },
+   "clarity.fine_s1_5": {
+    "mean": 2.64,
+    "p10": 1.54,
+    "p90": 4.06,
+    "n": 64
+   },
+   "clarity.lc_s10": {
+    "mean": 6.68,
+    "p10": 3.7,
+    "p90": 10.1,
+    "n": 64
+   },
+   "clarity.lc_s25": {
+    "mean": 9.05,
+    "p10": 4.83,
+    "p90": 13.46,
+    "n": 64
+   },
+   "clarity.lc_s4": {
+    "mean": 4.63,
+    "p10": 2.65,
+    "p90": 7.01,
+    "n": 64
+   },
+   "clarity.sobel_mean": {
+    "mean": 11.32,
+    "p10": 6.12,
+    "p90": 18.37,
+    "n": 64
+   },
+   "color.blue_220_290": {
+    "mean": 12.13,
+    "p10": 7.91,
+    "p90": 17.4,
+    "n": 52
+   },
+   "color.chroma_bright_L80": {
+    "mean": 2.8,
+    "p10": 0.93,
+    "p90": 4.95,
+    "n": 64
+   },
+   "color.chroma_mean": {
+    "mean": 6.08,
+    "p10": 3.11,
+    "p90": 10.35,
+    "n": 64
+   },
+   "color.chroma_mid_L40_70": {
+    "mean": 10.42,
+    "p10": 4.34,
+    "p90": 18.84,
+    "n": 64
+   },
+   "color.chroma_p90": {
+    "mean": 14.13,
+    "p10": 6.26,
+    "p90": 28.99,
+    "n": 64
+   },
+   "color.green_100_160": {
+    "mean": 13.47,
+    "p10": 6.98,
+    "p90": 24.96,
+    "n": 57
+   },
+   "color.red_330_30": {
+    "mean": 18.68,
+    "p10": 9.45,
+    "p90": 29.74,
+    "n": 28
+   },
+   "color.sky_Lab[0]": {
+    "mean": 66.35,
+    "p10": 55.58,
+    "p90": 77.94,
+    "n": 39
+   },
+   "color.sky_Lab[1]": {
+    "mean": -2.43,
+    "p10": -7.8,
+    "p90": 1.83,
+    "n": 39
+   },
+   "color.sky_Lab[2]": {
+    "mean": -18.67,
+    "p10": -25.76,
+    "p90": -14.66,
+    "n": 39
+   },
+   "color.warm_40_90": {
+    "mean": 13.49,
+    "p10": 8.46,
+    "p90": 20.06,
+    "n": 64
+   },
+   "color.white_tint_ab[0]": {
+    "mean": 0.08,
+    "p10": -0.38,
+    "p90": 0.58,
+    "n": 64
+   },
+   "color.white_tint_ab[1]": {
+    "mean": 1.47,
+    "p10": -0.4,
+    "p90": 4.31,
+    "n": 64
+   },
+   "contrast.L_std": {
+    "mean": 16.62,
+    "p10": 10.1,
+    "p90": 23.27,
+    "n": 64
+   },
+   "contrast.black_share_L15": {
+    "mean": 2.65,
+    "p10": 0.04,
+    "p90": 6.44,
+    "n": 64
+   },
+   "contrast.global_95_5": {
+    "mean": 50.93,
+    "p10": 30.38,
+    "p90": 71.68,
+    "n": 64
+   },
+   "contrast.mid_slope_75_25": {
+    "mean": 21.04,
+    "p10": 10.01,
+    "p90": 37.25,
+    "n": 64
+   },
+   "contrast.white_clip_L95": {
+    "mean": 0.78,
+    "p10": 0.01,
+    "p90": 1.38,
+    "n": 64
+   },
+   "white_Lab[0]": {
+    "mean": 79.16,
+    "p10": 75.98,
+    "p90": 83.1,
+    "n": 64
+   },
+   "white_Lab[1]": {
+    "mean": 0.08,
+    "p10": -0.38,
+    "p90": 0.58,
+    "n": 64
+   },
+   "white_Lab[2]": {
+    "mean": 1.47,
+    "p10": -0.4,
+    "p90": 4.31,
+    "n": 64
+   }
   },
   "exterior": {
-   "n": 21,
-   "L_pct_5_25_50_75_95": [
-    15.4,
-    36.8,
-    51.02,
-    66.2,
-    81.89
-   ],
-   "white_Lab": [
-    80.66,
-    0.31,
-    1.57
-   ],
-   "warm_chroma": 22.49,
-   "sky_Lab": [
-    68.14,
-    -4.68,
-    -29.38
-   ],
-   "local_contrast": 12.79,
-   "fine_detail": 5.49,
-   "mean_chroma": 16.66
+   "n_photos": 36,
+   "n_properties": 10,
+   "L_pct[0]": {
+    "mean": 4.86,
+    "p10": 1.31,
+    "p90": 9.46,
+    "n": 36
+   },
+   "L_pct[1]": {
+    "mean": 15.95,
+    "p10": 6.07,
+    "p90": 23.52,
+    "n": 36
+   },
+   "L_pct[2]": {
+    "mean": 39.41,
+    "p10": 30.76,
+    "p90": 46.36,
+    "n": 36
+   },
+   "L_pct[3]": {
+    "mean": 57.62,
+    "p10": 51.34,
+    "p90": 66.69,
+    "n": 36
+   },
+   "L_pct[4]": {
+    "mean": 70.05,
+    "p10": 61.58,
+    "p90": 79.03,
+    "n": 36
+   },
+   "L_pct[5]": {
+    "mean": 84.07,
+    "p10": 76.24,
+    "p90": 91.78,
+    "n": 36
+   },
+   "L_pct[6]": {
+    "mean": 91.2,
+    "p10": 82.82,
+    "p90": 97.5,
+    "n": 36
+   },
+   "clarity.fine_s1_5": {
+    "mean": 5.2,
+    "p10": 3.55,
+    "p90": 7.13,
+    "n": 36
+   },
+   "clarity.lc_s10": {
+    "mean": 10.47,
+    "p10": 8.44,
+    "p90": 12.94,
+    "n": 36
+   },
+   "clarity.lc_s25": {
+    "mean": 13.0,
+    "p10": 10.62,
+    "p90": 15.1,
+    "n": 36
+   },
+   "clarity.lc_s4": {
+    "mean": 8.06,
+    "p10": 6.03,
+    "p90": 10.46,
+    "n": 36
+   },
+   "clarity.sobel_mean": {
+    "mean": 28.34,
+    "p10": 16.74,
+    "p90": 40.52,
+    "n": 36
+   },
+   "color.blue_220_290": {
+    "mean": 26.17,
+    "p10": 10.56,
+    "p90": 36.46,
+    "n": 36
+   },
+   "color.chroma_bright_L80": {
+    "mean": 9.23,
+    "p10": 2.84,
+    "p90": 16.24,
+    "n": 36
+   },
+   "color.chroma_mean": {
+    "mean": 16.85,
+    "p10": 7.26,
+    "p90": 22.88,
+    "n": 36
+   },
+   "color.chroma_mid_L40_70": {
+    "mean": 21.14,
+    "p10": 10.68,
+    "p90": 30.85,
+    "n": 36
+   },
+   "color.chroma_p90": {
+    "mean": 35.3,
+    "p10": 16.07,
+    "p90": 45.45,
+    "n": 36
+   },
+   "color.green_100_160": {
+    "mean": 22.8,
+    "p10": 14.36,
+    "p90": 30.94,
+    "n": 36
+   },
+   "color.lawn_Lab[0]": {
+    "mean": 44.95,
+    "p10": 39.05,
+    "p90": 50.18,
+    "n": 34
+   },
+   "color.lawn_Lab[1]": {
+    "mean": -13.09,
+    "p10": -17.84,
+    "p90": -9.04,
+    "n": 34
+   },
+   "color.lawn_Lab[2]": {
+    "mean": 26.35,
+    "p10": 18.79,
+    "p90": 34.69,
+    "n": 34
+   },
+   "color.red_330_30": {
+    "mean": 17.91,
+    "p10": 8.74,
+    "p90": 32.79,
+    "n": 29
+   },
+   "color.sky_Lab[0]": {
+    "mean": 64.43,
+    "p10": 55.45,
+    "p90": 74.11,
+    "n": 35
+   },
+   "color.sky_Lab[1]": {
+    "mean": -3.65,
+    "p10": -6.48,
+    "p90": -0.61,
+    "n": 35
+   },
+   "color.sky_Lab[2]": {
+    "mean": -31.36,
+    "p10": -38.64,
+    "p90": -21.04,
+    "n": 35
+   },
+   "color.warm_40_90": {
+    "mean": 14.9,
+    "p10": 10.55,
+    "p90": 19.74,
+    "n": 36
+   },
+   "color.white_tint_ab[0]": {
+    "mean": -0.39,
+    "p10": -1.76,
+    "p90": 0.74,
+    "n": 36
+   },
+   "color.white_tint_ab[1]": {
+    "mean": 1.98,
+    "p10": -1.65,
+    "p90": 4.7,
+    "n": 36
+   },
+   "contrast.L_std": {
+    "mean": 21.12,
+    "p10": 17.04,
+    "p90": 26.22,
+    "n": 36
+   },
+   "contrast.black_share_L15": {
+    "mean": 5.56,
+    "p10": 2.17,
+    "p90": 11.32,
+    "n": 36
+   },
+   "contrast.global_95_5": {
+    "mean": 68.12,
+    "p10": 54.15,
+    "p90": 82.15,
+    "n": 36
+   },
+   "contrast.mid_slope_75_25": {
+    "mean": 30.64,
+    "p10": 19.78,
+    "p90": 45.06,
+    "n": 36
+   },
+   "contrast.white_clip_L95": {
+    "mean": 0.97,
+    "p10": 0.03,
+    "p90": 2.5,
+    "n": 36
+   },
+   "white_Lab[0]": {
+    "mean": 81.81,
+    "p10": 77.48,
+    "p90": 87.86,
+    "n": 36
+   },
+   "white_Lab[1]": {
+    "mean": -0.39,
+    "p10": -1.76,
+    "p90": 0.74,
+    "n": 36
+   },
+   "white_Lab[2]": {
+    "mean": 1.98,
+    "p10": -1.65,
+    "p90": 4.7,
+    "n": 36
+   }
+  },
+  "drone": {
+   "n_photos": 20,
+   "n_properties": 6,
+   "L_pct[0]": {
+    "mean": 2.73,
+    "p10": 0.27,
+    "p90": 6.09,
+    "n": 20
+   },
+   "L_pct[1]": {
+    "mean": 8.87,
+    "p10": 3.48,
+    "p90": 15.5,
+    "n": 20
+   },
+   "L_pct[2]": {
+    "mean": 31.9,
+    "p10": 23.14,
+    "p90": 42.4,
+    "n": 20
+   },
+   "L_pct[3]": {
+    "mean": 50.96,
+    "p10": 42.36,
+    "p90": 58.94,
+    "n": 20
+   },
+   "L_pct[4]": {
+    "mean": 70.49,
+    "p10": 65.9,
+    "p90": 76.13,
+    "n": 20
+   },
+   "L_pct[5]": {
+    "mean": 87.68,
+    "p10": 82.61,
+    "p90": 93.46,
+    "n": 20
+   },
+   "L_pct[6]": {
+    "mean": 94.85,
+    "p10": 89.56,
+    "p90": 98.8,
+    "n": 20
+   },
+   "clarity.fine_s1_5": {
+    "mean": 5.96,
+    "p10": 4.32,
+    "p90": 7.83,
+    "n": 20
+   },
+   "clarity.lc_s10": {
+    "mean": 12.89,
+    "p10": 10.78,
+    "p90": 15.03,
+    "n": 20
+   },
+   "clarity.lc_s25": {
+    "mean": 16.1,
+    "p10": 14.03,
+    "p90": 18.27,
+    "n": 20
+   },
+   "clarity.lc_s4": {
+    "mean": 9.68,
+    "p10": 7.39,
+    "p90": 12.03,
+    "n": 20
+   },
+   "clarity.sobel_mean": {
+    "mean": 36.52,
+    "p10": 24.91,
+    "p90": 43.54,
+    "n": 20
+   },
+   "color.blue_220_290": {
+    "mean": 18.3,
+    "p10": 9.95,
+    "p90": 26.06,
+    "n": 20
+   },
+   "color.chroma_bright_L80": {
+    "mean": 8.75,
+    "p10": 2.58,
+    "p90": 15.79,
+    "n": 20
+   },
+   "color.chroma_mean": {
+    "mean": 12.57,
+    "p10": 9.49,
+    "p90": 16.06,
+    "n": 20
+   },
+   "color.chroma_mid_L40_70": {
+    "mean": 15.4,
+    "p10": 10.81,
+    "p90": 21.71,
+    "n": 20
+   },
+   "color.chroma_p90": {
+    "mean": 29.6,
+    "p10": 21.48,
+    "p90": 37.23,
+    "n": 20
+   },
+   "color.green_100_160": {
+    "mean": 20.77,
+    "p10": 15.02,
+    "p90": 28.42,
+    "n": 20
+   },
+   "color.lawn_Lab[0]": {
+    "mean": 44.89,
+    "p10": 38.3,
+    "p90": 48.78,
+    "n": 20
+   },
+   "color.lawn_Lab[1]": {
+    "mean": -10.81,
+    "p10": -14.08,
+    "p90": -8.21,
+    "n": 20
+   },
+   "color.lawn_Lab[2]": {
+    "mean": 24.48,
+    "p10": 19.68,
+    "p90": 30.36,
+    "n": 20
+   },
+   "color.red_330_30": {
+    "mean": 14.51,
+    "p10": 10.14,
+    "p90": 21.2,
+    "n": 20
+   },
+   "color.sky_Lab[0]": {
+    "mean": 65.84,
+    "p10": 52.65,
+    "p90": 77.02,
+    "n": 19
+   },
+   "color.sky_Lab[1]": {
+    "mean": -5.95,
+    "p10": -10.94,
+    "p90": -2.23,
+    "n": 19
+   },
+   "color.sky_Lab[2]": {
+    "mean": -23.74,
+    "p10": -29.09,
+    "p90": -15.36,
+    "n": 19
+   },
+   "color.warm_40_90": {
+    "mean": 14.76,
+    "p10": 11.3,
+    "p90": 20.97,
+    "n": 20
+   },
+   "color.white_tint_ab[0]": {
+    "mean": -0.23,
+    "p10": -1.29,
+    "p90": 1.16,
+    "n": 20
+   },
+   "color.white_tint_ab[1]": {
+    "mean": 1.76,
+    "p10": -0.31,
+    "p90": 3.7,
+    "n": 20
+   },
+   "contrast.L_std": {
+    "mean": 24.4,
+    "p10": 20.89,
+    "p90": 28.24,
+    "n": 20
+   },
+   "contrast.black_share_L15": {
+    "mean": 10.01,
+    "p10": 4.77,
+    "p90": 16.51,
+    "n": 20
+   },
+   "contrast.global_95_5": {
+    "mean": 78.81,
+    "p10": 67.16,
+    "p90": 89.39,
+    "n": 20
+   },
+   "contrast.mid_slope_75_25": {
+    "mean": 38.59,
+    "p10": 30.37,
+    "p90": 49.55,
+    "n": 20
+   },
+   "contrast.white_clip_L95": {
+    "mean": 1.64,
+    "p10": 0.2,
+    "p90": 3.47,
+    "n": 20
+   },
+   "white_Lab[0]": {
+    "mean": 83.36,
+    "p10": 78.35,
+    "p90": 87.04,
+    "n": 20
+   },
+   "white_Lab[1]": {
+    "mean": -0.23,
+    "p10": -1.29,
+    "p90": 1.16,
+    "n": 20
+   },
+   "white_Lab[2]": {
+    "mean": 1.76,
+    "p10": -0.31,
+    "p90": 3.7,
+    "n": 20
+   }
   }
  },
- "updated": "2026-12-29"
+ "updated": "2026-12-30",
+ "totals_legacy_all": {
+  "interior": {
+   "n": 91,
+   "L_pct_5_25_50_75_95": [
+    33.71,
+    57.8,
+    72.53,
+    78.84,
+    85.71
+   ],
+   "white_Lab": [
+    79.75,
+    0.11,
+    2.02
+   ],
+   "sky_Lab": [
+    66.61,
+    -2.64,
+    -19.0
+   ],
+   "warm_chroma": 15.32,
+   "mean_chroma": 7.0
+  },
+  "exterior": {
+   "n": 57,
+   "L_pct_5_25_50_75_95": [
+    15.75,
+    38.45,
+    55.19,
+    68.64,
+    83.27
+   ],
+   "white_Lab": [
+    81.39,
+    -0.13,
+    1.83
+   ],
+   "sky_Lab": [
+    65.78,
+    -4.03,
+    -30.64
+   ],
+   "warm_chroma": 17.7,
+   "mean_chroma": 16.78
+  },
+  "drone": {
+   "n": 20,
+   "L_pct_5_25_50_75_95": [
+    8.87,
+    31.9,
+    50.95,
+    70.49,
+    87.68
+   ],
+   "white_Lab": [
+    83.36,
+    -0.23,
+    1.76
+   ],
+   "sky_Lab": [
+    65.84,
+    -5.95,
+    -23.74
+   ],
+   "warm_chroma": 14.76,
+   "mean_chroma": 12.57
+  }
+ }
 }
