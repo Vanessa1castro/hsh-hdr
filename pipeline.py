@@ -3294,6 +3294,7 @@ _ACR_VIEWDESAT = float(os.environ.get('HSH_ACR_VIEWDESAT', '0'))   # views: less
 _NATURAL_WIN = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
     'HSH_NATURAL_WIN', 'contrast=20,clarity=35,vibrance=-25').split(',') if kv)}
 _NATURAL_WINGATE = float(os.environ.get('HSH_NATURAL_WINGATE', '0.2'))   # stops above the room's light walls where the window finish starts
+_NATURAL_WINHI_CLEAR = float(os.environ.get('HSH_NATURAL_WINHI_CLEAR', '0.7'))
 _NATURAL_WINHI = float(os.environ.get('HSH_NATURAL_WINHI', '0.42'))   # linear level of the bright part (sky) of a view
 _NATURAL_WINMID = float(os.environ.get('HSH_NATURAL_WINMID', '0.15'))   # linear mid level of a window view (Raj's views ~1 stop under the room)
 _ACR_EPS = float(os.environ.get('HSH_ACR_EPS', '0.08'))   # edge-preserving strength of the tone base (smaller = no halos)
@@ -3460,12 +3461,14 @@ def _natural_windows(img, lin_small):
         # exposure from the bright part of the view (sky / sunlit), so the sky stays light like
         # Raj's and trees/buildings get their depth from the merge itself
         ref_ = float(np.percentile(Yl_[core_], 80))
-        lk_ = np.log2(_NATURAL_WINHI / max(ref_, 1e-6))
+        is_clear = float((Ys_[core_] > r75_ + 0.6).mean()) > 0.6
+        # clear windows: a lighter, softer view like Raj's (pale blue sky)
+        lk_ = np.log2((_NATURAL_WINHI_CLEAR if is_clear else _NATURAL_WINHI) / max(ref_, 1e-6))
         lk_ = min(lk_, 0.0) if ref_ > 0 else 0.0
         upd = reg_ > cover
         logk[upd] = lk_
         # clear window (most of the glass well brighter than the room) or screened/tinted
-        clear_[upd] = 1.0 if float((Ys_[core_] > r75_ + 0.6).mean()) > 0.6 else 0.0
+        clear_[upd] = 1.0 if is_clear else 0.0
         cover = np.maximum(cover, reg_)
     if cover.max() == 0:
         return img
@@ -3501,7 +3504,14 @@ def _natural_windows(img, lin_small):
     fin = _adj.apply(u8, _NATURAL_WIN).astype(np.float32) / 255.0
     del u8
     _wlog(f'merge: windows from the merge at mid {_NATURAL_WINMID} + {_NATURAL_WIN} on {100 * float((keep > 0).mean()):.1f}% of the photo')
-    return img * (1 - m) + fin * m
+    out = img * (1 - m) + fin * m
+    # nothing but the view may get darker: frames, trim and wall keep exactly the merge's look
+    # (no dark edge or halo, however soft the mask is)
+    # (clear windows only: a screened view is about as bright as the room and IS meant to darken)
+    prot = (np.clip((r75_ + 0.6 - Ys_) / 0.4, 0, 1) * cv2.dilate(clear_, np.ones((15, 15), np.uint8))).astype(np.float32)
+    prot = cv2.resize(cv2.GaussianBlur(prot, (0, 0), 1.0), (W_, H_), interpolation=cv2.INTER_LINEAR)[..., None]
+    out = np.where(out < img, img * prot + out * (1 - prot), out)
+    return out
 
 
 def _process_interior_acr(frames, items):
