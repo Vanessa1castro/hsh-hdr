@@ -589,7 +589,7 @@ def _sharpen(img, amt=0.40, sigma=1.0, lc=0.0):
 
 
 _VERT_TOPBIAS = float(os.environ.get('HSH_VERT_TOPBIAS', '0.15'))
-_VERT_MINKEEP = float(os.environ.get('HSH_VERT_MINKEEP', '0.85'))   # verticals may crop at most 15% of the width
+_VERT_MINKEEP = float(os.environ.get('HSH_VERT_MINKEEP', '0.92'))   # verticals may crop at most 15% of the width
 
 
 def _verticals(img, max_deg=12, lines_from=None, top_bias=0.5):
@@ -1253,7 +1253,7 @@ _EXT_TARGET = np.array([float(x) for x in os.environ.get('HSH_EXT_TARGET', '3,16
 _EXT_FINISH = os.environ.get('HSH_EXT_FINISH', '0') == '1'
 _EXT_DEFRINGE = os.environ.get('HSH_EXT_DEFRINGE', '1') == '1'
 _EXT_EDGE_PX = float(os.environ.get('HSH_EXT_EDGE_PX', '8'))   # band (px at 6000 wide) around blown sky taken from the darker frame
-_EXT_POP = [float(x) for x in os.environ.get('HSH_EXT_POP', '0.15,0.10,0.2').split(',')]
+_EXT_POP = [float(x) for x in os.environ.get('HSH_EXT_POP', '0.08,0.10,0.2').split(',')]
 _EXT_W = float(os.environ.get('HSH_EXT_W', '1.25'))
 
 
@@ -1576,7 +1576,7 @@ def _colour_nr(img, strip=512):
     return out
 
 
-_GREEN = [float(x) for x in os.environ.get('HSH_EXT_GREEN', '1.6,0.84').split(',')]
+_GREEN = [float(x) for x in os.environ.get('HSH_EXT_GREEN', '1.45,0.9').split(',')]
 
 
 def _sky_smooth(img):
@@ -1597,6 +1597,15 @@ def _sky_smooth(img):
     if float(sky.mean()) < 0.01:
         return img
     m = cv2.resize(cv2.GaussianBlur(sky, (0, 0), 1.0), (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
+    # thin dark lines in the sky (power lines, cables) found at full size and kept sharp: at a
+    # quarter size they were too faint to count as edges and got blurred away
+    Lf = cv2.cvtColor(np.clip(img, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)[..., 0]
+    k_ = max(5, int(round(5 * sc))) | 1
+    bh = cv2.morphologyEx(Lf, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_, k_)))
+    wire = cv2.dilate((bh > 0.8).astype(np.float32), np.ones((3, 3), np.uint8))
+    wire = cv2.GaussianBlur(wire, (0, 0), 1.0)
+    m = m * (1 - np.clip(wire * 1.5, 0, 1))[..., None]
+    del Lf, bh, wire
     soft = cv2.GaussianBlur(img.astype(np.float32), (0, 0), 2.2 * sc)
     _wlog(f'sky grain smoothed on {100 * float(sky.mean()):.1f}% of the photo')
     return (img * (1 - m) + soft * m).astype(img.dtype)
@@ -1631,7 +1640,7 @@ _SIMPLE_NEUTRAL = float(os.environ.get('HSH_SIMPLE_NEUTRAL', '1.0'))
 _SIMPLE_BLACK = os.environ.get('HSH_SIMPLE_BLACK', '0') == '1'   # off: Raj keeps open shadows on landscapes (Darro)
 _SIMPLE_DEF = [float(x) for x in os.environ.get('HSH_SIMPLE_DEF', '0.8,0.35').split(',')]   # texture, clarity
 _SIMPLE_BP = float(os.environ.get('HSH_SIMPLE_BP', '8'))
-_SIMPLE_SKYBLUE = float(os.environ.get('HSH_SIMPLE_SKYBLUE', '1.25'))
+_SIMPLE_SKYBLUE = float(os.environ.get('HSH_SIMPLE_SKYBLUE', '1.0'))
 _SIMPLE_TOPDOWN_CON = float(os.environ.get('HSH_SIMPLE_TOPDOWN_CON', '1.12'))
 _SIMPLE_WHITE = float(os.environ.get('HSH_SIMPLE_WHITE', '0.80'))   # linear value the 99th percentile should reach
 
@@ -1667,7 +1676,7 @@ def _process_exterior_simple(lin, items):
     # straight-down shots get extra contrast later, which brightens their whites again
     sky0_ = (getattr(_scene_kind, 'last', None) or {}).get('sky', 1.0)
     white_ = _SIMPLE_WHITE * (0.82 if sky0_ < 0.02 else 1.0)
-    lift = float(np.clip(white_ / max(p99, 1e-5), 1.0, 2.5))
+    lift = float(np.clip(white_ / max(p99, 1e-5), 1.0, 2.5 if sky0_ < 0.02 else 1.45))
     if lift > 1.02:
         Ys = Ys * lift
         _wlog(f'single exterior: whites lifted x{lift:.2f}')
@@ -1700,7 +1709,7 @@ def _process_exterior_simple(lin, items):
     bp_ = float(np.percentile(sm_[..., 0], 1))
     # black point: straight-down shots to ~L 1; others to ~L 6 (Raj's exteriors: 1st pct ~L 5, real
     # shadows - without it the photo looked cloudy)
-    bp_ = float(np.clip(bp_ - 1.0, 0, 12)) if (_SIMPLE_BLACK or topdown) else float(np.clip(bp_ - _SIMPLE_BP, 0, 14))
+    bp_ = float(np.clip(bp_ - 1.0, 0, 12)) if (_SIMPLE_BLACK or topdown) else float(np.clip(bp_ - _SIMPLE_BP, 0, 8))
     if topdown:
         # asphalt / dark ground towards near-black like the editor's (10th percentile ~L 11)
         p10_ = float(np.percentile(sm_[..., 0], 10)) - bp_
@@ -3284,8 +3293,10 @@ _ACR_VIEWDARK = float(os.environ.get('HSH_ACR_VIEWDARK', '0'))   # stops darker 
 _ACR_VIEWDESAT = float(os.environ.get('HSH_ACR_VIEWDESAT', '0'))   # views: less cyan, natural blue
 _NATURAL_WIN = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
     'HSH_NATURAL_WIN', 'contrast=20,clarity=35,vibrance=-25').split(',') if kv)}
+_NATURAL_WINGATE = float(os.environ.get('HSH_NATURAL_WINGATE', '0.2'))   # stops above the room's light walls where the window finish starts
 _NATURAL_WINHI = float(os.environ.get('HSH_NATURAL_WINHI', '0.42'))   # linear level of the bright part (sky) of a view
 _NATURAL_WINMID = float(os.environ.get('HSH_NATURAL_WINMID', '0.15'))   # linear mid level of a window view (Raj's views ~1 stop under the room)
+_ACR_EPS = float(os.environ.get('HSH_ACR_EPS', '0.08'))   # edge-preserving strength of the tone base (smaller = no halos)
 _ACR_R = int(os.environ.get('HSH_ACR_R', '60'))
 _ACR_HK = float(os.environ.get('HSH_ACR_HK', '1.6'))
 _ACR_KNEE = float(os.environ.get('HSH_ACR_KNEE', '0.5'))
@@ -3308,7 +3319,7 @@ def _tone_acr(lin, st=None):
     k0 = 0.18 / float(np.percentile(Ys, 60))
     Ls = np.log2(Ys * k0)
     # base layer: large, edge-aware (like ACR's highlight/shadow recovery, which keeps edges)
-    base = _gf(Ls.astype(np.float32), Ls.astype(np.float32), max(6, work // _ACR_R), 0.08)
+    base = _gf(Ls.astype(np.float32), Ls.astype(np.float32), max(6, work // _ACR_R), _ACR_EPS)
     d = base - mid
     S = st['shadows'] / 100.0
     H = max(0.0, -st['highlights'] / 100.0)   # Highlights -70 = 0.7 of recovery
@@ -3432,6 +3443,7 @@ def _natural_windows(img, lin_small):
     # edges), with its own exposure - windows never borrow each other's exposure
     logk = np.zeros(keep.shape, np.float32)
     cover = np.zeros(keep.shape, np.float32)
+    clear_ = np.zeros(keep.shape, np.float32)
     for c_ in range(1, ncc_):
         core_ = (lcc_ == c_) & (keep > 0)
         if core_.sum() < 20:
@@ -3440,7 +3452,9 @@ def _natural_windows(img, lin_small):
         if seed_.sum() < 5:
             seed_ = core_.astype(np.float32)
         reach_ = _rf_spread(seed_, guide_, 80.0, 16.0)
-        near_ = cv2.dilate(core_.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
+        # only a few pixels past the AI outline: growing further crept onto the bright wall and
+        # left a dark halo around small windows
+        near_ = cv2.dilate(core_.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
         reg_ = np.clip(reach_ * 3.0, 0, 1) * near_
         reg_ = np.maximum(reg_, core_.astype(np.float32))
         # exposure from the bright part of the view (sky / sunlit), so the sky stays light like
@@ -3450,13 +3464,25 @@ def _natural_windows(img, lin_small):
         lk_ = min(lk_, 0.0) if ref_ > 0 else 0.0
         upd = reg_ > cover
         logk[upd] = lk_
+        # clear window (most of the glass well brighter than the room) or screened/tinted
+        clear_[upd] = 1.0 if float((Ys_[core_] > r75_ + 0.6).mean()) > 0.6 else 0.0
         cover = np.maximum(cover, reg_)
     if cover.max() == 0:
         return img
     cover = cv2.erode(cover, np.ones((3, 3), np.uint8))
     m = _gf(Lg.astype(np.float32), cv2.GaussianBlur(cover, (0, 0), 1.0), 2, 0.001)
-    # only the bright view through the glass: dark curtains, screens and frames keep the room's look
-    m = m * np.clip((cv2.GaussianBlur(Lg.astype(np.float32), (0, 0), 2) - 0.50) / 0.18, 0, 1)
+    # within the glass only: a thin band at the edge (white trim, frame) keeps the room's look
+    # and the finish fades in over it, so nothing dark spills onto the trim or the wall
+    inner_ = cv2.erode((cover > 0.5).astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32)
+    gate_ = np.clip(_gf(Lg.astype(np.float32), cv2.GaussianBlur(inner_, (0, 0), 1.5), 2, 0.001), 0, 1)
+    gate_ = gate_ * np.clip((cv2.GaussianBlur(Lg.astype(np.float32), (0, 0), 2) - 0.50) / 0.18, 0, 1)
+    # clear windows: only what is really brighter than the room (the view) - the white trim and
+    # the wall around a small window are not, so they can't turn into a dark halo
+    g_bright = np.clip((Ys_ - (r75_ + 0.6)) / 0.5, 0, 1).astype(np.float32)
+    g_bright = np.clip(_gf(Lg.astype(np.float32), g_bright, 2, 0.001), 0, 1)
+    cl_ = cv2.dilate(clear_, np.ones((15, 15), np.uint8))
+    gate_ = gate_ * (1 - cl_) + g_bright * cl_
+    m = m * gate_
     m = cv2.resize(np.clip(m, 0, 1), (W_, H_), interpolation=cv2.INTER_LINEAR)[..., None]
     # smooth exposure field (no blocks): spread each window's value a little past its edge
     logk_s = cv2.dilate(logk, np.ones((7, 7), np.uint8)) if logk.min() >= 0 else -cv2.dilate(-logk, np.ones((7, 7), np.uint8))
