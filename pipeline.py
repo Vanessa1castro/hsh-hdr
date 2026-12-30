@@ -1629,9 +1629,19 @@ def _foliage(img):
 
 _SIMPLE_NEUTRAL = float(os.environ.get('HSH_SIMPLE_NEUTRAL', '1.0'))
 _SIMPLE_BLACK = os.environ.get('HSH_SIMPLE_BLACK', '0') == '1'   # off: Raj keeps open shadows on landscapes (Darro)
-_SIMPLE_DEF = [float(x) for x in os.environ.get('HSH_SIMPLE_DEF', '0.6,0.22').split(',')]   # texture, clarity
+_SIMPLE_DEF = [float(x) for x in os.environ.get('HSH_SIMPLE_DEF', '0.8,0.35').split(',')]   # texture, clarity
+_SIMPLE_BP = float(os.environ.get('HSH_SIMPLE_BP', '8'))
+_SIMPLE_SKYBLUE = float(os.environ.get('HSH_SIMPLE_SKYBLUE', '1.25'))
 _SIMPLE_TOPDOWN_CON = float(os.environ.get('HSH_SIMPLE_TOPDOWN_CON', '1.12'))
 _SIMPLE_WHITE = float(os.environ.get('HSH_SIMPLE_WHITE', '0.80'))   # linear value the 99th percentile should reach
+
+
+def _is_drone(items):
+    it = items[0] if items else {}
+    name = os.path.basename(str(it.get('path', ''))).upper()
+    make = str(it.get('make', '') or '').upper()
+    model = str(it.get('model', '') or '').upper()
+    return name.startswith('DJI') or 'DJI' in make or model.startswith('FC') or 'HASSELBLAD L' in model
 
 
 def _process_exterior_simple(lin, items):
@@ -1688,7 +1698,9 @@ def _process_exterior_simple(lin, items):
     if topdown:
         con = con * _SIMPLE_TOPDOWN_CON
     bp_ = float(np.percentile(sm_[..., 0], 1))
-    bp_ = float(np.clip(bp_ - 1.0, 0, 12)) if (_SIMPLE_BLACK or topdown) else 0.0    # black point -> ~L 1
+    # black point: straight-down shots to ~L 1; others to ~L 6 (Raj's exteriors: 1st pct ~L 5, real
+    # shadows - without it the photo looked cloudy)
+    bp_ = float(np.clip(bp_ - 1.0, 0, 12)) if (_SIMPLE_BLACK or topdown) else float(np.clip(bp_ - _SIMPLE_BP, 0, 14))
     if topdown:
         # asphalt / dark ground towards near-black like the editor's (10th percentile ~L 11)
         p10_ = float(np.percentile(sm_[..., 0], 10)) - bp_
@@ -1713,6 +1725,12 @@ def _process_exterior_simple(lin, items):
         f = 1 + (vib - 1) * np.clip(1 - C / 60, 0, 1)                         # vibrance: dull colours more
         lab[..., 1] = A * f
         lab[..., 2] = B * f
+        if _SIMPLE_SKYBLUE != 1:
+            # deeper blue sky like Raj's (b* ~-31): blues only, more where already blue
+            bl = np.clip((-lab[..., 2] - 4) / 10, 0, 1) * np.clip((lab[..., 0] - 35) / 20, 0, 1)
+            fb = 1 + (_SIMPLE_SKYBLUE - 1) * bl
+            lab[..., 1] *= fb
+            lab[..., 2] *= fb
         out[y0:y0 + 512] = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
     # definition: texture (fine detail) + clarity (local contrast), global like the ACR sliders
     img = _sharpen(out, amt=_SIMPLE_DEF[0], lc=_SIMPLE_DEF[1] * (1.4 if topdown else 1.0))
@@ -3259,9 +3277,11 @@ def _ext_shadows(img, stops):
 
 
 _ACR = os.environ.get('HSH_MERGE_ACR', '0') == '1'   # Photoshop/Lightroom way: one merge + global Camera Raw sliders, no masks
+_NATURAL_ADJ = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
+    'HSH_NATURAL_ADJ', 'contrast=45,highlights=-24,shadows=-29,whites=1').split(',') if kv)}
 _ACR_R = int(os.environ.get('HSH_ACR_R', '60'))
 _ACR_HK = float(os.environ.get('HSH_ACR_HK', '1.25'))
-_ACR_KNEE = float(os.environ.get('HSH_ACR_KNEE', '0.8'))
+_ACR_KNEE = float(os.environ.get('HSH_ACR_KNEE', '0.5'))
 _ACR_SET = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
     'HSH_ACR', 'shadows=47,highlights=-70,contrast=11,whites=6,blacks=-15,vibrance=10,l75=76').split(','))}
 
@@ -3341,6 +3361,13 @@ def _process_interior_acr(frames, items):
     lin = _merge_ext(frames)
     img = _tone_acr(lin)
     del lin
+    if _NATURAL_ADJ:
+        # the house standard: Vanessa's QC adjustment on 764 E LA (same maths as the Adjust panel)
+        import adjust as _adj
+        u8 = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+        img = _adj.apply(u8, _NATURAL_ADJ).astype(np.float32) / 255.0
+        del u8
+        _wlog(f'merge: house standard adjustment {_NATURAL_ADJ}')
     lp = _lens_params(items[0].get('model', ''), items[0].get('focal'), items[0])
     if lp:
         img = _lens(img, *lp)
