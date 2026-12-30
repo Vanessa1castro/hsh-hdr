@@ -3433,6 +3433,9 @@ def _natural_windows(img, lin_small):
             continue
         if float(np.median(Ys_[sel_])) < r75_ - 0.5:            # darker than the walls: reflection
             continue
+        if float(np.median(Ys_[sel_])) < r75_ + 0.3 and float(np.median(sat_)) < 0.10:
+            continue        # neutral and only wall-bright: a jamb or frame piece, not a view
+
         keep[sel_] = 1
     if keep.max() == 0:
         return img
@@ -3472,6 +3475,11 @@ def _natural_windows(img, lin_small):
         cover = np.maximum(cover, reg_)
     if cover.max() == 0:
         return img
+    # all clear windows of a photo share one exposure: a small separate piece of the same window
+    # (its end, behind a frame bar) got its own much darker exposure and showed as a dark bar
+    if clear_.max() > 0:
+        cl_px = (clear_ > 0.5) & (cover > 0.5)
+        logk[cl_px] = float(np.median(logk[cl_px]))
     cover = cv2.erode(cover, np.ones((3, 3), np.uint8))
     m = _gf(Lg.astype(np.float32), cv2.GaussianBlur(cover, (0, 0), 1.0), 2, 0.001)
     # within the glass only: a thin band at the edge (white trim, frame) keeps the room's look
@@ -3508,9 +3516,25 @@ def _natural_windows(img, lin_small):
     # nothing but the view may get darker: frames, trim and wall keep exactly the merge's look
     # (no dark edge or halo, however soft the mask is)
     # (clear windows only: a screened view is about as bright as the room and IS meant to darken)
-    prot = (np.clip((r75_ + 0.6 - Ys_) / 0.4, 0, 1) * cv2.dilate(clear_, np.ones((15, 15), np.uint8))).astype(np.float32)
+    # in clear windows the view is the coloured sky/trees; the white window frame inside the glass
+    # is neutral and must stay white too (it was turning dark grey with the view's exposure)
+    sat_px = lin_small.std(2) / np.maximum(lin_small.mean(2), 1e-6)
+    sat_px = cv2.GaussianBlur(sat_px.astype(np.float32), (0, 0), 0.8)
+    # brightness of the open sky in the clear windows: neutral things clearly darker than it (white
+    # frame, jamb, sash) are window parts, not view - they keep the room's look
+    clr_px = (clear_ > 0.5) & (cover > 0.5)
+    sky_ref = float(np.percentile(Ys_[clr_px], 80)) if clr_px.any() else r75_ + 3.0
+    neutral_ = np.clip((0.12 - sat_px) / 0.05, 0, 1) * np.clip((sky_ref - 0.4 - Ys_) / 0.4, 0, 1)
+    # anything clearly darker than the open sky (frame, jamb, sash, even trees) keeps the merge's
+    # look: only the sky itself is brought down
+    dark_ = np.clip((sky_ref - 0.5 - Ys_) / 0.4, 0, 1)
+    prot = cv2.dilate(np.maximum(dark_, neutral_).astype(np.float32), np.ones((3, 3), np.uint8))   # cover the fringe on the frame edge
+    prot = (prot * cv2.dilate(clear_, np.ones((15, 15), np.uint8))).astype(np.float32)
     prot = cv2.resize(cv2.GaussianBlur(prot, (0, 0), 1.0), (W_, H_), interpolation=cv2.INTER_LINEAR)[..., None]
     out = np.where(out < img, img * prot + out * (1 - prot), out)
+    if os.environ.get('HSH_WINDUMP'):
+        np.savez('/tmp/windump.npz', Ys=Ys_, r75=r75_, sat=sat_px, prot=cv2.resize(prot[..., 0], (Ys_.shape[1], Ys_.shape[0])),
+                 m=cv2.resize(m[..., 0], (Ys_.shape[1], Ys_.shape[0])), clear=clear_, cover=cover, logk=logk)
     return out
 
 
