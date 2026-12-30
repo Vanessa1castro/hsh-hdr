@@ -383,7 +383,7 @@ class Worker(threading.Thread):
             street = md.get('name') or street
         except Exception:
             pass
-        return prop, street
+        return (prop + '/' + DELIVER_SUB if DELIVER_SUB else prop), street
 
     def _deliver_photo(self, job, photo, d):
         """HIGH RESOLUTION = the full photo; MLS RESOLUTION = 2048 px wide, about 1 MB. The
@@ -469,6 +469,11 @@ class Worker(threading.Thread):
 
 
 AUTO_DELIVER = os.environ.get('HSH_AUTO_DELIVER', '1') == '1'
+# while testing, deliveries go to <property>/APP TEST/HIGH RESOLUTION etc. so the client's real
+# folders are untouched; set HSH_DELIVER_SUB=none in Railway to deliver to the real folders
+DELIVER_SUB = os.environ.get('HSH_DELIVER_SUB', 'APP TEST').strip()
+if DELIVER_SUB.lower() in ('', 'none', 'off', '0'):
+    DELIVER_SUB = ''
 MLS_WIDTH = int(os.environ.get('HSH_MLS_WIDTH', '2048'))
 MLS_BYTES = int(os.environ.get('HSH_MLS_BYTES', str(1000 * 1024)))
 
