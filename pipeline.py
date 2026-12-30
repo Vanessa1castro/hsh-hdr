@@ -3283,9 +3283,10 @@ _ACR_VIEWDEF = float(os.environ.get('HSH_ACR_VIEWDEF', '0'))   # extra definitio
 _ACR_VIEWDARK = float(os.environ.get('HSH_ACR_VIEWDARK', '0'))   # stops darker in views
 _ACR_VIEWDESAT = float(os.environ.get('HSH_ACR_VIEWDESAT', '0'))   # views: less cyan, natural blue
 _NATURAL_WIN = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
-    'HSH_NATURAL_WIN', 'exposure=-0.45,contrast=35,clarity=45,vibrance=-15,blacks=-20').split(',') if kv)}
+    'HSH_NATURAL_WIN', 'contrast=25,clarity=35,vibrance=-30,saturation=-10').split(',') if kv)}
+_NATURAL_WINMID = float(os.environ.get('HSH_NATURAL_WINMID', '0.15'))   # linear mid level of a window view (Raj's views ~1 stop under the room)
 _ACR_R = int(os.environ.get('HSH_ACR_R', '60'))
-_ACR_HK = float(os.environ.get('HSH_ACR_HK', '1.25'))
+_ACR_HK = float(os.environ.get('HSH_ACR_HK', '1.6'))
 _ACR_KNEE = float(os.environ.get('HSH_ACR_KNEE', '0.5'))
 _ACR_SET = {k: float(v) for k, v in (kv.split('=') for kv in os.environ.get(
     'HSH_ACR', 'shadows=47,highlights=-70,contrast=11,whites=6,blacks=-15,vibrance=10,l75=76').split(','))}
@@ -3422,16 +3423,56 @@ def _natural_windows(img, lin_small):
         keep[sel_] = 1
     if keep.max() == 0:
         return img
+    lcc0_ = lcc_.copy()
+    keep0_ = keep.copy()
     Lg = cv2.cvtColor(small, cv2.COLOR_RGB2LAB)[..., 0] / 100.0
-    m = _gf(Lg.astype(np.float32), cv2.GaussianBlur(keep, (0, 0), 1.5), 3, 0.002)
+    # grow each window to its frame: spread along the view (smooth/bright) and stop at edges
+    # (window frames, curtain edges), so the finish always covers the whole glass and never
+    # leaves a step inside a view
+    seed_ = cv2.erode(keep, np.ones((5, 5), np.uint8))
+    reach_ = _rf_spread(seed_, cv2.GaussianBlur((Lg * 100).astype(np.float32), (0, 0), 1.0), 80.0, 10.0)
+    near_ = cv2.dilate(keep, np.ones((61, 61), np.uint8))
+    keep2 = np.clip(reach_ * 3.0, 0, 1) * near_
+    # each grown pixel takes the exposure of the window it grew from
+    keep = np.maximum(keep, (keep2 > 0.5).astype(np.float32))
+    lcc_ = cv2.dilate(lcc_.astype(np.float32), np.ones((61, 61), np.uint8)).astype(np.int32) * (keep > 0)
+    # stay just inside the glass: the frame and its glare keep the room's look (no dark smear)
+    keep = cv2.erode(keep, np.ones((3, 3), np.uint8))
+    m = _gf(Lg.astype(np.float32), cv2.GaussianBlur(keep, (0, 0), 1.0), 2, 0.001)
     # only the bright view through the glass: dark curtains, frames and screens fade out, so the
     # AI's outline can never show as a band across a curtain
     m = m * np.clip((cv2.GaussianBlur(Lg.astype(np.float32), (0, 0), 2) - 0.50) / 0.18, 0, 1)
     m = cv2.resize(np.clip(m, 0, 1), (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)[..., None]
-    u8 = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+    # each window its own exposure straight from the merge (like the dark bracket an editor masks
+    # in): the view's middle goes to Raj's level, then a little contrast and clarity
+    H_, W_ = img.shape[:2]
+    lin_up = None
+    fin = img.copy()
+    kv_map = np.zeros(keep.shape, np.float32)
+    Yl_ = lin_small.mean(2)
+    for c_ in range(1, ncc_):
+        sel_ = (lcc_ == c_) & (keep > 0)
+        core_ = (lcc0_ == c_) & (keep0_ > 0)
+        if core_.sum() < 20:
+            continue
+        kv_map[sel_] = _NATURAL_WINMID / max(float(np.median(Yl_[core_])), 1e-6)
+    # spread each window's exposure a little past its outline, so the soft edge blends evenly
+    kv_s = cv2.dilate(kv_map, np.ones((7, 7), np.uint8))
+    kv_full = cv2.resize(kv_s, (W_, H_), interpolation=cv2.INTER_NEAREST)
+    return_lin = getattr(_natural_windows, 'lin', None)
+    if return_lin is None:
+        return img
+    for y0 in range(0, H_, 512):
+        k_ = kv_full[y0:y0 + 512, :, None]
+        x = return_lin[y0:y0 + 512] * k_
+        over = np.maximum(x - 0.6, 0)
+        x = np.minimum(x, 0.6) + 0.4 * (1 - np.exp(-over / 0.4))
+        g = _srgb_gamma(np.clip(x, 0, 1))
+        fin[y0:y0 + 512] = np.where(k_ > 0, g, fin[y0:y0 + 512])
+    u8 = (np.clip(fin, 0, 1) * 255 + 0.5).astype(np.uint8)
     fin = _adj.apply(u8, _NATURAL_WIN).astype(np.float32) / 255.0
     del u8
-    _wlog(f'merge: window finish {_NATURAL_WIN} on {100 * float((keep > 0).mean()):.1f}% of the photo')
+    _wlog(f'merge: windows from the merge at mid {_NATURAL_WINMID} + {_NATURAL_WIN} on {100 * float((keep > 0).mean()):.1f}% of the photo')
     return img * (1 - m) + fin * m
 
 
@@ -3440,13 +3481,15 @@ def _process_interior_acr(frames, items):
     lin = _merge_ext(frames)
     img = _tone_acr(lin)
     lin_small = cv2.resize(lin, (1500, int(round(1500 * lin.shape[0] / lin.shape[1]))), interpolation=cv2.INTER_AREA)
-    del lin
+    _natural_windows.lin = lin
     if _NATURAL_WIN:
         try:
             img = _natural_windows(img, lin_small)
         except Exception as e:
             _wlog(f'merge: window finish skipped: {e}')
     del lin_small
+    _natural_windows.lin = None
+    del lin
     if _NATURAL_ADJ:
         # the house standard: Vanessa's QC adjustment on 764 E LA (same maths as the Adjust panel)
         import adjust as _adj
