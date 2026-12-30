@@ -177,10 +177,16 @@ class Worker(threading.Thread):
         if shutil.disk_usage(root).free >= want:
             return
         jobs = [j for j in self.store.all() if j['id'] != keep]
-        old = time.time() - 3 * 86400
-        order = ([j for j in jobs if j['status'] == 'done'] + [j for j in jobs if j['status'] == 'error'] +
-                 [j for j in jobs if j['status'] == 'review' and j['created'] < old])
-        for j in sorted(order, key=lambda j: (j['status'] != 'done', j['status'] != 'error', j['created'])):
+        def in_dbx(j):
+            return bool(j['photos']) and all(p.get('delivered') or p.get('in_dropbox') for p in j['photos'])
+        busy = ('queued', 'send_queued', 'downloading', 'grouping', 'processing', 'saving', 'sending', 'receiving')
+        # oldest first: sent edits, failed ones, edits already in Dropbox, then any other finished edit
+        groups = [[j for j in jobs if j['status'] == 'done'],
+                  [j for j in jobs if j['status'] == 'error'],
+                  [j for j in jobs if j['status'] == 'review' and in_dbx(j)],
+                  [j for j in jobs if j['status'] == 'review' and not in_dbx(j)]]
+        order = [j for g in groups for j in sorted(g, key=lambda j: j['created']) if j['status'] not in busy]
+        for j in order:
             if shutil.disk_usage(root).free >= want:
                 break
             print(f"[disk] deleting old edit {j['id']} ({j['name']}, {j['status']}) to make room")
@@ -242,6 +248,12 @@ class Worker(threading.Thread):
         if job['source'] == 'dropbox':
             self._set(job, 'downloading', 'Listing files')
             files = [f for f in self._dbx(job).list_link(job['link']) if raw_io.is_raw(f['name'])]
+            # the same frame copied into a sub-folder (e.g. PHOTOS/test) counts once: keep the
+            # copy closest to the top of the folder
+            uniq = {}
+            for f in sorted(files, key=lambda f: f['path'].count('/')):
+                uniq.setdefault(f['name'].lower(), f)
+            files = list(uniq.values())
             if not files:
                 raise RuntimeError('No RAW files found in that Dropbox folder.')
             job['raw_count'] = len(files)
