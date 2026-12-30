@@ -177,6 +177,29 @@ class Dropbox:
                 time.sleep(2 ** attempt)
         raise DropboxError(f'download {rel_path}: failed after {retries} tries')
 
+    def download_path(self, dropbox_path, dest, retries=4):
+        """Download a file from the team space by its path (used to bring a delivered photo
+        back for a revision)."""
+        tmp = dest + '.part'
+        for attempt in range(retries):
+            try:
+                with requests.post(f'{CONTENT}/files/download', headers=self._headers(
+                        {'Dropbox-API-Arg': json.dumps({'path': dropbox_path})}, root=True), stream=True,
+                        timeout=120) as r:
+                    if r.status_code == 429 or r.status_code >= 500:
+                        time.sleep(2 ** attempt)
+                        continue
+                    if r.status_code != 200:
+                        raise DropboxError(f'download {dropbox_path}: {r.status_code} {r.text[:200]}')
+                    with open(tmp, 'wb') as fh:
+                        for chunk in r.iter_content(1 << 20):
+                            fh.write(chunk)
+                os.replace(tmp, dest)
+                return
+            except requests.RequestException:
+                time.sleep(2 ** attempt)
+        raise DropboxError(f'download {dropbox_path}: failed after {retries} tries')
+
     def download_link_head(self, url, rel_path, dest, nbytes=4 * 1024 * 1024):
         """Fetch only the first bytes of a file (enough for the EXIF data)."""
         with requests.post(f'{CONTENT}/sharing/get_shared_link_file', headers=self._headers(

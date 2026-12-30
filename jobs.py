@@ -405,7 +405,18 @@ class Worker(threading.Thread):
             self.store.save(job)
             return
         photo['delivered'] = True
+        photo['adjust'] = {}   # the delivered photo is the new starting point for any revision
         job['saved_count'] = sum(1 for p in job['photos'] if p.get('delivered'))
+        # the server disk is small: the full-size files live in Dropbox now; a revision
+        # brings the delivered photo back (fetch_delivered)
+        for f in (local, os.path.join(d, 'orig', photo['name'] + '.jpg')):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+        zp = os.path.join(d, 'photos.zip')
+        if os.path.exists(zp):
+            os.remove(zp)
         self.store.save(job)
 
     def _send_auto(self, job):
@@ -517,6 +528,20 @@ def write_edit_preview(d, name, rgb):
     small = cv2.resize(rgb, (sw, max(1, round(h * sw / w))), interpolation=cv2.INTER_AREA)
     cv2.imwrite(os.path.join(d, 'preview', name + '_edit.jpg'), cv2.cvtColor(small, cv2.COLOR_RGB2BGR),
                 [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
+def fetch_delivered(store, job, name, dbx):
+    """Revision of a delivered photo: bring the HIGH RESOLUTION file back from Dropbox as the
+    starting point (only if it is no longer on the server)."""
+    d = store.dir(job['id'])
+    out_p = os.path.join(d, 'out', name + '.jpg')
+    if os.path.exists(out_p) or not job.get('dropbox_dest'):
+        return
+    os.makedirs(os.path.dirname(out_p), exist_ok=True)
+    dbx.download_path(f"{job['dropbox_dest']}/HIGH RESOLUTION/{name}.jpg", out_p)
+    orig_p = os.path.join(d, 'orig', name + '.jpg')
+    if os.path.exists(orig_p):
+        os.remove(orig_p)
 
 
 def apply_adjustments(store, job, name, settings):

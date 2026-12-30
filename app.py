@@ -15,7 +15,7 @@ from dropbox_client import Dropbox, DropboxError
 import raw_io
 from web_assets import CSS, JS, INDEX_HTML, LOGIN_HTML
 import adjust
-from jobs import STATUS_LABELS, JobStore, Worker, apply_adjustments, write_edit_preview
+from jobs import STATUS_LABELS, JobStore, Worker, apply_adjustments, fetch_delivered, write_edit_preview
 
 DATA_DIR = os.environ.get('DATA_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data'))
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -355,6 +355,8 @@ def api_adjust(jid, name):
     data = request.get_json(force=True, silent=True) or {}
     with _adjust_lock:
         try:
+            if job.get('auto_deliver') and p.get('delivered'):
+                fetch_delivered(store, job, name, ACCOUNTS[_account(job.get('account'))])
             s = apply_adjustments(store, job, name, data.get('settings') or {})
         except Exception as e:
             return jsonify(error=f'Could not apply the changes: {e}'), 500
@@ -409,17 +411,26 @@ def _apply_all_worker(jid, settings):
                 store.save(job)
             with _adjust_lock:
                 try:
+                    ph = _photo(job, name)
+                    if job.get('auto_deliver') and ph.get('delivered'):
+                        fetch_delivered(store, job, name, ACCOUNTS[_account(job.get('account'))])
                     s = apply_adjustments(store, job, name, settings)
                 except Exception as e:
                     print(f'[apply-all] {name}: {e}')
                     continue
-            _update_photo(jid, name, adjust=s)
+            if job.get('auto_deliver'):
+                _update_photo(jid, name, adjust=s, delivered=False)
+            else:
+                _update_photo(jid, name, adjust=s)
     finally:
         with _job_lock:
             job = store.get(jid)
             if job:
                 job['applying'] = ''
+                if job.get('auto_deliver') and any(not p.get('delivered') for p in job['photos']):
+                    job['status'], job['save_error'] = 'send_queued', ''   # send the revisions
                 store.save(job)
+        worker.wake.set()
 
 
 @app.route('/api/jobs/<jid>/apply_all', methods=['POST'])
