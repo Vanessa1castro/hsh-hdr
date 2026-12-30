@@ -50,7 +50,9 @@ class JobStore:
                'created': time.time(), 'updated': time.time(), 'raw_count': 0,
                'sets_total': 0, 'sets_done': 0, 'photos': [], 'failed': [], 'dropbox_dest': '',
                'saved_count': 0, 'error': '', 'address': address or '', 'account': account or 'hsh',
-               'sky_replace': bool(sky_replace), 'look': look or 'hsh'}
+               'sky_replace': bool(sky_replace), 'look': look or 'hsh',
+               # straight to the property's HIGH RESOLUTION + MLS RESOLUTION folders, no approval step
+               'auto_deliver': bool(save_to_dropbox and source == 'dropbox' and AUTO_DELIVER)}
         self.save(job)
         return job
 
@@ -275,7 +277,9 @@ class Worker(threading.Thread):
             if job['save_to_dropbox'] and not job['dropbox_dest']:
                 try:
                     meta = self._dbx(job).link_metadata(job['link'])
-                    if meta.get('path_lower'):
+                    if meta.get('path_lower') and job.get('auto_deliver'):
+                        job['dropbox_dest'], job['street'] = self._property_folder(job, meta['path_lower'])
+                    elif meta.get('path_lower'):
                         job['dropbox_dest'] = meta['path_lower'].rstrip('/') + '/edited'
                     else:
                         job['dropbox_dest'] = '/HSH Edited/' + meta.get('name', job['name'])
@@ -359,9 +363,86 @@ class Worker(threading.Thread):
         msg = f"{len(job['photos'])} photos ready for review"
         if job['failed']:
             msg += f", {len(job['failed'])} could not be edited"
+        if job.get('auto_deliver') and job['photos'] and job.get('dropbox_dest'):
+            for p in job['photos']:
+                p['approved'] = True
+            self._set(job, 'send_queued', msg + ' - sending to HIGH & MLS RESOLUTION')
+            return
         self._set(job, 'review' if job['photos'] else 'done', msg)
 
+    def _property_folder(self, job, link_path):
+        """The property folder is the one that holds RAW (the link usually points to RAW or
+        RAW/PHOTOS). Returns (path, street name as shown in Dropbox)."""
+        parts = link_path.strip('/').split('/')
+        idx = next((i for i, x in enumerate(parts) if x == 'raw' or x.startswith('raw ')), None)
+        prop = '/' + '/'.join(parts[:idx] if idx else parts[:-1] if len(parts) > 1 else parts)
+        street = prop.rsplit('/', 1)[-1]
+        try:
+            md = self._dbx(job).rpc('files/get_metadata', {'path': prop}, root=True)
+            prop = md.get('path_display') or prop
+            street = md.get('name') or street
+        except Exception:
+            pass
+        return prop, street
+
+    def _deliver_photo(self, job, photo, d):
+        """HIGH RESOLUTION = the full photo; MLS RESOLUTION = 2048 px wide, about 1 MB. The
+        files stay on the site so a revision (Adjust) can be sent again; Dropbox copies are
+        replaced."""
+        local = os.path.join(d, 'out', photo['name'] + '.jpg')
+        if not os.path.exists(local):
+            return
+        dbx = self._dbx(job)
+        try:
+            dbx.upload(local, f"{job['dropbox_dest']}/HIGH RESOLUTION/{photo['name']}.jpg")
+            mls = os.path.join(d, 'mls.tmp.jpg')
+            make_mls(local, mls)
+            dbx.upload(mls, f"{job['dropbox_dest']}/MLS RESOLUTION/{photo['name']}.jpg")
+            os.remove(mls)
+        except Exception as e:
+            traceback.print_exc()
+            job['save_error'] = str(e)[:300]
+            self.store.save(job)
+            return
+        photo['delivered'] = True
+        job['saved_count'] = sum(1 for p in job['photos'] if p.get('delivered'))
+        self.store.save(job)
+
+    def _send_auto(self, job):
+        jid = job['id']
+        d = self.store.dir(jid)
+        job['save_error'] = ''
+        self.store.save(job)
+        names = [p['name'] for p in job['photos'] if not p.get('delivered')]
+        revision = any(p.get('delivered') for p in job['photos'])
+        for k, name in enumerate(names, 1):
+            job = self.store.get(jid)
+            self._set(job, 'sending', f'Sending {k} of {len(names)} to HIGH & MLS RESOLUTION')
+            photo = next((p for p in job['photos'] if p['name'] == name), None)
+            if photo:
+                self._deliver_photo(job, photo, d)
+            if job.get('save_error'):
+                break
+        job = self.store.get(jid)
+        if job.get('save_error'):
+            self._set(job, 'review', 'Could not send to Dropbox')
+            return
+        n = len(job['photos'])
+        note = ''
+        try:
+            import clickup_client
+            word = 'Revision delivered' if revision else 'Photos edited'
+            note = clickup_client.mark_ready(job.get('street') or '', f"{word} by HSH Studio: {n} photos in HIGH RESOLUTION and MLS RESOLUTION.")
+        except Exception as e:
+            traceback.print_exc()
+            note = f'ClickUp: {str(e)[:120]}'
+        job['clickup'] = note
+        # stays open for revisions: Adjust a photo and it is sent again
+        self._set(job, 'review', f"{n} photos delivered to HIGH & MLS RESOLUTION · {note} · Adjust any photo to send a revision")
+
     def send(self, job):
+        if job.get('auto_deliver'):
+            return self._send_auto(job)
         """Upload the approved photos to the client's edited folder. The job is re-read before
         each photo so approvals made on the site meanwhile are not overwritten."""
         jid = job['id']
@@ -385,6 +466,32 @@ class Worker(threading.Thread):
             self._set(job, 'review', f"{job['saved_count']} sent to Dropbox · {left} still to review")
         else:
             self._set(job, 'done', f"{job['saved_count']} photos saved to Dropbox")
+
+
+AUTO_DELIVER = os.environ.get('HSH_AUTO_DELIVER', '1') == '1'
+MLS_WIDTH = int(os.environ.get('HSH_MLS_WIDTH', '2048'))
+MLS_BYTES = int(os.environ.get('HSH_MLS_BYTES', str(1000 * 1024)))
+
+
+def make_mls(src, dst):
+    """MLS copy: MLS_WIDTH px on the long side, the best JPEG quality that stays under MLS_BYTES."""
+    img = cv2.imread(src, cv2.IMREAD_COLOR)
+    h, w = img.shape[:2]
+    s = min(1.0, MLS_WIDTH / max(h, w))
+    if s < 1:
+        img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
+    lo, hi, best = 60, 95, None
+    while lo <= hi:
+        q = (lo + hi) // 2
+        ok, buf = cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, q])
+        if len(buf) <= MLS_BYTES:
+            best, lo = buf, q + 1
+        else:
+            hi = q - 1
+    if best is None:
+        ok, best = cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 60])
+    with open(dst, 'wb') as fh:
+        fh.write(best.tobytes())
 
 
 # company tag in delivery names: "5310 Zelzah Ave- HsHProd-7" / "... - CR8LA-7"

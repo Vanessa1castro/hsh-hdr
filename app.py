@@ -350,7 +350,7 @@ def api_adjust(jid, name):
     if err:
         return err
     p = _photo(job, name)
-    if p.get('in_dropbox'):
+    if p.get('in_dropbox') and not job.get('auto_deliver'):
         return jsonify(error='This photo is already in Dropbox.'), 409
     data = request.get_json(force=True, silent=True) or {}
     with _adjust_lock:
@@ -361,7 +361,15 @@ def api_adjust(jid, name):
     fields = {'adjust': s}
     if 'approved' in data:
         fields['approved'] = bool(data['approved'])
+    if job.get('auto_deliver') and p.get('delivered'):
+        fields['delivered'] = False          # revision: send this photo again (replaces HIGH + MLS)
     job, p = _update_photo(jid, name, **fields)
+    if job.get('auto_deliver') and not p.get('delivered'):
+        with _job_lock:
+            job = store.get(jid)
+            job['status'], job['save_error'] = 'send_queued', ''
+            store.save(job)
+        worker.wake.set()
     return jsonify(photo=p, job=_public(job))
 
 
