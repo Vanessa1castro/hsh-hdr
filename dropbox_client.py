@@ -177,6 +177,18 @@ class Dropbox:
                 time.sleep(2 ** attempt)
         raise DropboxError(f'download {rel_path}: failed after {retries} tries')
 
+    def folder_link(self, dropbox_path):
+        """A view link for a folder (the existing one if it already has one)."""
+        try:
+            r = self.rpc('sharing/create_shared_link_with_settings', {'path': dropbox_path}, root=True)
+            return r.get('url', '')
+        except Exception as e:
+            if 'shared_link_already_exists' not in str(e):
+                raise
+        r = self.rpc('sharing/list_shared_links', {'path': dropbox_path, 'direct_only': True}, root=True)
+        links = r.get('links') or []
+        return links[0]['url'] if links else ''
+
     def download_path(self, dropbox_path, dest, retries=4):
         """Download a file from the team space by its path (used to bring a delivered photo
         back for a revision)."""

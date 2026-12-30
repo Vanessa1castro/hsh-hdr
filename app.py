@@ -1,5 +1,7 @@
 """HSH HDR Studio - private web app for merging bracketed RAWs into edited photos."""
 import hmac
+import json
+import time
 import os
 import re
 import secrets
@@ -55,6 +57,54 @@ worker = Worker(store, ACCOUNTS, retention_days=int(os.environ.get('KEEP_DAYS', 
 def _account(value):
     return value if value in ACCOUNTS else 'hsh'
 worker.start()
+
+
+def _clickup_watch():
+    """Every few minutes: photo tasks that reached "uploads completed" start editing by
+    themselves (RAW link from the task description), the task goes to "in-progess", and when
+    HIGH + MLS are delivered it goes to "done - ready for review"."""
+    import clickup_client as cu
+    seen_p = os.path.join(DATA_DIR, 'clickup_started.json')
+    every = int(os.environ.get('CLICKUP_POLL_MIN', '5')) * 60
+    time.sleep(30)
+    while True:
+        try:
+            if cu.configured() and ACCOUNTS['hsh'].connected:
+                try:
+                    seen = json.load(open(seen_p))
+                except Exception:
+                    seen = {}
+                for t in cu.ready_photo_tasks():
+                    if t['id'] in seen:
+                        continue
+                    detail = cu.task_detail(t['id'])
+                    link = cu.raw_link(detail.get('markdown_description') or detail.get('description') or '')
+                    if not link:
+                        cu.set_status(t['id'], t['status']['status'],
+                                      'HSH Studio: no RAW Dropbox link in the description, so editing did not start.')
+                        seen[t['id']] = 'no link'
+                        continue
+                    street = (detail.get('list') or {}).get('name') or t['name'].split(',')[0]
+                    tags = {x.get('name', '').lower() for x in detail.get('tags', [])}
+                    look = 'natural' if 'natural' in tags else os.environ.get('CLICKUP_LOOK', 'hsh')
+                    job = store.create(street, 'dropbox', link=link, address=_clean_address(street),
+                                       account='hsh', look=look)
+                    job['clickup_task'] = t['id']
+                    store.save(job)
+                    seen[t['id']] = job['id']
+                    cu.set_status(t['id'], cu.WORKING_STATUS,
+                                  f'HSH Studio started editing ({look} look). The photos will go to HIGH RESOLUTION '
+                                  f'and MLS RESOLUTION and this task will move to "{cu.DONE_STATUS}".')
+                    print(f"[clickup] started {t['name']} -> job {job['id']}")
+                    worker.wake.set()
+                with open(seen_p, 'w') as fh:
+                    json.dump(seen, fh)
+        except Exception as e:
+            print(f'[clickup] watch: {e}')
+        time.sleep(every)
+
+
+threading.Thread(target=_clickup_watch, daemon=True).start()
 
 
 # ------------------------------------------------------------------ auth --

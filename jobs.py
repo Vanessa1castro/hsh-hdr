@@ -440,13 +440,35 @@ class Worker(threading.Thread):
             return
         n = len(job['photos'])
         note = ''
+        links_note = ''
         try:
             import clickup_client
             word = 'Revision delivered' if revision else 'Photos edited'
-            note = clickup_client.mark_ready(job.get('street') or '', f"{word} by HSH Studio: {n} photos in HIGH RESOLUTION and MLS RESOLUTION.")
+            text = f"{word} by HSH Studio: {n} photos in HIGH RESOLUTION and MLS RESOLUTION."
+            links_note = ''
+            if clickup_client.configured() and not revision:
+                try:
+                    dbx = self._dbx(job)
+                    high = dbx.folder_link(job['dropbox_dest'] + '/HIGH RESOLUTION')
+                    mls = dbx.folder_link(job['dropbox_dest'] + '/MLS RESOLUTION')
+                    task_id = job.get('clickup_task')
+                    if not task_id:
+                        t, _ = clickup_client.find_photo_task(job.get('street') or '')
+                        task_id = t and t['id']
+                        job['clickup_task'] = task_id or ''
+                    if task_id and high and mls:
+                        links_note = ' · links added' if clickup_client.put_links(task_id, high, mls) else ' · links NOT added'
+                except Exception as e:
+                    traceback.print_exc()
+                    links_note = f' · links failed ({str(e)[:80]})'
+            if job.get('clickup_task') and clickup_client.configured():
+                note = clickup_client.mark_task_ready(job['clickup_task'], text)
+            else:
+                note = clickup_client.mark_ready(job.get('street') or '', text)
         except Exception as e:
             traceback.print_exc()
             note = f'ClickUp: {str(e)[:120]}'
+        note += links_note
         job['clickup'] = note
         # stays open for revisions: Adjust a photo and it is sent again
         self._set(job, 'review', f"{n} photos delivered to HIGH & MLS RESOLUTION · {note} · Adjust any photo to send a revision")
