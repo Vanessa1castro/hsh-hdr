@@ -15079,654 +15079,7569 @@
      }
     }
    ]
+  },
+  "11848 Eddleston Dr": {
+   "client": "Chris Williams",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-1.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      9.09,
+      27.19,
+      42.27,
+      55.05,
+      72.81,
+      93.93,
+      96.41
+     ],
+     "white_Lab": [
+      87.05,
+      0.5,
+      3.12
+     ],
+     "contrast": {
+      "global_95_5": 66.74,
+      "L_std": 21.16,
+      "mid_slope_75_25": 30.54,
+      "black_share_L15": 1.992,
+      "white_clip_L95": 3.034
+     },
+     "color": {
+      "chroma_mean": 10.44,
+      "chroma_p90": 21.23,
+      "warm_40_90": 15.78,
+      "green_100_160": 9.64,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.5,
+       3.12
+      ],
+      "chroma_bright_L80": 3.11,
+      "chroma_mid_L40_70": 13.38,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.81,
+      "lc_s10": 7.97,
+      "lc_s25": 10.49,
+      "fine_s1_5": 3.481,
+      "sobel_mean": 18.3
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-6.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      7.51,
+      16.97,
+      50.43,
+      72.75,
+      78.22,
+      85.13,
+      91.66
+     ],
+     "white_Lab": [
+      78.19,
+      0.37,
+      2.18
+     ],
+     "contrast": {
+      "global_95_5": 68.16,
+      "L_std": 21.2,
+      "mid_slope_75_25": 27.79,
+      "black_share_L15": 4.356,
+      "white_clip_L95": 0.445
+     },
+     "color": {
+      "chroma_mean": 6.69,
+      "chroma_p90": 17.72,
+      "warm_40_90": 14.12,
+      "green_100_160": 11.46,
+      "blue_220_290": 14.66,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.37,
+       2.18
+      ],
+      "chroma_bright_L80": 3.56,
+      "chroma_mid_L40_70": 12.22,
+      "sky_Lab": [
+       59.66,
+       2.04,
+       -17.23
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.94,
+      "lc_s10": 7.68,
+      "lc_s25": 9.59,
+      "fine_s1_5": 3.741,
+      "sobel_mean": 16.5
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-12.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      9.73,
+      22.91,
+      60.48,
+      74.27,
+      79.17,
+      89.02,
+      97.39
+     ],
+     "white_Lab": [
+      79.42,
+      0.83,
+      2.86
+     ],
+     "contrast": {
+      "global_95_5": 66.11,
+      "L_std": 19.51,
+      "mid_slope_75_25": 18.7,
+      "black_share_L15": 2.479,
+      "white_clip_L95": 2.269
+     },
+     "color": {
+      "chroma_mean": 7.95,
+      "chroma_p90": 16.42,
+      "warm_40_90": 12.61,
+      "green_100_160": 8.63,
+      "blue_220_290": 10.73,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.83,
+       2.86
+      ],
+      "chroma_bright_L80": 6.92,
+      "chroma_mid_L40_70": 11.28,
+      "sky_Lab": [
+       74.69,
+       -0.56,
+       -13.15
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.62,
+      "lc_s10": 6.29,
+      "lc_s25": 8.59,
+      "fine_s1_5": 2.956,
+      "sobel_mean": 13.4
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-17.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      2.54,
+      6.65,
+      50.37,
+      81.13,
+      87.21,
+      93.13,
+      97.05
+     ],
+     "white_Lab": [
+      85.24,
+      0.34,
+      0.39
+     ],
+     "contrast": {
+      "global_95_5": 86.49,
+      "L_std": 28.5,
+      "mid_slope_75_25": 36.84,
+      "black_share_L15": 11.172,
+      "white_clip_L95": 2.23
+     },
+     "color": {
+      "chroma_mean": 4.74,
+      "chroma_p90": 13.84,
+      "warm_40_90": 15.97,
+      "green_100_160": 12.71,
+      "blue_220_290": 13.27,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.34,
+       0.39
+      ],
+      "chroma_bright_L80": 2.55,
+      "chroma_mid_L40_70": 8.13,
+      "sky_Lab": [
+       58.08,
+       0.99,
+       -21.83
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.55,
+      "lc_s10": 7.91,
+      "lc_s25": 10.47,
+      "fine_s1_5": 3.035,
+      "sobel_mean": 12.37
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-23.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      11.14,
+      30.87,
+      50.97,
+      69.68,
+      81.15,
+      89.43,
+      93.78
+     ],
+     "white_Lab": [
+      81.4,
+      -0.16,
+      0.86
+     ],
+     "contrast": {
+      "global_95_5": 58.56,
+      "L_std": 19.31,
+      "mid_slope_75_25": 30.18,
+      "black_share_L15": 1.688,
+      "white_clip_L95": 0.742
+     },
+     "color": {
+      "chroma_mean": 7.43,
+      "chroma_p90": 21.62,
+      "warm_40_90": 16.5,
+      "green_100_160": null,
+      "blue_220_290": 10.23,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.16,
+       0.86
+      ],
+      "chroma_bright_L80": 1.44,
+      "chroma_mid_L40_70": 12.28,
+      "sky_Lab": [
+       65.31,
+       -0.47,
+       -13.75
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.91,
+      "lc_s10": 8.02,
+      "lc_s25": 10.34,
+      "fine_s1_5": 3.407,
+      "sobel_mean": 15.86
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-28.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      3.71,
+      11.63,
+      44.2,
+      71.45,
+      74.84,
+      82.81,
+      91.53
+     ],
+     "white_Lab": [
+      76.12,
+      0.68,
+      2.84
+     ],
+     "contrast": {
+      "global_95_5": 71.19,
+      "L_std": 22.85,
+      "mid_slope_75_25": 30.64,
+      "black_share_L15": 6.629,
+      "white_clip_L95": 0.42
+     },
+     "color": {
+      "chroma_mean": 5.22,
+      "chroma_p90": 9.55,
+      "warm_40_90": 9.76,
+      "green_100_160": 16.35,
+      "blue_220_290": 10.55,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.68,
+       2.84
+      ],
+      "chroma_bright_L80": 3.47,
+      "chroma_mid_L40_70": 6.61,
+      "sky_Lab": [
+       55.97,
+       -2.63,
+       -16.75
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.66,
+      "lc_s10": 7.88,
+      "lc_s25": 10.31,
+      "fine_s1_5": 3.375,
+      "sobel_mean": 13.7
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-34.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      8.98,
+      15.11,
+      43.67,
+      64.19,
+      73.18,
+      89.37,
+      93.44
+     ],
+     "white_Lab": [
+      80.1,
+      0.2,
+      1.11
+     ],
+     "contrast": {
+      "global_95_5": 74.26,
+      "L_std": 21.64,
+      "mid_slope_75_25": 29.51,
+      "black_share_L15": 4.952,
+      "white_clip_L95": 0.652
+     },
+     "color": {
+      "chroma_mean": 7.07,
+      "chroma_p90": 14.43,
+      "warm_40_90": 12.57,
+      "green_100_160": 12.37,
+      "blue_220_290": 11.56,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.2,
+       1.11
+      ],
+      "chroma_bright_L80": 6.24,
+      "chroma_mid_L40_70": 8.31,
+      "sky_Lab": [
+       66.12,
+       -0.77,
+       -15.99
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.2,
+      "lc_s10": 8.24,
+      "lc_s25": 10.67,
+      "fine_s1_5": 3.852,
+      "sobel_mean": 18.03
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-39.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      11.3,
+      20.03,
+      32.92,
+      42.15,
+      54.21,
+      74.46,
+      90.11
+     ],
+     "white_Lab": [
+      82.76,
+      0.32,
+      1.7
+     ],
+     "contrast": {
+      "global_95_5": 54.44,
+      "L_std": 16.58,
+      "mid_slope_75_25": 21.29,
+      "black_share_L15": 1.99,
+      "white_clip_L95": 0.494
+     },
+     "color": {
+      "chroma_mean": 16.71,
+      "chroma_p90": 29.7,
+      "warm_40_90": 19.25,
+      "green_100_160": null,
+      "blue_220_290": 12.67,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.32,
+       1.7
+      ],
+      "chroma_bright_L80": 5.85,
+      "chroma_mid_L40_70": 20.52,
+      "sky_Lab": [
+       59.22,
+       -1.75,
+       -16.34
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.72,
+      "lc_s10": 6.4,
+      "lc_s25": 8.73,
+      "fine_s1_5": 2.883,
+      "sobel_mean": 18.02
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-45.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      16.16,
+      24.27,
+      65.12,
+      75.75,
+      79.77,
+      85.07,
+      90.23
+     ],
+     "white_Lab": [
+      78.2,
+      1.55,
+      2.97
+     ],
+     "contrast": {
+      "global_95_5": 60.8,
+      "L_std": 17.97,
+      "mid_slope_75_25": 14.65,
+      "black_share_L15": 0.748,
+      "white_clip_L95": 0.202
+     },
+     "color": {
+      "chroma_mean": 7.53,
+      "chroma_p90": 16.78,
+      "warm_40_90": 13.0,
+      "green_100_160": null,
+      "blue_220_290": 17.63,
+      "red_330_30": null,
+      "white_tint_ab": [
+       1.55,
+       2.97
+      ],
+      "chroma_bright_L80": 7.74,
+      "chroma_mid_L40_70": 10.87,
+      "sky_Lab": [
+       77.56,
+       2.55,
+       -18.8
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.54,
+      "lc_s10": 5.21,
+      "lc_s25": 7.63,
+      "fine_s1_5": 2.148,
+      "sobel_mean": 8.83
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-50.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      1.82,
+      17.0,
+      57.73,
+      70.15,
+      74.57,
+      87.41,
+      91.29
+     ],
+     "white_Lab": [
+      78.79,
+      -1.05,
+      -3.69
+     ],
+     "contrast": {
+      "global_95_5": 70.41,
+      "L_std": 20.34,
+      "mid_slope_75_25": 16.84,
+      "black_share_L15": 4.407,
+      "white_clip_L95": 0.133
+     },
+     "color": {
+      "chroma_mean": 15.7,
+      "chroma_p90": 42.81,
+      "warm_40_90": 13.1,
+      "green_100_160": 21.66,
+      "blue_220_290": 26.28,
+      "red_330_30": 14.8,
+      "white_tint_ab": [
+       -1.05,
+       -3.69
+      ],
+      "chroma_bright_L80": 5.57,
+      "chroma_mid_L40_70": 15.33,
+      "sky_Lab": [
+       71.39,
+       0.3,
+       -39.61
+      ],
+      "lawn_Lab": [
+       37.9,
+       -13.57,
+       23.94
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.42,
+      "lc_s10": 10.28,
+      "lc_s25": 13.11,
+      "fine_s1_5": 4.428,
+      "sobel_mean": 21.17
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-56.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      3.43,
+      16.24,
+      38.69,
+      66.95,
+      79.06,
+      88.07,
+      91.11
+     ],
+     "white_Lab": [
+      81.19,
+      0.03,
+      -0.24
+     ],
+     "contrast": {
+      "global_95_5": 71.83,
+      "L_std": 24.1,
+      "mid_slope_75_25": 40.37,
+      "black_share_L15": 4.352,
+      "white_clip_L95": 0.429
+     },
+     "color": {
+      "chroma_mean": 13.49,
+      "chroma_p90": 37.31,
+      "warm_40_90": 17.72,
+      "green_100_160": 32.22,
+      "blue_220_290": 30.12,
+      "red_330_30": 15.7,
+      "white_tint_ab": [
+       0.03,
+       -0.24
+      ],
+      "chroma_bright_L80": 2.97,
+      "chroma_mid_L40_70": 17.4,
+      "sky_Lab": [
+       73.6,
+       -1.37,
+       -36.45
+      ],
+      "lawn_Lab": [
+       38.51,
+       -15.44,
+       35.01
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.0,
+      "lc_s10": 10.47,
+      "lc_s25": 13.75,
+      "fine_s1_5": 5.218,
+      "sobel_mean": 28.9
+     }
+    },
+    {
+     "file": "11848 Eddleston Dr, Porter Ranch -HsHProd-61.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      3.98,
+      18.82,
+      31.68,
+      62.19,
+      71.62,
+      84.02,
+      89.32
+     ],
+     "white_Lab": [
+      81.3,
+      1.52,
+      -3.62
+     ],
+     "contrast": {
+      "global_95_5": 65.2,
+      "L_std": 22.42,
+      "mid_slope_75_25": 39.95,
+      "black_share_L15": 3.721,
+      "white_clip_L95": 0.149
+     },
+     "color": {
+      "chroma_mean": 22.15,
+      "chroma_p90": 46.93,
+      "warm_40_90": 14.95,
+      "green_100_160": 30.51,
+      "blue_220_290": 26.52,
+      "red_330_30": 18.1,
+      "white_tint_ab": [
+       1.52,
+       -3.62
+      ],
+      "chroma_bright_L80": 5.4,
+      "chroma_mid_L40_70": 34.54,
+      "sky_Lab": [
+       69.97,
+       0.96,
+       -43.0
+      ],
+      "lawn_Lab": [
+       40.31,
+       -16.06,
+       31.0
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.61,
+      "lc_s10": 10.04,
+      "lc_s25": 12.53,
+      "fine_s1_5": 4.69,
+      "sobel_mean": 23.53
+     }
+    }
+   ]
+  },
+  "19128 Prairie St": {
+   "client": "Jim Sandoval",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "19128 Prairie St- HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      681
+     ],
+     "L_pct": [
+      12.05,
+      21.06,
+      40.81,
+      62.68,
+      71.62,
+      81.93,
+      87.61
+     ],
+     "white_Lab": [
+      76.07,
+      -0.26,
+      1.42
+     ],
+     "contrast": {
+      "global_95_5": 60.87,
+      "L_std": 19.53,
+      "mid_slope_75_25": 30.81,
+      "black_share_L15": 1.769,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 13.6,
+      "chroma_p90": 32.77,
+      "warm_40_90": 16.33,
+      "green_100_160": 15.75,
+      "blue_220_290": 22.42,
+      "red_330_30": 11.91,
+      "white_tint_ab": [
+       -0.26,
+       1.42
+      ],
+      "chroma_bright_L80": 12.69,
+      "chroma_mid_L40_70": 14.81,
+      "sky_Lab": [
+       71.13,
+       -4.31,
+       -25.68
+      ],
+      "lawn_Lab": [
+       40.36,
+       -9.36,
+       20.22
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.7,
+      "lc_s10": 8.73,
+      "lc_s25": 10.89,
+      "fine_s1_5": 4.019,
+      "sobel_mean": 23.97
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-8.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      15.69,
+      22.01,
+      32.67,
+      54.74,
+      70.9,
+      85.86,
+      92.8
+     ],
+     "white_Lab": [
+      78.95,
+      0.88,
+      2.19
+     ],
+     "contrast": {
+      "global_95_5": 63.85,
+      "L_std": 21.22,
+      "mid_slope_75_25": 38.23,
+      "black_share_L15": 0.808,
+      "white_clip_L95": 0.398
+     },
+     "color": {
+      "chroma_mean": 11.06,
+      "chroma_p90": 23.45,
+      "warm_40_90": 13.41,
+      "green_100_160": 22.33,
+      "blue_220_290": 18.75,
+      "red_330_30": 9.77,
+      "white_tint_ab": [
+       0.88,
+       2.19
+      ],
+      "chroma_bright_L80": 10.23,
+      "chroma_mid_L40_70": 10.7,
+      "sky_Lab": [
+       75.87,
+       -5.62,
+       -24.34
+      ],
+      "lawn_Lab": [
+       41.98,
+       -13.11,
+       30.84
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.65,
+      "lc_s10": 11.35,
+      "lc_s25": 14.11,
+      "fine_s1_5": 4.097,
+      "sobel_mean": 26.54
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-16.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      26.79,
+      50.39,
+      63.95,
+      69.12,
+      75.07,
+      80.15,
+      91.21
+     ],
+     "white_Lab": [
+      76.1,
+      0.19,
+      0.35
+     ],
+     "contrast": {
+      "global_95_5": 29.75,
+      "L_std": 10.74,
+      "mid_slope_75_25": 11.13,
+      "black_share_L15": 0.262,
+      "white_clip_L95": 0.214
+     },
+     "color": {
+      "chroma_mean": 2.97,
+      "chroma_p90": 7.97,
+      "warm_40_90": 8.46,
+      "green_100_160": 19.28,
+      "blue_220_290": 9.45,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.19,
+       0.35
+      ],
+      "chroma_bright_L80": 1.33,
+      "chroma_mid_L40_70": 4.2,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.73,
+      "lc_s10": 5.07,
+      "lc_s25": 6.62,
+      "fine_s1_5": 2.206,
+      "sobel_mean": 11.23
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-23.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      23.88,
+      48.54,
+      60.86,
+      65.05,
+      72.8,
+      84.06,
+      89.0
+     ],
+     "white_Lab": [
+      78.5,
+      -0.09,
+      1.33
+     ],
+     "contrast": {
+      "global_95_5": 35.52,
+      "L_std": 11.81,
+      "mid_slope_75_25": 11.93,
+      "black_share_L15": 0.739,
+      "white_clip_L95": 0.095
+     },
+     "color": {
+      "chroma_mean": 3.66,
+      "chroma_p90": 8.63,
+      "warm_40_90": 10.43,
+      "green_100_160": 13.8,
+      "blue_220_290": 17.38,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.09,
+       1.33
+      ],
+      "chroma_bright_L80": 2.42,
+      "chroma_mid_L40_70": 4.15,
+      "sky_Lab": [
+       82.59,
+       -6.47,
+       -19.66
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.09,
+      "lc_s10": 5.91,
+      "lc_s25": 8.19,
+      "fine_s1_5": 2.291,
+      "sobel_mean": 9.77
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-30.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      19.9,
+      49.39,
+      69.5,
+      73.58,
+      79.3,
+      86.93,
+      91.76
+     ],
+     "white_Lab": [
+      77.5,
+      -0.33,
+      2.2
+     ],
+     "contrast": {
+      "global_95_5": 37.54,
+      "L_std": 12.5,
+      "mid_slope_75_25": 9.8,
+      "black_share_L15": 0.694,
+      "white_clip_L95": 0.336
+     },
+     "color": {
+      "chroma_mean": 3.28,
+      "chroma_p90": 7.98,
+      "warm_40_90": 9.25,
+      "green_100_160": 9.65,
+      "blue_220_290": 15.62,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.33,
+       2.2
+      ],
+      "chroma_bright_L80": 2.8,
+      "chroma_mid_L40_70": 4.88,
+      "sky_Lab": [
+       75.49,
+       -5.56,
+       -21.47
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.21,
+      "lc_s10": 6.29,
+      "lc_s25": 8.55,
+      "fine_s1_5": 2.26,
+      "sobel_mean": 11.37
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-37.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      23.46,
+      28.58,
+      43.82,
+      69.56,
+      82.71,
+      89.81,
+      93.95
+     ],
+     "white_Lab": [
+      82.13,
+      0.27,
+      0.15
+     ],
+     "contrast": {
+      "global_95_5": 61.23,
+      "L_std": 21.15,
+      "mid_slope_75_25": 38.9,
+      "black_share_L15": 0.241,
+      "white_clip_L95": 0.474
+     },
+     "color": {
+      "chroma_mean": 3.08,
+      "chroma_p90": 6.27,
+      "warm_40_90": 14.44,
+      "green_100_160": null,
+      "blue_220_290": 6.99,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.27,
+       0.15
+      ],
+      "chroma_bright_L80": 1.14,
+      "chroma_mid_L40_70": 4.15,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.0,
+      "lc_s10": 6.02,
+      "lc_s25": 8.77,
+      "fine_s1_5": 2.129,
+      "sobel_mean": 10.74
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-45.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      46.88,
+      52.64,
+      61.34,
+      74.08,
+      79.53,
+      84.78,
+      88.81
+     ],
+     "white_Lab": [
+      77.83,
+      0.5,
+      1.12
+     ],
+     "contrast": {
+      "global_95_5": 32.14,
+      "L_std": 10.98,
+      "mid_slope_75_25": 18.18,
+      "black_share_L15": 0.123,
+      "white_clip_L95": 0.208
+     },
+     "color": {
+      "chroma_mean": 5.2,
+      "chroma_p90": 11.88,
+      "warm_40_90": 12.94,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.5,
+       1.12
+      ],
+      "chroma_bright_L80": 2.49,
+      "chroma_mid_L40_70": 10.7,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.29,
+      "lc_s10": 3.76,
+      "lc_s25": 5.46,
+      "fine_s1_5": 1.222,
+      "sobel_mean": 5.42
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-52.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1022,
+      684
+     ],
+     "L_pct": [
+      8.48,
+      27.53,
+      43.15,
+      66.55,
+      78.45,
+      86.9,
+      94.7
+     ],
+     "white_Lab": [
+      83.79,
+      -0.26,
+      4.43
+     ],
+     "contrast": {
+      "global_95_5": 59.37,
+      "L_std": 20.6,
+      "mid_slope_75_25": 35.3,
+      "black_share_L15": 1.815,
+      "white_clip_L95": 0.844
+     },
+     "color": {
+      "chroma_mean": 17.69,
+      "chroma_p90": 38.42,
+      "warm_40_90": 13.26,
+      "green_100_160": 24.59,
+      "blue_220_290": 26.51,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.26,
+       4.43
+      ],
+      "chroma_bright_L80": 14.83,
+      "chroma_mid_L40_70": 21.75,
+      "sky_Lab": [
+       73.65,
+       -4.95,
+       -30.35
+      ],
+      "lawn_Lab": [
+       44.68,
+       -14.8,
+       29.33
+      ]
+     },
+     "clarity": {
+      "lc_s4": 5.37,
+      "lc_s10": 7.9,
+      "lc_s25": 10.89,
+      "fine_s1_5": 3.019,
+      "sobel_mean": 15.48
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-59.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      8.56,
+      12.95,
+      25.37,
+      44.27,
+      72.36,
+      86.87,
+      92.8
+     ],
+     "white_Lab": [
+      82.82,
+      -0.31,
+      3.15
+     ],
+     "contrast": {
+      "global_95_5": 73.91,
+      "L_std": 25.1,
+      "mid_slope_75_25": 46.99,
+      "black_share_L15": 7.724,
+      "white_clip_L95": 0.406
+     },
+     "color": {
+      "chroma_mean": 17.52,
+      "chroma_p90": 36.72,
+      "warm_40_90": 10.33,
+      "green_100_160": 21.1,
+      "blue_220_290": 25.32,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.31,
+       3.15
+      ],
+      "chroma_bright_L80": 18.14,
+      "chroma_mid_L40_70": 21.76,
+      "sky_Lab": [
+       78.22,
+       -5.7,
+       -28.44
+      ],
+      "lawn_Lab": [
+       40.86,
+       -13.39,
+       20.93
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.43,
+      "lc_s10": 9.66,
+      "lc_s25": 12.23,
+      "fine_s1_5": 4.757,
+      "sobel_mean": 29.99
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-66.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      9.17,
+      54.77,
+      68.87,
+      72.85,
+      78.64,
+      83.0,
+      89.75
+     ],
+     "white_Lab": [
+      78.73,
+      0.2,
+      3.46
+     ],
+     "contrast": {
+      "global_95_5": 28.22,
+      "L_std": 11.98,
+      "mid_slope_75_25": 9.77,
+      "black_share_L15": 1.369,
+      "white_clip_L95": 0.263
+     },
+     "color": {
+      "chroma_mean": 8.74,
+      "chroma_p90": 15.56,
+      "warm_40_90": 12.49,
+      "green_100_160": 19.72,
+      "blue_220_290": 11.29,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.2,
+       3.46
+      ],
+      "chroma_bright_L80": 3.94,
+      "chroma_mid_L40_70": 10.65,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.4,
+      "lc_s10": 7.13,
+      "lc_s25": 9.22,
+      "fine_s1_5": 2.062,
+      "sobel_mean": 9.02
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-74.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      2.96,
+      7.54,
+      24.69,
+      42.16,
+      59.57,
+      77.13,
+      94.53
+     ],
+     "white_Lab": [
+      83.74,
+      -0.45,
+      4.24
+     ],
+     "contrast": {
+      "global_95_5": 69.59,
+      "L_std": 22.42,
+      "mid_slope_75_25": 34.88,
+      "black_share_L15": 13.389,
+      "white_clip_L95": 0.977
+     },
+     "color": {
+      "chroma_mean": 14.47,
+      "chroma_p90": 33.01,
+      "warm_40_90": 18.77,
+      "green_100_160": 25.54,
+      "blue_220_290": 9.77,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.45,
+       4.24
+      ],
+      "chroma_bright_L80": 7.84,
+      "chroma_mid_L40_70": 20.31,
+      "sky_Lab": [
+       49.48,
+       -2.11,
+       -20.43
+      ],
+      "lawn_Lab": [
+       43.96,
+       -11.07,
+       30.9
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.91,
+      "lc_s10": 10.66,
+      "lc_s25": 13.68,
+      "fine_s1_5": 4.744,
+      "sobel_mean": 30.88
+     }
+    },
+    {
+     "file": "19128 Prairie St- HsHProd-81.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      3.86,
+      15.19,
+      36.13,
+      62.41,
+      73.32,
+      84.36,
+      87.43
+     ],
+     "white_Lab": [
+      80.25,
+      -0.59,
+      4.72
+     ],
+     "contrast": {
+      "global_95_5": 69.17,
+      "L_std": 22.88,
+      "mid_slope_75_25": 37.19,
+      "black_share_L15": 4.866,
+      "white_clip_L95": 0.043
+     },
+     "color": {
+      "chroma_mean": 19.38,
+      "chroma_p90": 40.52,
+      "warm_40_90": 19.08,
+      "green_100_160": 18.13,
+      "blue_220_290": 27.02,
+      "red_330_30": 12.71,
+      "white_tint_ab": [
+       -0.59,
+       4.72
+      ],
+      "chroma_bright_L80": 16.9,
+      "chroma_mid_L40_70": 23.04,
+      "sky_Lab": [
+       73.79,
+       -5.49,
+       -31.06
+      ],
+      "lawn_Lab": [
+       44.04,
+       -11.78,
+       21.71
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.38,
+      "lc_s10": 10.03,
+      "lc_s25": 13.11,
+      "fine_s1_5": 4.337,
+      "sobel_mean": 25.31
+     }
+    }
+   ]
+  },
+  "20448 Gault St": {
+   "client": "Steven Green",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "20448 Gault St- HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      6.25,
+      17.61,
+      36.44,
+      53.3,
+      79.79,
+      86.87,
+      93.68
+     ],
+     "white_Lab": [
+      81.92,
+      -0.38,
+      -0.51
+     ],
+     "contrast": {
+      "global_95_5": 69.26,
+      "L_std": 23.67,
+      "mid_slope_75_25": 43.35,
+      "black_share_L15": 3.694,
+      "white_clip_L95": 0.655
+     },
+     "color": {
+      "chroma_mean": 20.81,
+      "chroma_p90": 41.85,
+      "warm_40_90": 15.75,
+      "green_100_160": 30.57,
+      "blue_220_290": 20.87,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.38,
+       -0.51
+      ],
+      "chroma_bright_L80": 14.82,
+      "chroma_mid_L40_70": 26.23,
+      "sky_Lab": [
+       83.04,
+       -4.98,
+       -24.35
+      ],
+      "lawn_Lab": [
+       42.06,
+       -14.16,
+       28.26
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.55,
+      "lc_s10": 10.81,
+      "lc_s25": 15.0,
+      "fine_s1_5": 4.564,
+      "sobel_mean": 29.09
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-3.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      9.52,
+      38.86,
+      64.72,
+      70.04,
+      74.65,
+      88.31,
+      94.5
+     ],
+     "white_Lab": [
+      76.44,
+      -0.34,
+      2.35
+     ],
+     "contrast": {
+      "global_95_5": 49.44,
+      "L_std": 14.79,
+      "mid_slope_75_25": 9.93,
+      "black_share_L15": 1.333,
+      "white_clip_L95": 0.907
+     },
+     "color": {
+      "chroma_mean": 6.04,
+      "chroma_p90": 12.97,
+      "warm_40_90": 10.39,
+      "green_100_160": 7.46,
+      "blue_220_290": 18.61,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.34,
+       2.35
+      ],
+      "chroma_bright_L80": 11.73,
+      "chroma_mid_L40_70": 5.66,
+      "sky_Lab": [
+       81.56,
+       -4.86,
+       -24.67
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.75,
+      "lc_s10": 7.08,
+      "lc_s25": 9.73,
+      "fine_s1_5": 2.463,
+      "sobel_mean": 10.48
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-5.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.19,
+      20.98,
+      67.34,
+      83.4,
+      87.59,
+      91.85,
+      98.46
+     ],
+     "white_Lab": [
+      85.71,
+      0.04,
+      0.07
+     ],
+     "contrast": {
+      "global_95_5": 70.87,
+      "L_std": 22.91,
+      "mid_slope_75_25": 20.25,
+      "black_share_L15": 3.685,
+      "white_clip_L95": 2.431
+     },
+     "color": {
+      "chroma_mean": 2.48,
+      "chroma_p90": 13.6,
+      "warm_40_90": 18.41,
+      "green_100_160": 8.12,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.04,
+       0.07
+      ],
+      "chroma_bright_L80": 0.41,
+      "chroma_mid_L40_70": 12.15,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.39,
+      "lc_s10": 8.44,
+      "lc_s25": 10.7,
+      "fine_s1_5": 4.172,
+      "sobel_mean": 14.73
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-6.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.97,
+      34.69,
+      71.4,
+      72.88,
+      74.33,
+      76.17,
+      81.28
+     ],
+     "white_Lab": [
+      73.64,
+      0.08,
+      -0.07
+     ],
+     "contrast": {
+      "global_95_5": 41.47,
+      "L_std": 13.47,
+      "mid_slope_75_25": 2.94,
+      "black_share_L15": 1.515,
+      "white_clip_L95": 0.107
+     },
+     "color": {
+      "chroma_mean": 0.28,
+      "chroma_p90": 1.05,
+      "warm_40_90": null,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.08,
+       -0.07
+      ],
+      "chroma_bright_L80": 0.85,
+      "chroma_mid_L40_70": 0.8,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.08,
+      "lc_s10": 7.13,
+      "lc_s25": 8.98,
+      "fine_s1_5": 2.756,
+      "sobel_mean": 8.83
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-8.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.09,
+      9.76,
+      47.97,
+      72.51,
+      77.98,
+      82.71,
+      87.29
+     ],
+     "white_Lab": [
+      76.92,
+      0.1,
+      -0.22
+     ],
+     "contrast": {
+      "global_95_5": 72.95,
+      "L_std": 24.72,
+      "mid_slope_75_25": 30.0,
+      "black_share_L15": 9.933,
+      "white_clip_L95": 0.079
+     },
+     "color": {
+      "chroma_mean": 2.27,
+      "chroma_p90": 4.63,
+      "warm_40_90": 21.27,
+      "green_100_160": null,
+      "blue_220_290": 7.16,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.1,
+       -0.22
+      ],
+      "chroma_bright_L80": 0.58,
+      "chroma_mid_L40_70": 7.32,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.98,
+      "lc_s10": 7.99,
+      "lc_s25": 11.96,
+      "fine_s1_5": 2.521,
+      "sobel_mean": 9.8
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-10.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.82,
+      4.94,
+      28.75,
+      71.03,
+      72.51,
+      79.06,
+      83.01
+     ],
+     "white_Lab": [
+      73.99,
+      0.01,
+      -0.09
+     ],
+     "contrast": {
+      "global_95_5": 74.13,
+      "L_std": 26.95,
+      "mid_slope_75_25": 43.76,
+      "black_share_L15": 17.507,
+      "white_clip_L95": 0.022
+     },
+     "color": {
+      "chroma_mean": 1.67,
+      "chroma_p90": 3.37,
+      "warm_40_90": 25.23,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.01,
+       -0.09
+      ],
+      "chroma_bright_L80": 0.4,
+      "chroma_mid_L40_70": 8.21,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.26,
+      "lc_s10": 7.3,
+      "lc_s25": 11.52,
+      "fine_s1_5": 2.088,
+      "sobel_mean": 7.44
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-12.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.68,
+      25.82,
+      65.14,
+      73.95,
+      76.22,
+      79.79,
+      86.6
+     ],
+     "white_Lab": [
+      76.31,
+      0.23,
+      -0.24
+     ],
+     "contrast": {
+      "global_95_5": 53.96,
+      "L_std": 16.32,
+      "mid_slope_75_25": 11.08,
+      "black_share_L15": 4.314,
+      "white_clip_L95": 0.528
+     },
+     "color": {
+      "chroma_mean": 4.88,
+      "chroma_p90": 13.85,
+      "warm_40_90": 12.98,
+      "green_100_160": 21.9,
+      "blue_220_290": 9.81,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.23,
+       -0.24
+      ],
+      "chroma_bright_L80": 1.27,
+      "chroma_mid_L40_70": 12.48,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.05,
+      "lc_s10": 5.58,
+      "lc_s25": 7.6,
+      "fine_s1_5": 2.309,
+      "sobel_mean": 8.58
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-14.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.04,
+      47.96,
+      62.53,
+      71.4,
+      74.7,
+      80.87,
+      88.64
+     ],
+     "white_Lab": [
+      74.95,
+      0.1,
+      -0.17
+     ],
+     "contrast": {
+      "global_95_5": 32.9,
+      "L_std": 14.59,
+      "mid_slope_75_25": 12.17,
+      "black_share_L15": 3.182,
+      "white_clip_L95": 0.642
+     },
+     "color": {
+      "chroma_mean": 4.21,
+      "chroma_p90": 13.95,
+      "warm_40_90": 13.36,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.1,
+       -0.17
+      ],
+      "chroma_bright_L80": 0.59,
+      "chroma_mid_L40_70": 10.74,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.61,
+      "lc_s10": 5.62,
+      "lc_s25": 8.36,
+      "fine_s1_5": 1.894,
+      "sobel_mean": 7.09
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-16.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      26.67,
+      52.21,
+      63.86,
+      74.33,
+      76.53,
+      80.51,
+      83.73
+     ],
+     "white_Lab": [
+      76.15,
+      0.1,
+      -0.3
+     ],
+     "contrast": {
+      "global_95_5": 28.3,
+      "L_std": 10.95,
+      "mid_slope_75_25": 12.66,
+      "black_share_L15": 0.571,
+      "white_clip_L95": 0.051
+     },
+     "color": {
+      "chroma_mean": 4.48,
+      "chroma_p90": 14.6,
+      "warm_40_90": 14.24,
+      "green_100_160": null,
+      "blue_220_290": 12.37,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.1,
+       -0.3
+      ],
+      "chroma_bright_L80": 1.58,
+      "chroma_mid_L40_70": 13.3,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.72,
+      "lc_s10": 3.9,
+      "lc_s25": 5.57,
+      "fine_s1_5": 1.559,
+      "sobel_mean": 5.29
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-17.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      44.12,
+      53.16,
+      62.23,
+      70.29,
+      72.51,
+      76.94,
+      99.15
+     ],
+     "white_Lab": [
+      74.03,
+      0.09,
+      -0.17
+     ],
+     "contrast": {
+      "global_95_5": 23.79,
+      "L_std": 8.86,
+      "mid_slope_75_25": 10.28,
+      "black_share_L15": 0.063,
+      "white_clip_L95": 1.659
+     },
+     "color": {
+      "chroma_mean": 4.45,
+      "chroma_p90": 14.34,
+      "warm_40_90": 13.21,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.09,
+       -0.17
+      ],
+      "chroma_bright_L80": 0.15,
+      "chroma_mid_L40_70": 8.7,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.36,
+      "lc_s10": 3.36,
+      "lc_s25": 4.63,
+      "fine_s1_5": 1.41,
+      "sobel_mean": 5.62
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-19.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      6.93,
+      19.78,
+      47.22,
+      66.4,
+      75.8,
+      82.3,
+      95.69
+     ],
+     "white_Lab": [
+      78.1,
+      0.09,
+      0.48
+     ],
+     "contrast": {
+      "global_95_5": 62.52,
+      "L_std": 20.16,
+      "mid_slope_75_25": 28.58,
+      "black_share_L15": 2.807,
+      "white_clip_L95": 1.192
+     },
+     "color": {
+      "chroma_mean": 4.97,
+      "chroma_p90": 15.23,
+      "warm_40_90": 13.76,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.09,
+       0.48
+      ],
+      "chroma_bright_L80": 0.34,
+      "chroma_mid_L40_70": 8.96,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.38,
+      "lc_s10": 7.43,
+      "lc_s25": 11.41,
+      "fine_s1_5": 1.969,
+      "sobel_mean": 9.69
+     }
+    },
+    {
+     "file": "20448 Gault St- HsHProd-21.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.34,
+      15.07,
+      65.35,
+      75.44,
+      80.19,
+      86.27,
+      90.16
+     ],
+     "white_Lab": [
+      79.33,
+      0.06,
+      -0.18
+     ],
+     "contrast": {
+      "global_95_5": 71.2,
+      "L_std": 20.88,
+      "mid_slope_75_25": 14.84,
+      "black_share_L15": 4.983,
+      "white_clip_L95": 0.281
+     },
+     "color": {
+      "chroma_mean": 4.2,
+      "chroma_p90": 19.25,
+      "warm_40_90": 22.21,
+      "green_100_160": null,
+      "blue_220_290": 7.6,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.06,
+       -0.18
+      ],
+      "chroma_bright_L80": 0.47,
+      "chroma_mid_L40_70": 13.14,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.56,
+      "lc_s10": 9.78,
+      "lc_s25": 13.34,
+      "fine_s1_5": 3.708,
+      "sobel_mean": 14.07
+     }
+    }
+   ]
+  },
+  "29605 Canwood St": {
+   "client": "Chad & Marcus",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "29605 Canwood St- HsHProd-1.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      29.59,
+      44.67,
+      62.43,
+      72.14,
+      77.98,
+      85.86,
+      91.33
+     ],
+     "white_Lab": [
+      77.68,
+      0.06,
+      1.17
+     ],
+     "contrast": {
+      "global_95_5": 41.2,
+      "L_std": 13.04,
+      "mid_slope_75_25": 15.55,
+      "black_share_L15": 0.385,
+      "white_clip_L95": 0.495
+     },
+     "color": {
+      "chroma_mean": 4.6,
+      "chroma_p90": 11.05,
+      "warm_40_90": 9.97,
+      "green_100_160": 8.92,
+      "blue_220_290": 8.4,
+      "red_330_30": 11.33,
+      "white_tint_ab": [
+       0.06,
+       1.17
+      ],
+      "chroma_bright_L80": 1.43,
+      "chroma_mid_L40_70": 7.76,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.07,
+      "lc_s10": 6.51,
+      "lc_s25": 8.03,
+      "fine_s1_5": 3.212,
+      "sobel_mean": 17.94
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-4.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      5.68,
+      45.14,
+      61.1,
+      64.74,
+      73.14,
+      80.12,
+      84.09
+     ],
+     "white_Lab": [
+      77.1,
+      -0.26,
+      -0.99
+     ],
+     "contrast": {
+      "global_95_5": 34.98,
+      "L_std": 12.83,
+      "mid_slope_75_25": 12.05,
+      "black_share_L15": 1.704,
+      "white_clip_L95": 0.028
+     },
+     "color": {
+      "chroma_mean": 8.85,
+      "chroma_p90": 14.7,
+      "warm_40_90": 13.79,
+      "green_100_160": null,
+      "blue_220_290": 11.95,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.26,
+       -0.99
+      ],
+      "chroma_bright_L80": 2.95,
+      "chroma_mid_L40_70": 11.54,
+      "sky_Lab": [
+       59.39,
+       -6.15,
+       -13.82
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.43,
+      "lc_s10": 5.44,
+      "lc_s25": 6.67,
+      "fine_s1_5": 2.625,
+      "sobel_mean": 11.49
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-8.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.44,
+      35.95,
+      69.56,
+      73.64,
+      76.92,
+      84.19,
+      88.57
+     ],
+     "white_Lab": [
+      76.37,
+      0.26,
+      0.83
+     ],
+     "contrast": {
+      "global_95_5": 48.24,
+      "L_std": 14.51,
+      "mid_slope_75_25": 7.36,
+      "black_share_L15": 1.857,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 2.3,
+      "chroma_p90": 3.94,
+      "warm_40_90": 11.67,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.26,
+       0.83
+      ],
+      "chroma_bright_L80": 2.0,
+      "chroma_mid_L40_70": 3.59,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.11,
+      "lc_s10": 5.01,
+      "lc_s25": 7.11,
+      "fine_s1_5": 1.474,
+      "sobel_mean": 6.6
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-11.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1023,
+      683
+     ],
+     "L_pct": [
+      0.0,
+      2.19,
+      60.53,
+      79.06,
+      83.73,
+      87.72,
+      92.25
+     ],
+     "white_Lab": [
+      81.66,
+      -0.07,
+      0.06
+     ],
+     "contrast": {
+      "global_95_5": 85.53,
+      "L_std": 29.71,
+      "mid_slope_75_25": 23.19,
+      "black_share_L15": 16.689,
+      "white_clip_L95": 0.338
+     },
+     "color": {
+      "chroma_mean": 1.58,
+      "chroma_p90": 4.0,
+      "warm_40_90": 11.77,
+      "green_100_160": 7.64,
+      "blue_220_290": 10.59,
+      "red_330_30": 44.24,
+      "white_tint_ab": [
+       -0.07,
+       0.06
+      ],
+      "chroma_bright_L80": 0.91,
+      "chroma_mid_L40_70": 5.96,
+      "sky_Lab": [
+       78.84,
+       -2.71,
+       -13.14
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.36,
+      "lc_s10": 8.14,
+      "lc_s25": 11.43,
+      "fine_s1_5": 2.688,
+      "sobel_mean": 9.88
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-14.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1023,
+      683
+     ],
+     "L_pct": [
+      12.73,
+      31.97,
+      57.03,
+      73.62,
+      79.06,
+      82.99,
+      85.83
+     ],
+     "white_Lab": [
+      78.06,
+      0.04,
+      -0.17
+     ],
+     "contrast": {
+      "global_95_5": 51.02,
+      "L_std": 16.97,
+      "mid_slope_75_25": 22.03,
+      "black_share_L15": 1.129,
+      "white_clip_L95": 0.123
+     },
+     "color": {
+      "chroma_mean": 4.49,
+      "chroma_p90": 12.74,
+      "warm_40_90": 14.3,
+      "green_100_160": 26.2,
+      "blue_220_290": 8.93,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.04,
+       -0.17
+      ],
+      "chroma_bright_L80": 0.89,
+      "chroma_mid_L40_70": 8.34,
+      "sky_Lab": [
+       77.9,
+       -7.63,
+       -19.44
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.44,
+      "lc_s10": 7.15,
+      "lc_s25": 9.18,
+      "fine_s1_5": 3.162,
+      "sobel_mean": 13.96
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-18.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      19.06,
+      44.06,
+      59.07,
+      82.66,
+      84.98,
+      87.64,
+      91.55
+     ],
+     "white_Lab": [
+      83.94,
+      0.06,
+      0.11
+     ],
+     "contrast": {
+      "global_95_5": 43.59,
+      "L_std": 16.75,
+      "mid_slope_75_25": 25.91,
+      "black_share_L15": 0.795,
+      "white_clip_L95": 0.4
+     },
+     "color": {
+      "chroma_mean": 3.25,
+      "chroma_p90": 11.13,
+      "warm_40_90": 10.77,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.06,
+       0.11
+      ],
+      "chroma_bright_L80": 0.32,
+      "chroma_mid_L40_70": 9.37,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.22,
+      "lc_s10": 6.13,
+      "lc_s25": 7.99,
+      "fine_s1_5": 2.234,
+      "sobel_mean": 8.73
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-21.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.51,
+      32.43,
+      51.97,
+      71.4,
+      75.07,
+      81.2,
+      85.82
+     ],
+     "white_Lab": [
+      75.52,
+      0.12,
+      -0.15
+     ],
+     "contrast": {
+      "global_95_5": 48.77,
+      "L_std": 17.54,
+      "mid_slope_75_25": 23.1,
+      "black_share_L15": 3.564,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 4.09,
+      "chroma_p90": 16.11,
+      "warm_40_90": 14.03,
+      "green_100_160": null,
+      "blue_220_290": 7.22,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.12,
+       -0.15
+      ],
+      "chroma_bright_L80": 0.93,
+      "chroma_mid_L40_70": 8.86,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.4,
+      "lc_s10": 7.63,
+      "lc_s25": 9.37,
+      "fine_s1_5": 2.551,
+      "sobel_mean": 10.31
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-24.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      9.95,
+      21.44,
+      36.24,
+      54.1,
+      72.06,
+      100.0,
+      100.0
+     ],
+     "white_Lab": [
+      93.56,
+      0.2,
+      1.0
+     ],
+     "contrast": {
+      "global_95_5": 78.56,
+      "L_std": 23.9,
+      "mid_slope_75_25": 35.82,
+      "black_share_L15": 2.139,
+      "white_clip_L95": 10.745
+     },
+     "color": {
+      "chroma_mean": 15.56,
+      "chroma_p90": 36.18,
+      "warm_40_90": 11.61,
+      "green_100_160": 26.52,
+      "blue_220_290": 29.72,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.2,
+       1.0
+      ],
+      "chroma_bright_L80": 6.28,
+      "chroma_mid_L40_70": 15.23,
+      "sky_Lab": [
+       71.94,
+       -7.48,
+       -32.68
+      ],
+      "lawn_Lab": [
+       39.33,
+       -13.42,
+       22.74
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.55,
+      "lc_s10": 10.31,
+      "lc_s25": 13.54,
+      "fine_s1_5": 4.464,
+      "sobel_mean": 25.84
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-28.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1022,
+      683
+     ],
+     "L_pct": [
+      22.03,
+      31.1,
+      56.31,
+      71.42,
+      78.34,
+      85.57,
+      89.75
+     ],
+     "white_Lab": [
+      78.12,
+      0.02,
+      0.03
+     ],
+     "contrast": {
+      "global_95_5": 54.46,
+      "L_std": 17.66,
+      "mid_slope_75_25": 22.03,
+      "black_share_L15": 0.393,
+      "white_clip_L95": 0.203
+     },
+     "color": {
+      "chroma_mean": 3.74,
+      "chroma_p90": 16.83,
+      "warm_40_90": 16.23,
+      "green_100_160": null,
+      "blue_220_290": 14.04,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.02,
+       0.03
+      ],
+      "chroma_bright_L80": 0.49,
+      "chroma_mid_L40_70": 6.72,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.65,
+      "lc_s10": 5.63,
+      "lc_s25": 7.84,
+      "fine_s1_5": 1.901,
+      "sobel_mean": 7.06
+     }
+    },
+    {
+     "file": "29605 Canwood St- HsHProd-31.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      9.94,
+      23.05,
+      39.13,
+      60.9,
+      70.23,
+      81.35,
+      93.18
+     ],
+     "white_Lab": [
+      78.97,
+      0.83,
+      6.92
+     ],
+     "contrast": {
+      "global_95_5": 58.31,
+      "L_std": 19.14,
+      "mid_slope_75_25": 31.1,
+      "black_share_L15": 1.974,
+      "white_clip_L95": 0.624
+     },
+     "color": {
+      "chroma_mean": 14.72,
+      "chroma_p90": 32.66,
+      "warm_40_90": 11.12,
+      "green_100_160": 22.39,
+      "blue_220_290": 30.17,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.83,
+       6.92
+      ],
+      "chroma_bright_L80": 8.55,
+      "chroma_mid_L40_70": 18.87,
+      "sky_Lab": [
+       67.85,
+       -7.3,
+       -31.14
+      ],
+      "lawn_Lab": [
+       43.96,
+       -8.69,
+       22.96
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.28,
+      "lc_s10": 8.95,
+      "lc_s25": 11.84,
+      "fine_s1_5": 3.629,
+      "sobel_mean": 19.63
+     }
+    },
+    {
+     "file": " Canwood St - HsHProd-2.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2048,
+      1365
+     ],
+     "L_pct": [
+      9.19,
+      20.78,
+      45.58,
+      65.23,
+      76.35,
+      88.9,
+      100.0
+     ],
+     "white_Lab": [
+      80.5,
+      -1.68,
+      0.9
+     ],
+     "contrast": {
+      "global_95_5": 68.13,
+      "L_std": 20.93,
+      "mid_slope_75_25": 30.77,
+      "black_share_L15": 2.348,
+      "white_clip_L95": 1.682
+     },
+     "color": {
+      "chroma_mean": 18.14,
+      "chroma_p90": 38.52,
+      "warm_40_90": 16.31,
+      "green_100_160": 31.0,
+      "blue_220_290": 23.25,
+      "red_330_30": 12.91,
+      "white_tint_ab": [
+       -1.68,
+       0.9
+      ],
+      "chroma_bright_L80": 18.08,
+      "chroma_mid_L40_70": 19.29,
+      "sky_Lab": [
+       75.48,
+       -3.96,
+       -27.76
+      ],
+      "lawn_Lab": [
+       45.67,
+       -11.71,
+       30.87
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.17,
+      "lc_s10": 11.41,
+      "lc_s25": 14.07,
+      "fine_s1_5": 6.373,
+      "sobel_mean": 35.09
+     }
+    },
+    {
+     "file": "Canwood St - HsHProd-1.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2048,
+      1365
+     ],
+     "L_pct": [
+      9.88,
+      19.2,
+      37.48,
+      66.49,
+      78.64,
+      89.59,
+      91.63
+     ],
+     "white_Lab": [
+      85.8,
+      1.85,
+      5.49
+     ],
+     "contrast": {
+      "global_95_5": 70.39,
+      "L_std": 23.78,
+      "mid_slope_75_25": 41.16,
+      "black_share_L15": 2.585,
+      "white_clip_L95": 0.165
+     },
+     "color": {
+      "chroma_mean": 19.45,
+      "chroma_p90": 37.34,
+      "warm_40_90": 12.02,
+      "green_100_160": 25.29,
+      "blue_220_290": 27.91,
+      "red_330_30": 12.71,
+      "white_tint_ab": [
+       1.85,
+       5.49
+      ],
+      "chroma_bright_L80": 11.14,
+      "chroma_mid_L40_70": 25.63,
+      "sky_Lab": [
+       70.13,
+       -4.45,
+       -31.69
+      ],
+      "lawn_Lab": [
+       42.68,
+       -12.03,
+       25.35
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.78,
+      "lc_s10": 11.01,
+      "lc_s25": 13.56,
+      "fine_s1_5": 6.205,
+      "sobel_mean": 33.07
+     }
+    }
+   ]
+  },
+  "3555 Quincy Ave": {
+   "client": "Amber Erdmann And Tiffany Jones",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-1-Sky.JPG",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      1.31,
+      4.98,
+      32.79,
+      65.72,
+      70.93,
+      83.98,
+      88.67
+     ],
+     "white_Lab": [
+      83.3,
+      -0.42,
+      2.9
+     ],
+     "contrast": {
+      "global_95_5": 79.0,
+      "L_std": 25.08,
+      "mid_slope_75_25": 38.14,
+      "black_share_L15": 11.449,
+      "white_clip_L95": 0.193
+     },
+     "color": {
+      "chroma_mean": 22.63,
+      "chroma_p90": 45.46,
+      "warm_40_90": 13.54,
+      "green_100_160": 22.72,
+      "blue_220_290": 32.55,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.42,
+       2.9
+      ],
+      "chroma_bright_L80": 12.38,
+      "chroma_mid_L40_70": 31.87,
+      "sky_Lab": [
+       71.73,
+       -2.54,
+       -35.16
+      ],
+      "lawn_Lab": [
+       38.61,
+       -10.38,
+       25.04
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.27,
+      "lc_s10": 9.68,
+      "lc_s25": 12.79,
+      "fine_s1_5": 4.85,
+      "sobel_mean": 24.11
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-8.JPG",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      1.04,
+      3.19,
+      18.19,
+      36.15,
+      56.41,
+      83.87,
+      93.95
+     ],
+     "white_Lab": [
+      83.14,
+      0.42,
+      1.7
+     ],
+     "contrast": {
+      "global_95_5": 80.68,
+      "L_std": 25.15,
+      "mid_slope_75_25": 38.22,
+      "black_share_L15": 21.625,
+      "white_clip_L95": 0.589
+     },
+     "color": {
+      "chroma_mean": 14.08,
+      "chroma_p90": 33.55,
+      "warm_40_90": 15.75,
+      "green_100_160": 25.79,
+      "blue_220_290": 13.71,
+      "red_330_30": 18.51,
+      "white_tint_ab": [
+       0.42,
+       1.7
+      ],
+      "chroma_bright_L80": 4.56,
+      "chroma_mid_L40_70": 20.2,
+      "sky_Lab": [
+       53.47,
+       -2.28,
+       -18.7
+      ],
+      "lawn_Lab": [
+       41.17,
+       -12.43,
+       28.16
+      ]
+     },
+     "clarity": {
+      "lc_s4": 10.35,
+      "lc_s10": 13.26,
+      "lc_s25": 16.99,
+      "fine_s1_5": 7.27,
+      "sobel_mean": 42.44
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-14-Sky.JPG",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      2500,
+      1405
+     ],
+     "L_pct": [
+      18.55,
+      29.0,
+      39.14,
+      49.01,
+      68.91,
+      78.68,
+      83.64
+     ],
+     "white_Lab": [
+      79.7,
+      0.74,
+      3.36
+     ],
+     "contrast": {
+      "global_95_5": 49.68,
+      "L_std": 17.2,
+      "mid_slope_75_25": 29.77,
+      "black_share_L15": 0.615,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 16.2,
+      "chroma_p90": 38.27,
+      "warm_40_90": 10.33,
+      "green_100_160": 12.05,
+      "blue_220_290": 29.93,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.74,
+       3.36
+      ],
+      "chroma_bright_L80": 12.95,
+      "chroma_mid_L40_70": 18.84,
+      "sky_Lab": [
+       71.82,
+       -2.05,
+       -30.53
+      ],
+      "lawn_Lab": [
+       40.59,
+       -7.12,
+       18.09
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.05,
+      "lc_s10": 7.54,
+      "lc_s25": 8.75,
+      "fine_s1_5": 4.145,
+      "sobel_mean": 22.89
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-21-Sky.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      3.71,
+      13.09,
+      37.25,
+      57.24,
+      67.52,
+      79.07,
+      85.78
+     ],
+     "white_Lab": [
+      80.36,
+      -0.21,
+      -0.83
+     ],
+     "contrast": {
+      "global_95_5": 65.99,
+      "L_std": 20.1,
+      "mid_slope_75_25": 30.27,
+      "black_share_L15": 5.902,
+      "white_clip_L95": 0.154
+     },
+     "color": {
+      "chroma_mean": 20.35,
+      "chroma_p90": 44.27,
+      "warm_40_90": 22.49,
+      "green_100_160": 26.74,
+      "blue_220_290": 21.14,
+      "red_330_30": 23.46,
+      "white_tint_ab": [
+       -0.21,
+       -0.83
+      ],
+      "chroma_bright_L80": 12.87,
+      "chroma_mid_L40_70": 22.55,
+      "sky_Lab": [
+       69.72,
+       -0.18,
+       -32.11
+      ],
+      "lawn_Lab": [
+       44.29,
+       -12.58,
+       26.88
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.49,
+      "lc_s10": 10.24,
+      "lc_s25": 12.03,
+      "fine_s1_5": 6.262,
+      "sobel_mean": 31.32
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-27-Sky.JPG",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      1.98,
+      8.92,
+      37.98,
+      55.18,
+      64.55,
+      75.85,
+      81.85
+     ],
+     "white_Lab": [
+      83.07,
+      -0.68,
+      -5.52
+     ],
+     "contrast": {
+      "global_95_5": 66.94,
+      "L_std": 19.86,
+      "mid_slope_75_25": 26.57,
+      "black_share_L15": 7.744,
+      "white_clip_L95": 0.002
+     },
+     "color": {
+      "chroma_mean": 33.06,
+      "chroma_p90": 52.97,
+      "warm_40_90": 17.41,
+      "green_100_160": 39.72,
+      "blue_220_290": 29.5,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.68,
+       -5.52
+      ],
+      "chroma_bright_L80": 13.09,
+      "chroma_mid_L40_70": 39.77,
+      "sky_Lab": [
+       67.09,
+       -0.22,
+       -32.97
+      ],
+      "lawn_Lab": [
+       47.93,
+       -19.0,
+       38.21
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.1,
+      "lc_s10": 9.58,
+      "lc_s25": 11.24,
+      "fine_s1_5": 6.281,
+      "sobel_mean": 31.44
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-34.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      9.96,
+      21.53,
+      50.12,
+      62.29,
+      70.72,
+      77.59,
+      84.42
+     ],
+     "white_Lab": [
+      73.94,
+      -0.37,
+      0.88
+     ],
+     "contrast": {
+      "global_95_5": 56.06,
+      "L_std": 16.83,
+      "mid_slope_75_25": 20.6,
+      "black_share_L15": 2.239,
+      "white_clip_L95": 0.091
+     },
+     "color": {
+      "chroma_mean": 7.92,
+      "chroma_p90": 24.59,
+      "warm_40_90": 17.72,
+      "green_100_160": 23.23,
+      "blue_220_290": 14.7,
+      "red_330_30": 25.04,
+      "white_tint_ab": [
+       -0.37,
+       0.88
+      ],
+      "chroma_bright_L80": 8.24,
+      "chroma_mid_L40_70": 6.83,
+      "sky_Lab": [
+       73.25,
+       -3.45,
+       -31.26
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.24,
+      "lc_s10": 8.22,
+      "lc_s25": 10.46,
+      "fine_s1_5": 4.093,
+      "sobel_mean": 18.95
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-40.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      32.32,
+      48.24,
+      58.64,
+      67.24,
+      72.91,
+      81.89,
+      87.74
+     ],
+     "white_Lab": [
+      77.16,
+      -0.11,
+      1.31
+     ],
+     "contrast": {
+      "global_95_5": 33.65,
+      "L_std": 10.77,
+      "mid_slope_75_25": 14.28,
+      "black_share_L15": 0.171,
+      "white_clip_L95": 0.017
+     },
+     "color": {
+      "chroma_mean": 16.85,
+      "chroma_p90": 30.06,
+      "warm_40_90": 24.89,
+      "green_100_160": 26.53,
+      "blue_220_290": 10.13,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.11,
+       1.31
+      ],
+      "chroma_bright_L80": 2.72,
+      "chroma_mid_L40_70": 23.08,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.17,
+      "lc_s10": 4.3,
+      "lc_s25": 5.64,
+      "fine_s1_5": 1.914,
+      "sobel_mean": 6.54
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-47.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      3.4,
+      38.03,
+      54.28,
+      72.56,
+      75.78,
+      80.87,
+      83.58
+     ],
+     "white_Lab": [
+      75.76,
+      -0.0,
+      -0.2
+     ],
+     "contrast": {
+      "global_95_5": 42.83,
+      "L_std": 15.88,
+      "mid_slope_75_25": 21.49,
+      "black_share_L15": 2.339,
+      "white_clip_L95": 0.067
+     },
+     "color": {
+      "chroma_mean": 7.57,
+      "chroma_p90": 22.35,
+      "warm_40_90": 18.63,
+      "green_100_160": 13.02,
+      "blue_220_290": 8.52,
+      "red_330_30": 10.67,
+      "white_tint_ab": [
+       -0.0,
+       -0.2
+      ],
+      "chroma_bright_L80": 1.56,
+      "chroma_mid_L40_70": 16.42,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.81,
+      "lc_s10": 6.05,
+      "lc_s25": 7.5,
+      "fine_s1_5": 2.971,
+      "sobel_mean": 11.2
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-53.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      1.09,
+      7.87,
+      31.04,
+      51.44,
+      66.2,
+      80.3,
+      87.95
+     ],
+     "white_Lab": [
+      77.36,
+      1.25,
+      -0.52
+     ],
+     "contrast": {
+      "global_95_5": 72.42,
+      "L_std": 22.86,
+      "mid_slope_75_25": 35.16,
+      "black_share_L15": 12.021,
+      "white_clip_L95": 0.085
+     },
+     "color": {
+      "chroma_mean": 16.8,
+      "chroma_p90": 39.11,
+      "warm_40_90": 23.84,
+      "green_100_160": null,
+      "blue_220_290": 12.61,
+      "red_330_30": 22.14,
+      "white_tint_ab": [
+       1.25,
+       -0.52
+      ],
+      "chroma_bright_L80": 5.14,
+      "chroma_mid_L40_70": 19.97,
+      "sky_Lab": [
+       67.38,
+       -2.18,
+       -18.93
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.43,
+      "lc_s10": 8.77,
+      "lc_s25": 11.64,
+      "fine_s1_5": 3.955,
+      "sobel_mean": 18.63
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-60.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      19.98,
+      40.54,
+      56.01,
+      63.0,
+      70.43,
+      75.38,
+      84.03
+     ],
+     "white_Lab": [
+      72.92,
+      0.58,
+      0.39
+     ],
+     "contrast": {
+      "global_95_5": 34.84,
+      "L_std": 11.87,
+      "mid_slope_75_25": 14.42,
+      "black_share_L15": 0.755,
+      "white_clip_L95": 0.187
+     },
+     "color": {
+      "chroma_mean": 13.83,
+      "chroma_p90": 29.25,
+      "warm_40_90": 20.18,
+      "green_100_160": 20.89,
+      "blue_220_290": 11.31,
+      "red_330_30": 13.47,
+      "white_tint_ab": [
+       0.58,
+       0.39
+      ],
+      "chroma_bright_L80": 8.27,
+      "chroma_mid_L40_70": 17.34,
+      "sky_Lab": [
+       71.02,
+       -2.56,
+       -15.0
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.19,
+      "lc_s10": 5.95,
+      "lc_s25": 7.73,
+      "fine_s1_5": 2.556,
+      "sobel_mean": 10.98
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-66.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      33.39,
+      38.37,
+      55.69,
+      70.36,
+      74.29,
+      78.76,
+      81.56
+     ],
+     "white_Lab": [
+      74.45,
+      -0.08,
+      1.38
+     ],
+     "contrast": {
+      "global_95_5": 40.39,
+      "L_std": 13.39,
+      "mid_slope_75_25": 18.59,
+      "black_share_L15": 0.069,
+      "white_clip_L95": 0.047
+     },
+     "color": {
+      "chroma_mean": 6.1,
+      "chroma_p90": 16.02,
+      "warm_40_90": 13.7,
+      "green_100_160": null,
+      "blue_220_290": 13.93,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.08,
+       1.38
+      ],
+      "chroma_bright_L80": 2.74,
+      "chroma_mid_L40_70": 9.18,
+      "sky_Lab": [
+       67.06,
+       -2.54,
+       -19.15
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.59,
+      "lc_s10": 4.49,
+      "lc_s25": 5.62,
+      "fine_s1_5": 2.439,
+      "sobel_mean": 9.73
+     }
+    },
+    {
+     "file": "3555 Quincy Ave  -  HsHProd-73.JPG",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      2500,
+      1667
+     ],
+     "L_pct": [
+      38.89,
+      54.46,
+      66.56,
+      69.77,
+      71.8,
+      80.35,
+      94.34
+     ],
+     "white_Lab": [
+      74.06,
+      0.19,
+      -0.55
+     ],
+     "contrast": {
+      "global_95_5": 25.89,
+      "L_std": 8.37,
+      "mid_slope_75_25": 5.24,
+      "black_share_L15": 0.114,
+      "white_clip_L95": 0.906
+     },
+     "color": {
+      "chroma_mean": 5.06,
+      "chroma_p90": 13.01,
+      "warm_40_90": 13.1,
+      "green_100_160": 8.86,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.19,
+       -0.55
+      ],
+      "chroma_bright_L80": 2.29,
+      "chroma_mid_L40_70": 6.68,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.31,
+      "lc_s10": 3.5,
+      "lc_s25": 4.92,
+      "fine_s1_5": 1.416,
+      "sobel_mean": 5.39
+     }
+    }
+   ]
+  },
+  "4245 Del Rayo Ct": {
+   "client": "Noel Jubilee",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "4245 Del Rayo Ct-1.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1920,
+      1280
+     ],
+     "L_pct": [
+      4.49,
+      11.54,
+      33.26,
+      49.28,
+      62.41,
+      81.25,
+      90.13
+     ],
+     "white_Lab": [
+      84.02,
+      0.63,
+      4.48
+     ],
+     "contrast": {
+      "global_95_5": 69.71,
+      "L_std": 20.75,
+      "mid_slope_75_25": 29.15,
+      "black_share_L15": 7.662,
+      "white_clip_L95": 0.097
+     },
+     "color": {
+      "chroma_mean": 23.33,
+      "chroma_p90": 46.62,
+      "warm_40_90": 18.56,
+      "green_100_160": 32.98,
+      "blue_220_290": 12.03,
+      "red_330_30": 20.11,
+      "white_tint_ab": [
+       0.63,
+       4.48
+      ],
+      "chroma_bright_L80": 11.68,
+      "chroma_mid_L40_70": 29.21,
+      "sky_Lab": null,
+      "lawn_Lab": [
+       46.29,
+       -14.09,
+       34.26
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.4,
+      "lc_s10": 14.14,
+      "lc_s25": 16.7,
+      "fine_s1_5": 8.004,
+      "sobel_mean": 51.72
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct-6.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1920,
+      1280
+     ],
+     "L_pct": [
+      4.46,
+      12.92,
+      29.2,
+      42.41,
+      54.51,
+      75.1,
+      88.85
+     ],
+     "white_Lab": [
+      85.99,
+      0.81,
+      4.44
+     ],
+     "contrast": {
+      "global_95_5": 62.18,
+      "L_std": 18.59,
+      "mid_slope_75_25": 25.31,
+      "black_share_L15": 6.706,
+      "white_clip_L95": 0.189
+     },
+     "color": {
+      "chroma_mean": 27.01,
+      "chroma_p90": 48.76,
+      "warm_40_90": 17.22,
+      "green_100_160": 33.71,
+      "blue_220_290": 31.34,
+      "red_330_30": 31.8,
+      "white_tint_ab": [
+       0.81,
+       4.44
+      ],
+      "chroma_bright_L80": 10.55,
+      "chroma_mid_L40_70": 33.41,
+      "sky_Lab": [
+       56.5,
+       1.9,
+       -36.68
+      ],
+      "lawn_Lab": [
+       42.18,
+       -17.79,
+       32.34
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.62,
+      "lc_s10": 13.62,
+      "lc_s25": 15.2,
+      "fine_s1_5": 8.204,
+      "sobel_mean": 54.67
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.92,
+      18.16,
+      41.89,
+      59.38,
+      66.98,
+      76.37,
+      87.27
+     ],
+     "white_Lab": [
+      76.89,
+      1.53,
+      4.24
+     ],
+     "contrast": {
+      "global_95_5": 58.21,
+      "L_std": 18.59,
+      "mid_slope_75_25": 25.09,
+      "black_share_L15": 3.551,
+      "white_clip_L95": 0.204
+     },
+     "color": {
+      "chroma_mean": 17.1,
+      "chroma_p90": 40.28,
+      "warm_40_90": 12.46,
+      "green_100_160": 33.6,
+      "blue_220_290": 30.34,
+      "red_330_30": null,
+      "white_tint_ab": [
+       1.53,
+       4.24
+      ],
+      "chroma_bright_L80": 15.9,
+      "chroma_mid_L40_70": 15.03,
+      "sky_Lab": [
+       71.49,
+       -9.68,
+       -33.04
+      ],
+      "lawn_Lab": [
+       39.71,
+       -15.44,
+       33.7
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.92,
+      "lc_s10": 9.67,
+      "lc_s25": 11.94,
+      "fine_s1_5": 5.564,
+      "sobel_mean": 29.06
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-6.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      685
+     ],
+     "L_pct": [
+      2.95,
+      13.41,
+      33.15,
+      60.8,
+      77.99,
+      88.02,
+      92.87
+     ],
+     "white_Lab": [
+      81.34,
+      -0.02,
+      6.07
+     ],
+     "contrast": {
+      "global_95_5": 74.62,
+      "L_std": 25.2,
+      "mid_slope_75_25": 44.84,
+      "black_share_L15": 5.992,
+      "white_clip_L95": 0.465
+     },
+     "color": {
+      "chroma_mean": 13.07,
+      "chroma_p90": 27.8,
+      "warm_40_90": 13.58,
+      "green_100_160": 22.78,
+      "blue_220_290": 28.86,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.02,
+       6.07
+      ],
+      "chroma_bright_L80": 10.47,
+      "chroma_mid_L40_70": 18.07,
+      "sky_Lab": [
+       70.59,
+       -7.16,
+       -35.42
+      ],
+      "lawn_Lab": [
+       50.54,
+       -13.48,
+       24.75
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.97,
+      "lc_s10": 14.84,
+      "lc_s25": 17.21,
+      "fine_s1_5": 7.575,
+      "sobel_mean": 44.78
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-12.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      8.77,
+      17.87,
+      54.32,
+      70.32,
+      75.44,
+      83.71,
+      94.25
+     ],
+     "white_Lab": [
+      76.85,
+      0.06,
+      0.09
+     ],
+     "contrast": {
+      "global_95_5": 65.84,
+      "L_std": 19.7,
+      "mid_slope_75_25": 21.12,
+      "black_share_L15": 3.284,
+      "white_clip_L95": 0.823
+     },
+     "color": {
+      "chroma_mean": 5.01,
+      "chroma_p90": 17.63,
+      "warm_40_90": 12.98,
+      "green_100_160": 8.11,
+      "blue_220_290": 8.73,
+      "red_330_30": 22.61,
+      "white_tint_ab": [
+       0.06,
+       0.09
+      ],
+      "chroma_bright_L80": 1.16,
+      "chroma_mid_L40_70": 7.22,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.79,
+      "lc_s10": 6.87,
+      "lc_s25": 8.86,
+      "fine_s1_5": 2.542,
+      "sobel_mean": 13.17
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-17.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      7.68,
+      29.9,
+      66.24,
+      75.43,
+      77.79,
+      85.92,
+      97.05
+     ],
+     "white_Lab": [
+      77.81,
+      1.38,
+      4.56
+     ],
+     "contrast": {
+      "global_95_5": 56.02,
+      "L_std": 16.67,
+      "mid_slope_75_25": 11.55,
+      "black_share_L15": 1.879,
+      "white_clip_L95": 1.508
+     },
+     "color": {
+      "chroma_mean": 8.0,
+      "chroma_p90": 13.57,
+      "warm_40_90": 12.14,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       1.38,
+       4.56
+      ],
+      "chroma_bright_L80": 4.61,
+      "chroma_mid_L40_70": 12.84,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.47,
+      "lc_s10": 6.4,
+      "lc_s25": 8.87,
+      "fine_s1_5": 2.486,
+      "sobel_mean": 11.84
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-22.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      10.12,
+      22.11,
+      57.09,
+      67.7,
+      73.97,
+      81.76,
+      90.11
+     ],
+     "white_Lab": [
+      76.37,
+      0.1,
+      0.75
+     ],
+     "contrast": {
+      "global_95_5": 59.65,
+      "L_std": 17.53,
+      "mid_slope_75_25": 16.89,
+      "black_share_L15": 2.525,
+      "white_clip_L95": 0.265
+     },
+     "color": {
+      "chroma_mean": 8.77,
+      "chroma_p90": 27.44,
+      "warm_40_90": 18.77,
+      "green_100_160": 13.58,
+      "blue_220_290": 11.48,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.1,
+       0.75
+      ],
+      "chroma_bright_L80": 1.26,
+      "chroma_mid_L40_70": 14.37,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.29,
+      "lc_s10": 7.66,
+      "lc_s25": 10.26,
+      "fine_s1_5": 2.852,
+      "sobel_mean": 14.18
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-28.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      3.76,
+      24.46,
+      61.95,
+      69.65,
+      75.07,
+      81.95,
+      89.07
+     ],
+     "white_Lab": [
+      76.46,
+      0.73,
+      0.99
+     ],
+     "contrast": {
+      "global_95_5": 57.49,
+      "L_std": 16.77,
+      "mid_slope_75_25": 13.12,
+      "black_share_L15": 3.081,
+      "white_clip_L95": 0.2
+     },
+     "color": {
+      "chroma_mean": 6.6,
+      "chroma_p90": 12.17,
+      "warm_40_90": 11.1,
+      "green_100_160": null,
+      "blue_220_290": 11.68,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.73,
+       0.99
+      ],
+      "chroma_bright_L80": 2.55,
+      "chroma_mid_L40_70": 9.18,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.24,
+      "lc_s10": 7.61,
+      "lc_s25": 10.31,
+      "fine_s1_5": 2.889,
+      "sobel_mean": 13.41
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-33.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      10.93,
+      36.39,
+      58.78,
+      76.16,
+      83.25,
+      92.91,
+      96.48
+     ],
+     "white_Lab": [
+      83.11,
+      0.22,
+      1.58
+     ],
+     "contrast": {
+      "global_95_5": 56.52,
+      "L_std": 18.41,
+      "mid_slope_75_25": 24.47,
+      "black_share_L15": 1.286,
+      "white_clip_L95": 2.096
+     },
+     "color": {
+      "chroma_mean": 6.02,
+      "chroma_p90": 17.93,
+      "warm_40_90": 13.1,
+      "green_100_160": null,
+      "blue_220_290": 17.49,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.22,
+       1.58
+      ],
+      "chroma_bright_L80": 1.77,
+      "chroma_mid_L40_70": 10.97,
+      "sky_Lab": [
+       51.2,
+       -1.86,
+       -19.67
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.39,
+      "lc_s10": 7.7,
+      "lc_s25": 9.99,
+      "fine_s1_5": 2.888,
+      "sobel_mean": 14.04
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-38.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      21.95,
+      33.11,
+      59.71,
+      68.21,
+      71.75,
+      76.5,
+      93.6
+     ],
+     "white_Lab": [
+      73.71,
+      -0.02,
+      1.98
+     ],
+     "contrast": {
+      "global_95_5": 43.39,
+      "L_std": 13.88,
+      "mid_slope_75_25": 12.04,
+      "black_share_L15": 0.578,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 4.7,
+      "chroma_p90": 10.03,
+      "warm_40_90": 10.32,
+      "green_100_160": 8.67,
+      "blue_220_290": 12.81,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.02,
+       1.98
+      ],
+      "chroma_bright_L80": 2.98,
+      "chroma_mid_L40_70": 5.5,
+      "sky_Lab": [
+       63.33,
+       -4.48,
+       -16.44
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.16,
+      "lc_s10": 6.26,
+      "lc_s25": 8.55,
+      "fine_s1_5": 2.231,
+      "sobel_mean": 10.8
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-44.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1022,
+      683
+     ],
+     "L_pct": [
+      2.47,
+      10.22,
+      27.64,
+      44.0,
+      64.75,
+      85.79,
+      94.18
+     ],
+     "white_Lab": [
+      84.95,
+      -0.3,
+      1.9
+     ],
+     "contrast": {
+      "global_95_5": 75.57,
+      "L_std": 23.19,
+      "mid_slope_75_25": 37.1,
+      "black_share_L15": 8.394,
+      "white_clip_L95": 0.824
+     },
+     "color": {
+      "chroma_mean": 15.88,
+      "chroma_p90": 40.02,
+      "warm_40_90": 11.19,
+      "green_100_160": 30.8,
+      "blue_220_290": 27.54,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.3,
+       1.9
+      ],
+      "chroma_bright_L80": 7.01,
+      "chroma_mid_L40_70": 18.39,
+      "sky_Lab": [
+       72.02,
+       -7.61,
+       -33.08
+      ],
+      "lawn_Lab": [
+       40.57,
+       -16.11,
+       30.06
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.49,
+      "lc_s10": 11.51,
+      "lc_s25": 15.02,
+      "fine_s1_5": 5.17,
+      "sobel_mean": 33.66
+     }
+    },
+    {
+     "file": "4245 Del Rayo Ct- HsHProd-49.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      3.49,
+      11.84,
+      29.49,
+      46.43,
+      66.32,
+      81.32,
+      89.41
+     ],
+     "white_Lab": [
+      78.97,
+      -0.66,
+      2.51
+     ],
+     "contrast": {
+      "global_95_5": 69.48,
+      "L_std": 22.12,
+      "mid_slope_75_25": 36.83,
+      "black_share_L15": 7.548,
+      "white_clip_L95": 0.243
+     },
+     "color": {
+      "chroma_mean": 15.96,
+      "chroma_p90": 39.44,
+      "warm_40_90": 10.35,
+      "green_100_160": 28.83,
+      "blue_220_290": 24.91,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.66,
+       2.51
+      ],
+      "chroma_bright_L80": 10.81,
+      "chroma_mid_L40_70": 17.25,
+      "sky_Lab": [
+       74.42,
+       -6.51,
+       -27.74
+      ],
+      "lawn_Lab": [
+       40.43,
+       -16.03,
+       29.23
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.69,
+      "lc_s10": 11.68,
+      "lc_s25": 14.73,
+      "fine_s1_5": 5.393,
+      "sobel_mean": 35.42
+     }
+    }
+   ]
+  },
+  "4688 Alonzo Ave": {
+   "client": "Carol Wolfe",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "4688 Alonzo Ave- HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      1.31,
+      6.09,
+      31.51,
+      53.23,
+      64.43,
+      76.7,
+      91.13
+     ],
+     "white_Lab": [
+      79.07,
+      -0.03,
+      3.26
+     ],
+     "contrast": {
+      "global_95_5": 70.61,
+      "L_std": 21.89,
+      "mid_slope_75_25": 32.92,
+      "black_share_L15": 10.102,
+      "white_clip_L95": 0.345
+     },
+     "color": {
+      "chroma_mean": 21.36,
+      "chroma_p90": 44.56,
+      "warm_40_90": 13.42,
+      "green_100_160": 19.61,
+      "blue_220_290": 36.62,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.03,
+       3.26
+      ],
+      "chroma_bright_L80": 7.19,
+      "chroma_mid_L40_70": 28.59,
+      "sky_Lab": [
+       64.36,
+       -8.75,
+       -38.55
+      ],
+      "lawn_Lab": [
+       36.61,
+       -10.16,
+       21.32
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.69,
+      "lc_s10": 9.85,
+      "lc_s25": 12.37,
+      "fine_s1_5": 4.889,
+      "sobel_mean": 29.76
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-10.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      2.56,
+      6.36,
+      15.11,
+      27.65,
+      43.58,
+      72.08,
+      95.34
+     ],
+     "white_Lab": [
+      87.72,
+      -0.85,
+      2.08
+     ],
+     "contrast": {
+      "global_95_5": 65.72,
+      "L_std": 20.1,
+      "mid_slope_75_25": 28.47,
+      "black_share_L15": 24.739,
+      "white_clip_L95": 1.015
+     },
+     "color": {
+      "chroma_mean": 13.64,
+      "chroma_p90": 28.88,
+      "warm_40_90": 13.81,
+      "green_100_160": 19.7,
+      "blue_220_290": 11.2,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.85,
+       2.08
+      ],
+      "chroma_bright_L80": 4.35,
+      "chroma_mid_L40_70": 17.13,
+      "sky_Lab": null,
+      "lawn_Lab": [
+       36.3,
+       -10.64,
+       22.65
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.46,
+      "lc_s10": 10.01,
+      "lc_s25": 12.63,
+      "fine_s1_5": 4.517,
+      "sobel_mean": 31.47
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-20.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1023,
+      683
+     ],
+     "L_pct": [
+      17.18,
+      45.79,
+      66.6,
+      76.74,
+      81.76,
+      85.21,
+      91.71
+     ],
+     "white_Lab": [
+      79.84,
+      0.1,
+      0.36
+     ],
+     "contrast": {
+      "global_95_5": 39.42,
+      "L_std": 13.96,
+      "mid_slope_75_25": 15.16,
+      "black_share_L15": 0.893,
+      "white_clip_L95": 0.471
+     },
+     "color": {
+      "chroma_mean": 5.65,
+      "chroma_p90": 21.1,
+      "warm_40_90": 21.14,
+      "green_100_160": 18.98,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.1,
+       0.36
+      ],
+      "chroma_bright_L80": 1.09,
+      "chroma_mid_L40_70": 13.17,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.84,
+      "lc_s10": 6.8,
+      "lc_s25": 9.06,
+      "fine_s1_5": 2.725,
+      "sobel_mean": 12.04
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-29.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      16.48,
+      30.73,
+      56.56,
+      72.59,
+      79.43,
+      85.05,
+      97.39
+     ],
+     "white_Lab": [
+      78.97,
+      0.08,
+      0.01
+     ],
+     "contrast": {
+      "global_95_5": 54.32,
+      "L_std": 17.41,
+      "mid_slope_75_25": 22.87,
+      "black_share_L15": 0.854,
+      "white_clip_L95": 1.437
+     },
+     "color": {
+      "chroma_mean": 4.55,
+      "chroma_p90": 16.88,
+      "warm_40_90": 18.36,
+      "green_100_160": 13.28,
+      "blue_220_290": 10.33,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.08,
+       0.01
+      ],
+      "chroma_bright_L80": 1.35,
+      "chroma_mid_L40_70": 9.06,
+      "sky_Lab": [
+       59.03,
+       -4.9,
+       -17.44
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.93,
+      "lc_s10": 7.09,
+      "lc_s25": 9.56,
+      "fine_s1_5": 2.671,
+      "sobel_mean": 12.52
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-39.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      14.46,
+      31.86,
+      60.55,
+      76.2,
+      82.38,
+      86.58,
+      92.23
+     ],
+     "white_Lab": [
+      81.45,
+      0.21,
+      0.95
+     ],
+     "contrast": {
+      "global_95_5": 54.72,
+      "L_std": 17.81,
+      "mid_slope_75_25": 21.83,
+      "black_share_L15": 1.056,
+      "white_clip_L95": 0.317
+     },
+     "color": {
+      "chroma_mean": 9.59,
+      "chroma_p90": 31.03,
+      "warm_40_90": 23.88,
+      "green_100_160": 23.73,
+      "blue_220_290": 14.21,
+      "red_330_30": 18.59,
+      "white_tint_ab": [
+       0.21,
+       0.95
+      ],
+      "chroma_bright_L80": 1.33,
+      "chroma_mid_L40_70": 21.12,
+      "sky_Lab": [
+       65.68,
+       -15.58,
+       -17.38
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.35,
+      "lc_s10": 7.79,
+      "lc_s25": 10.6,
+      "fine_s1_5": 2.934,
+      "sobel_mean": 14.42
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-48.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      0.86,
+      10.98,
+      53.25,
+      72.06,
+      77.57,
+      83.44,
+      89.45
+     ],
+     "white_Lab": [
+      77.74,
+      0.42,
+      2.78
+     ],
+     "contrast": {
+      "global_95_5": 72.46,
+      "L_std": 21.3,
+      "mid_slope_75_25": 24.32,
+      "black_share_L15": 6.159,
+      "white_clip_L95": 0.393
+     },
+     "color": {
+      "chroma_mean": 6.88,
+      "chroma_p90": 15.54,
+      "warm_40_90": 12.6,
+      "green_100_160": 11.79,
+      "blue_220_290": 9.59,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.42,
+       2.78
+      ],
+      "chroma_bright_L80": 2.75,
+      "chroma_mid_L40_70": 11.68,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.04,
+      "lc_s10": 6.99,
+      "lc_s25": 9.47,
+      "fine_s1_5": 2.635,
+      "sobel_mean": 13.07
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-58.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.09,
+      11.69,
+      61.11,
+      70.48,
+      76.53,
+      84.45,
+      90.46
+     ],
+     "white_Lab": [
+      77.31,
+      -0.03,
+      0.27
+     ],
+     "contrast": {
+      "global_95_5": 72.76,
+      "L_std": 21.42,
+      "mid_slope_75_25": 15.42,
+      "black_share_L15": 6.637,
+      "white_clip_L95": 0.556
+     },
+     "color": {
+      "chroma_mean": 1.57,
+      "chroma_p90": 3.9,
+      "warm_40_90": 7.31,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.03,
+       0.27
+      ],
+      "chroma_bright_L80": 0.51,
+      "chroma_mid_L40_70": 2.81,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.95,
+      "lc_s10": 9.63,
+      "lc_s25": 13.14,
+      "fine_s1_5": 3.093,
+      "sobel_mean": 15.22
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-67.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      4.84,
+      22.24,
+      58.72,
+      71.92,
+      75.07,
+      79.06,
+      82.63
+     ],
+     "white_Lab": [
+      75.54,
+      -0.0,
+      2.73
+     ],
+     "contrast": {
+      "global_95_5": 56.83,
+      "L_std": 17.36,
+      "mid_slope_75_25": 16.36,
+      "black_share_L15": 2.861,
+      "white_clip_L95": 0.209
+     },
+     "color": {
+      "chroma_mean": 10.66,
+      "chroma_p90": 19.93,
+      "warm_40_90": 14.93,
+      "green_100_160": 10.26,
+      "blue_220_290": 11.5,
+      "red_330_30": 33.48,
+      "white_tint_ab": [
+       -0.0,
+       2.73
+      ],
+      "chroma_bright_L80": 2.95,
+      "chroma_mid_L40_70": 15.88,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.77,
+      "lc_s10": 6.81,
+      "lc_s25": 9.24,
+      "fine_s1_5": 2.643,
+      "sobel_mean": 13.32
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-77.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      3.84,
+      13.15,
+      35.03,
+      48.05,
+      64.79,
+      76.85,
+      82.35
+     ],
+     "white_Lab": [
+      75.97,
+      -1.79,
+      -1.43
+     ],
+     "contrast": {
+      "global_95_5": 63.7,
+      "L_std": 18.98,
+      "mid_slope_75_25": 29.76,
+      "black_share_L15": 5.944,
+      "white_clip_L95": 0.047
+     },
+     "color": {
+      "chroma_mean": 15.87,
+      "chroma_p90": 42.38,
+      "warm_40_90": 11.66,
+      "green_100_160": 19.17,
+      "blue_220_290": 31.13,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -1.79,
+       -1.43
+      ],
+      "chroma_bright_L80": 13.7,
+      "chroma_mid_L40_70": 16.71,
+      "sky_Lab": [
+       66.43,
+       -9.49,
+       -36.69
+      ],
+      "lawn_Lab": [
+       40.42,
+       -9.31,
+       22.51
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.72,
+      "lc_s10": 9.54,
+      "lc_s25": 12.55,
+      "fine_s1_5": 3.852,
+      "sobel_mean": 22.42
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-86.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.89,
+      16.8,
+      46.25,
+      63.1,
+      75.03,
+      85.01,
+      92.41
+     ],
+     "white_Lab": [
+      78.21,
+      -2.23,
+      0.31
+     ],
+     "contrast": {
+      "global_95_5": 68.21,
+      "L_std": 21.09,
+      "mid_slope_75_25": 28.78,
+      "black_share_L15": 4.13,
+      "white_clip_L95": 0.415
+     },
+     "color": {
+      "chroma_mean": 10.07,
+      "chroma_p90": 20.23,
+      "warm_40_90": 17.02,
+      "green_100_160": 13.06,
+      "blue_220_290": 9.53,
+      "red_330_30": 8.43,
+      "white_tint_ab": [
+       -2.23,
+       0.31
+      ],
+      "chroma_bright_L80": 7.93,
+      "chroma_mid_L40_70": 12.69,
+      "sky_Lab": [
+       67.62,
+       -3.45,
+       -13.26
+      ],
+      "lawn_Lab": [
+       56.25,
+       -10.89,
+       26.71
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.28,
+      "lc_s10": 9.95,
+      "lc_s25": 13.14,
+      "fine_s1_5": 4.485,
+      "sobel_mean": 22.52
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-96.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.04,
+      19.73,
+      37.69,
+      49.88,
+      70.6,
+      85.68,
+      92.55
+     ],
+     "white_Lab": [
+      80.1,
+      -1.46,
+      -3.93
+     ],
+     "contrast": {
+      "global_95_5": 65.94,
+      "L_std": 20.81,
+      "mid_slope_75_25": 32.91,
+      "black_share_L15": 3.452,
+      "white_clip_L95": 0.596
+     },
+     "color": {
+      "chroma_mean": 13.77,
+      "chroma_p90": 34.29,
+      "warm_40_90": 9.16,
+      "green_100_160": 19.98,
+      "blue_220_290": 23.13,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -1.46,
+       -3.93
+      ],
+      "chroma_bright_L80": 10.54,
+      "chroma_mid_L40_70": 15.89,
+      "sky_Lab": [
+       71.83,
+       -3.76,
+       -30.57
+      ],
+      "lawn_Lab": [
+       40.37,
+       -10.66,
+       22.63
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.5,
+      "lc_s10": 8.67,
+      "lc_s25": 11.16,
+      "fine_s1_5": 3.928,
+      "sobel_mean": 20.51
+     }
+    },
+    {
+     "file": "4688 Alonzo Ave- HsHProd-105.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      3.18,
+      12.11,
+      40.05,
+      59.53,
+      71.95,
+      83.4,
+      91.46
+     ],
+     "white_Lab": [
+      79.85,
+      0.1,
+      2.36
+     ],
+     "contrast": {
+      "global_95_5": 71.3,
+      "L_std": 21.75,
+      "mid_slope_75_25": 31.9,
+      "black_share_L15": 6.422,
+      "white_clip_L95": 0.202
+     },
+     "color": {
+      "chroma_mean": 19.34,
+      "chroma_p90": 40.9,
+      "warm_40_90": 15.19,
+      "green_100_160": 19.76,
+      "blue_220_290": 30.13,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.1,
+       2.36
+      ],
+      "chroma_bright_L80": 14.38,
+      "chroma_mid_L40_70": 22.43,
+      "sky_Lab": [
+       70.87,
+       -3.79,
+       -32.12
+      ],
+      "lawn_Lab": [
+       39.24,
+       -10.63,
+       22.52
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.96,
+      "lc_s10": 8.83,
+      "lc_s25": 11.09,
+      "fine_s1_5": 4.511,
+      "sobel_mean": 26.41
+     }
+    }
+   ]
+  },
+  "4949 Sancola Ave": {
+   "client": "Karen Volpei",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "4949 Sancola Ave- HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      576
+     ],
+     "L_pct": [
+      6.38,
+      10.47,
+      25.27,
+      49.3,
+      70.54,
+      87.23,
+      90.45
+     ],
+     "white_Lab": [
+      83.07,
+      0.62,
+      2.25
+     ],
+     "contrast": {
+      "global_95_5": 76.76,
+      "L_std": 25.16,
+      "mid_slope_75_25": 45.28,
+      "black_share_L15": 11.632,
+      "white_clip_L95": 0.001
+     },
+     "color": {
+      "chroma_mean": 13.21,
+      "chroma_p90": 31.61,
+      "warm_40_90": 15.23,
+      "green_100_160": 22.4,
+      "blue_220_290": 15.29,
+      "red_330_30": 9.36,
+      "white_tint_ab": [
+       0.62,
+       2.25
+      ],
+      "chroma_bright_L80": 6.33,
+      "chroma_mid_L40_70": 18.51,
+      "sky_Lab": [
+       64.98,
+       -5.67,
+       -20.93
+      ],
+      "lawn_Lab": [
+       46.87,
+       -11.41,
+       30.51
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.44,
+      "lc_s10": 12.89,
+      "lc_s25": 16.45,
+      "fine_s1_5": 5.916,
+      "sobel_mean": 36.25
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-7.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      39.73,
+      55.02,
+      70.94,
+      74.02,
+      75.12,
+      78.03,
+      79.64
+     ],
+     "white_Lab": [
+      74.52,
+      0.44,
+      2.07
+     ],
+     "contrast": {
+      "global_95_5": 23.01,
+      "L_std": 7.93,
+      "mid_slope_75_25": 4.18,
+      "black_share_L15": 0.116,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 3.89,
+      "chroma_p90": 9.68,
+      "warm_40_90": 10.76,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.44,
+       2.07
+      ],
+      "chroma_bright_L80": 1.48,
+      "chroma_mid_L40_70": 8.73,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.81,
+      "lc_s10": 4.03,
+      "lc_s25": 5.16,
+      "fine_s1_5": 1.466,
+      "sobel_mean": 4.16
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-13.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      4.55,
+      24.3,
+      36.15,
+      62.01,
+      76.09,
+      83.04,
+      88.78
+     ],
+     "white_Lab": [
+      77.02,
+      -0.24,
+      1.93
+     ],
+     "contrast": {
+      "global_95_5": 58.73,
+      "L_std": 21.79,
+      "mid_slope_75_25": 39.94,
+      "black_share_L15": 2.631,
+      "white_clip_L95": 0.01
+     },
+     "color": {
+      "chroma_mean": 4.53,
+      "chroma_p90": 8.8,
+      "warm_40_90": 11.82,
+      "green_100_160": 9.1,
+      "blue_220_290": 12.08,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.24,
+       1.93
+      ],
+      "chroma_bright_L80": 8.53,
+      "chroma_mid_L40_70": 6.7,
+      "sky_Lab": [
+       77.56,
+       -7.51,
+       -14.83
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.19,
+      "lc_s10": 6.07,
+      "lc_s25": 8.24,
+      "fine_s1_5": 2.288,
+      "sobel_mean": 9.6
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-19.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      19.72,
+      36.82,
+      56.62,
+      72.36,
+      81.89,
+      93.13,
+      99.66
+     ],
+     "white_Lab": [
+      81.1,
+      0.57,
+      2.27
+     ],
+     "contrast": {
+      "global_95_5": 56.31,
+      "L_std": 18.23,
+      "mid_slope_75_25": 25.27,
+      "black_share_L15": 0.689,
+      "white_clip_L95": 3.919
+     },
+     "color": {
+      "chroma_mean": 8.78,
+      "chroma_p90": 21.56,
+      "warm_40_90": 16.61,
+      "green_100_160": 16.67,
+      "blue_220_290": 14.37,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.57,
+       2.27
+      ],
+      "chroma_bright_L80": 5.38,
+      "chroma_mid_L40_70": 12.78,
+      "sky_Lab": [
+       79.58,
+       -6.88,
+       -17.63
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.99,
+      "lc_s10": 8.08,
+      "lc_s25": 10.13,
+      "fine_s1_5": 3.528,
+      "sobel_mean": 14.72
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-25.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      7.34,
+      53.39,
+      71.7,
+      75.73,
+      79.35,
+      85.57,
+      89.81
+     ],
+     "white_Lab": [
+      77.63,
+      0.37,
+      1.65
+     ],
+     "contrast": {
+      "global_95_5": 32.17,
+      "L_std": 12.4,
+      "mid_slope_75_25": 7.65,
+      "black_share_L15": 1.499,
+      "white_clip_L95": 0.018
+     },
+     "color": {
+      "chroma_mean": 4.5,
+      "chroma_p90": 12.73,
+      "warm_40_90": 15.01,
+      "green_100_160": null,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.37,
+       1.65
+      ],
+      "chroma_bright_L80": 1.51,
+      "chroma_mid_L40_70": 13.24,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 2.93,
+      "lc_s10": 4.2,
+      "lc_s25": 5.93,
+      "fine_s1_5": 1.73,
+      "sobel_mean": 5.95
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-31.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      23.18,
+      43.99,
+      61.93,
+      75.54,
+      78.27,
+      82.29,
+      85.86
+     ],
+     "white_Lab": [
+      77.68,
+      0.79,
+      2.33
+     ],
+     "contrast": {
+      "global_95_5": 38.3,
+      "L_std": 13.22,
+      "mid_slope_75_25": 16.33,
+      "black_share_L15": 0.34,
+      "white_clip_L95": 0.002
+     },
+     "color": {
+      "chroma_mean": 5.86,
+      "chroma_p90": 13.33,
+      "warm_40_90": 13.54,
+      "green_100_160": 12.92,
+      "blue_220_290": 12.24,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.79,
+       2.33
+      ],
+      "chroma_bright_L80": 2.92,
+      "chroma_mid_L40_70": 10.9,
+      "sky_Lab": [
+       54.07,
+       -2.8,
+       -14.66
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 3.92,
+      "lc_s10": 5.17,
+      "lc_s25": 6.59,
+      "fine_s1_5": 2.607,
+      "sobel_mean": 10.44
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-38.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      18.16,
+      37.74,
+      61.85,
+      69.85,
+      73.26,
+      79.5,
+      87.11
+     ],
+     "white_Lab": [
+      74.71,
+      0.58,
+      0.95
+     ],
+     "contrast": {
+      "global_95_5": 41.76,
+      "L_std": 13.08,
+      "mid_slope_75_25": 11.41,
+      "black_share_L15": 0.623,
+      "white_clip_L95": 0.004
+     },
+     "color": {
+      "chroma_mean": 5.07,
+      "chroma_p90": 13.71,
+      "warm_40_90": 12.47,
+      "green_100_160": 16.46,
+      "blue_220_290": 9.84,
+      "red_330_30": 7.81,
+      "white_tint_ab": [
+       0.58,
+       0.95
+      ],
+      "chroma_bright_L80": 2.19,
+      "chroma_mid_L40_70": 7.88,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.21,
+      "lc_s10": 6.82,
+      "lc_s25": 8.29,
+      "fine_s1_5": 2.934,
+      "sobel_mean": 12.97
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-44.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      21.48,
+      35.57,
+      54.44,
+      69.69,
+      76.22,
+      84.27,
+      88.62
+     ],
+     "white_Lab": [
+      77.13,
+      0.41,
+      2.08
+     ],
+     "contrast": {
+      "global_95_5": 48.7,
+      "L_std": 15.41,
+      "mid_slope_75_25": 21.78,
+      "black_share_L15": 0.305,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 10.24,
+      "chroma_p90": 30.59,
+      "warm_40_90": 20.49,
+      "green_100_160": 7.33,
+      "blue_220_290": 9.72,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.41,
+       2.08
+      ],
+      "chroma_bright_L80": 3.02,
+      "chroma_mid_L40_70": 16.45,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.14,
+      "lc_s10": 5.87,
+      "lc_s25": 7.89,
+      "fine_s1_5": 2.317,
+      "sobel_mean": 10.3
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-50.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      4.78,
+      13.59,
+      36.33,
+      53.77,
+      64.06,
+      75.2,
+      85.82
+     ],
+     "white_Lab": [
+      77.24,
+      0.21,
+      3.54
+     ],
+     "contrast": {
+      "global_95_5": 61.6,
+      "L_std": 19.05,
+      "mid_slope_75_25": 27.73,
+      "black_share_L15": 5.606,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 19.18,
+      "chroma_p90": 44.7,
+      "warm_40_90": 17.76,
+      "green_100_160": 18.66,
+      "blue_220_290": 29.49,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.21,
+       3.54
+      ],
+      "chroma_bright_L80": 4.16,
+      "chroma_mid_L40_70": 25.27,
+      "sky_Lab": [
+       62.84,
+       -7.78,
+       -39.02
+      ],
+      "lawn_Lab": [
+       40.04,
+       -11.0,
+       19.63
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.62,
+      "lc_s10": 9.33,
+      "lc_s25": 12.51,
+      "fine_s1_5": 3.715,
+      "sobel_mean": 20.56
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-56.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      6.59,
+      18.56,
+      54.22,
+      63.71,
+      71.94,
+      82.79,
+      85.69
+     ],
+     "white_Lab": [
+      78.13,
+      1.13,
+      5.07
+     ],
+     "contrast": {
+      "global_95_5": 64.23,
+      "L_std": 17.71,
+      "mid_slope_75_25": 17.72,
+      "black_share_L15": 3.87,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 19.76,
+      "chroma_p90": 44.17,
+      "warm_40_90": 17.11,
+      "green_100_160": 28.0,
+      "blue_220_290": 31.59,
+      "red_330_30": null,
+      "white_tint_ab": [
+       1.13,
+       5.07
+      ],
+      "chroma_bright_L80": 12.71,
+      "chroma_mid_L40_70": 22.41,
+      "sky_Lab": [
+       69.0,
+       -14.57,
+       -31.09
+      ],
+      "lawn_Lab": [
+       49.93,
+       -12.39,
+       33.05
+      ]
+     },
+     "clarity": {
+      "lc_s4": 6.72,
+      "lc_s10": 9.28,
+      "lc_s25": 11.64,
+      "fine_s1_5": 3.884,
+      "sobel_mean": 18.93
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-62.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      5.71,
+      13.39,
+      32.48,
+      46.81,
+      64.17,
+      81.57,
+      88.53
+     ],
+     "white_Lab": [
+      78.96,
+      0.59,
+      3.85
+     ],
+     "contrast": {
+      "global_95_5": 68.18,
+      "L_std": 21.15,
+      "mid_slope_75_25": 31.69,
+      "black_share_L15": 6.535,
+      "white_clip_L95": 0.0
+     },
+     "color": {
+      "chroma_mean": 16.11,
+      "chroma_p90": 44.48,
+      "warm_40_90": 12.74,
+      "green_100_160": 26.4,
+      "blue_220_290": 19.89,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.59,
+       3.85
+      ],
+      "chroma_bright_L80": 10.6,
+      "chroma_mid_L40_70": 20.06,
+      "sky_Lab": [
+       65.91,
+       -8.01,
+       -34.93
+      ],
+      "lawn_Lab": [
+       43.19,
+       -13.21,
+       32.01
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.6,
+      "lc_s10": 10.47,
+      "lc_s25": 13.49,
+      "fine_s1_5": 4.425,
+      "sobel_mean": 27.18
+     }
+    },
+    {
+     "file": "4949 Sancola Ave- HsHProd-68.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.19,
+      10.17,
+      27.23,
+      47.93,
+      64.66,
+      75.48,
+      83.36
+     ],
+     "white_Lab": [
+      78.19,
+      0.57,
+      3.14
+     ],
+     "contrast": {
+      "global_95_5": 65.31,
+      "L_std": 21.45,
+      "mid_slope_75_25": 37.43,
+      "black_share_L15": 9.754,
+      "white_clip_L95": 0.002
+     },
+     "color": {
+      "chroma_mean": 21.3,
+      "chroma_p90": 41.96,
+      "warm_40_90": 17.41,
+      "green_100_160": 26.72,
+      "blue_220_290": 32.34,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.57,
+       3.14
+      ],
+      "chroma_bright_L80": 5.13,
+      "chroma_mid_L40_70": 27.89,
+      "sky_Lab": [
+       67.73,
+       -10.69,
+       -34.83
+      ],
+      "lawn_Lab": [
+       42.89,
+       -12.27,
+       29.65
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.97,
+      "lc_s10": 11.51,
+      "lc_s25": 14.13,
+      "fine_s1_5": 5.758,
+      "sobel_mean": 38.16
+     }
+    }
+   ]
+  },
+  "6801 Hollywood Blvd #317": {
+   "client": "Ashot Grigoryan",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-1.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      4.45,
+      11.22,
+      30.69,
+      51.03,
+      67.96,
+      79.51,
+      87.82
+     ],
+     "white_Lab": [
+      79.76,
+      -1.74,
+      1.32
+     ],
+     "contrast": {
+      "global_95_5": 68.29,
+      "L_std": 22.3,
+      "mid_slope_75_25": 37.27,
+      "black_share_L15": 9.285,
+      "white_clip_L95": 0.016
+     },
+     "color": {
+      "chroma_mean": 10.56,
+      "chroma_p90": 25.09,
+      "warm_40_90": 19.82,
+      "green_100_160": 11.19,
+      "blue_220_290": 13.37,
+      "red_330_30": 26.4,
+      "white_tint_ab": [
+       -1.74,
+       1.32
+      ],
+      "chroma_bright_L80": 8.44,
+      "chroma_mid_L40_70": 10.61,
+      "sky_Lab": [
+       49.27,
+       -0.59,
+       -21.89
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.37,
+      "lc_s10": 10.31,
+      "lc_s25": 13.81,
+      "fine_s1_5": 4.248,
+      "sobel_mean": 23.77
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-7.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      1.78,
+      10.45,
+      42.03,
+      55.18,
+      83.69,
+      93.27,
+      96.36
+     ],
+     "white_Lab": [
+      88.73,
+      -1.62,
+      -1.5
+     ],
+     "contrast": {
+      "global_95_5": 82.82,
+      "L_std": 24.95,
+      "mid_slope_75_25": 41.65,
+      "black_share_L15": 6.895,
+      "white_clip_L95": 2.021
+     },
+     "color": {
+      "chroma_mean": 14.12,
+      "chroma_p90": 46.59,
+      "warm_40_90": 9.49,
+      "green_100_160": 11.3,
+      "blue_220_290": 26.82,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -1.62,
+       -1.5
+      ],
+      "chroma_bright_L80": 2.65,
+      "chroma_mid_L40_70": 24.03,
+      "sky_Lab": [
+       50.49,
+       1.88,
+       -43.58
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 8.14,
+      "lc_s10": 11.48,
+      "lc_s25": 14.87,
+      "fine_s1_5": 4.578,
+      "sobel_mean": 22.74
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-14.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.5,
+      7.7,
+      35.28,
+      53.2,
+      63.57,
+      75.8,
+      90.11
+     ],
+     "white_Lab": [
+      76.43,
+      0.08,
+      1.93
+     ],
+     "contrast": {
+      "global_95_5": 68.1,
+      "L_std": 20.71,
+      "mid_slope_75_25": 28.29,
+      "black_share_L15": 9.713,
+      "white_clip_L95": 0.324
+     },
+     "color": {
+      "chroma_mean": 10.34,
+      "chroma_p90": 27.36,
+      "warm_40_90": 18.6,
+      "green_100_160": 15.0,
+      "blue_220_290": 21.53,
+      "red_330_30": 13.84,
+      "white_tint_ab": [
+       0.08,
+       1.93
+      ],
+      "chroma_bright_L80": 9.47,
+      "chroma_mid_L40_70": 11.93,
+      "sky_Lab": [
+       61.24,
+       -3.39,
+       -36.56
+      ],
+      "lawn_Lab": [
+       39.56,
+       -9.12,
+       17.82
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.02,
+      "lc_s10": 9.74,
+      "lc_s25": 12.62,
+      "fine_s1_5": 4.029,
+      "sobel_mean": 19.97
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-20.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.06,
+      2.76,
+      26.28,
+      46.96,
+      66.13,
+      82.9,
+      90.06
+     ],
+     "white_Lab": [
+      80.7,
+      0.15,
+      -0.17
+     ],
+     "contrast": {
+      "global_95_5": 80.14,
+      "L_std": 25.38,
+      "mid_slope_75_25": 39.84,
+      "black_share_L15": 17.89,
+      "white_clip_L95": 0.337
+     },
+     "color": {
+      "chroma_mean": 13.47,
+      "chroma_p90": 34.03,
+      "warm_40_90": 20.87,
+      "green_100_160": null,
+      "blue_220_290": 11.38,
+      "red_330_30": 41.17,
+      "white_tint_ab": [
+       0.15,
+       -0.17
+      ],
+      "chroma_bright_L80": 20.47,
+      "chroma_mid_L40_70": 10.37,
+      "sky_Lab": [
+       66.07,
+       -0.85,
+       -15.76
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 10.86,
+      "lc_s10": 15.4,
+      "lc_s25": 18.06,
+      "fine_s1_5": 6.088,
+      "sobel_mean": 39.43
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-26.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1023,
+      683
+     ],
+     "L_pct": [
+      2.65,
+      6.71,
+      23.09,
+      40.83,
+      52.4,
+      77.54,
+      91.85
+     ],
+     "white_Lab": [
+      86.04,
+      -0.01,
+      0.99
+     ],
+     "contrast": {
+      "global_95_5": 70.83,
+      "L_std": 20.78,
+      "mid_slope_75_25": 29.31,
+      "black_share_L15": 14.037,
+      "white_clip_L95": 0.134
+     },
+     "color": {
+      "chroma_mean": 14.44,
+      "chroma_p90": 47.4,
+      "warm_40_90": 12.86,
+      "green_100_160": 20.28,
+      "blue_220_290": 26.28,
+      "red_330_30": 16.15,
+      "white_tint_ab": [
+       -0.01,
+       0.99
+      ],
+      "chroma_bright_L80": 2.5,
+      "chroma_mid_L40_70": 21.22,
+      "sky_Lab": [
+       54.58,
+       1.36,
+       -40.88
+      ],
+      "lawn_Lab": [
+       46.08,
+       -7.85,
+       22.68
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.9,
+      "lc_s10": 11.1,
+      "lc_s25": 14.27,
+      "fine_s1_5": 4.521,
+      "sobel_mean": 25.32
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-32.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.26,
+      1.9,
+      13.9,
+      37.25,
+      55.69,
+      76.8,
+      91.12
+     ],
+     "white_Lab": [
+      82.15,
+      0.22,
+      -1.56
+     ],
+     "contrast": {
+      "global_95_5": 74.9,
+      "L_std": 24.11,
+      "mid_slope_75_25": 41.8,
+      "black_share_L15": 25.978,
+      "white_clip_L95": 0.379
+     },
+     "color": {
+      "chroma_mean": 9.14,
+      "chroma_p90": 20.04,
+      "warm_40_90": 16.54,
+      "green_100_160": 11.22,
+      "blue_220_290": 12.13,
+      "red_330_30": 24.39,
+      "white_tint_ab": [
+       0.22,
+       -1.56
+      ],
+      "chroma_bright_L80": 6.66,
+      "chroma_mid_L40_70": 12.53,
+      "sky_Lab": [
+       69.68,
+       -8.48,
+       -25.89
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.56,
+      "lc_s10": 11.4,
+      "lc_s25": 15.68,
+      "fine_s1_5": 4.066,
+      "sobel_mean": 22.9
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-39.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1023,
+      683
+     ],
+     "L_pct": [
+      0.82,
+      2.5,
+      11.43,
+      21.19,
+      41.58,
+      68.19,
+      85.54
+     ],
+     "white_Lab": [
+      81.1,
+      0.09,
+      0.75
+     ],
+     "contrast": {
+      "global_95_5": 65.7,
+      "L_std": 20.2,
+      "mid_slope_75_25": 30.15,
+      "black_share_L15": 34.66,
+      "white_clip_L95": 0.044
+     },
+     "color": {
+      "chroma_mean": 9.52,
+      "chroma_p90": 25.18,
+      "warm_40_90": 11.9,
+      "green_100_160": null,
+      "blue_220_290": 23.07,
+      "red_330_30": 25.37,
+      "white_tint_ab": [
+       0.09,
+       0.75
+      ],
+      "chroma_bright_L80": 2.76,
+      "chroma_mid_L40_70": 9.75,
+      "sky_Lab": [
+       71.3,
+       -11.06,
+       -23.54
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.82,
+      "lc_s10": 8.87,
+      "lc_s25": 11.92,
+      "fine_s1_5": 3.006,
+      "sobel_mean": 14.74
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-45.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.5,
+      7.32,
+      26.21,
+      47.16,
+      64.3,
+      77.58,
+      91.18
+     ],
+     "white_Lab": [
+      77.05,
+      0.03,
+      -2.51
+     ],
+     "contrast": {
+      "global_95_5": 70.26,
+      "L_std": 22.7,
+      "mid_slope_75_25": 38.09,
+      "black_share_L15": 10.958,
+      "white_clip_L95": 0.385
+     },
+     "color": {
+      "chroma_mean": 7.07,
+      "chroma_p90": 14.67,
+      "warm_40_90": 13.51,
+      "green_100_160": null,
+      "blue_220_290": 9.49,
+      "red_330_30": 24.26,
+      "white_tint_ab": [
+       0.03,
+       -2.51
+      ],
+      "chroma_bright_L80": 7.03,
+      "chroma_mid_L40_70": 9.49,
+      "sky_Lab": [
+       57.65,
+       -1.66,
+       -15.23
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.9,
+      "lc_s10": 10.47,
+      "lc_s25": 14.49,
+      "fine_s1_5": 3.678,
+      "sobel_mean": 21.62
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-51.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      0.52,
+      3.42,
+      27.13,
+      46.85,
+      60.98,
+      80.16,
+      92.01
+     ],
+     "white_Lab": [
+      80.5,
+      1.15,
+      3.84
+     ],
+     "contrast": {
+      "global_95_5": 76.75,
+      "L_std": 23.11,
+      "mid_slope_75_25": 33.85,
+      "black_share_L15": 14.361,
+      "white_clip_L95": 0.516
+     },
+     "color": {
+      "chroma_mean": 6.3,
+      "chroma_p90": 10.82,
+      "warm_40_90": 9.06,
+      "green_100_160": null,
+      "blue_220_290": 10.19,
+      "red_330_30": null,
+      "white_tint_ab": [
+       1.15,
+       3.84
+      ],
+      "chroma_bright_L80": 6.01,
+      "chroma_mid_L40_70": 7.08,
+      "sky_Lab": [
+       71.72,
+       -2.5,
+       -16.74
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.96,
+      "lc_s10": 10.88,
+      "lc_s25": 14.25,
+      "fine_s1_5": 4.936,
+      "sobel_mean": 25.77
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-57.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.66,
+      9.28,
+      25.14,
+      51.22,
+      68.25,
+      85.29,
+      90.57
+     ],
+     "white_Lab": [
+      79.02,
+      0.37,
+      0.52
+     ],
+     "contrast": {
+      "global_95_5": 76.01,
+      "L_std": 24.5,
+      "mid_slope_75_25": 43.11,
+      "black_share_L15": 11.523,
+      "white_clip_L95": 0.131
+     },
+     "color": {
+      "chroma_mean": 7.15,
+      "chroma_p90": 15.71,
+      "warm_40_90": 13.47,
+      "green_100_160": 12.57,
+      "blue_220_290": 10.55,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.37,
+       0.52
+      ],
+      "chroma_bright_L80": 4.17,
+      "chroma_mid_L40_70": 9.19,
+      "sky_Lab": [
+       58.56,
+       -3.62,
+       -17.43
+      ],
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.12,
+      "lc_s10": 10.4,
+      "lc_s25": 14.04,
+      "fine_s1_5": 3.917,
+      "sobel_mean": 22.87
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-64.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      1.68,
+      5.45,
+      22.76,
+      43.76,
+      67.47,
+      93.86,
+      97.77
+     ],
+     "white_Lab": [
+      87.66,
+      -0.44,
+      0.32
+     ],
+     "contrast": {
+      "global_95_5": 88.41,
+      "L_std": 28.1,
+      "mid_slope_75_25": 44.71,
+      "black_share_L15": 15.907,
+      "white_clip_L95": 3.893
+     },
+     "color": {
+      "chroma_mean": 10.28,
+      "chroma_p90": 36.8,
+      "warm_40_90": 14.55,
+      "green_100_160": 12.62,
+      "blue_220_290": 26.2,
+      "red_330_30": 23.74,
+      "white_tint_ab": [
+       -0.44,
+       0.32
+      ],
+      "chroma_bright_L80": 1.99,
+      "chroma_mid_L40_70": 21.3,
+      "sky_Lab": [
+       56.54,
+       -0.32,
+       -37.7
+      ],
+      "lawn_Lab": [
+       40.46,
+       -10.58,
+       19.01
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.13,
+      "lc_s10": 12.74,
+      "lc_s25": 16.02,
+      "fine_s1_5": 5.099,
+      "sobel_mean": 31.11
+     }
+    },
+    {
+     "file": "6801 Hollywood Blvd #317- HsHProd-70.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.36,
+      10.13,
+      33.04,
+      56.26,
+      71.95,
+      82.33,
+      89.31
+     ],
+     "white_Lab": [
+      77.62,
+      1.62,
+      4.83
+     ],
+     "contrast": {
+      "global_95_5": 72.2,
+      "L_std": 23.37,
+      "mid_slope_75_25": 38.9,
+      "black_share_L15": 8.565,
+      "white_clip_L95": 0.043
+     },
+     "color": {
+      "chroma_mean": 14.69,
+      "chroma_p90": 31.94,
+      "warm_40_90": 20.04,
+      "green_100_160": 19.67,
+      "blue_220_290": 10.95,
+      "red_330_30": null,
+      "white_tint_ab": [
+       1.62,
+       4.83
+      ],
+      "chroma_bright_L80": 13.56,
+      "chroma_mid_L40_70": 18.63,
+      "sky_Lab": null,
+      "lawn_Lab": [
+       49.82,
+       -11.62,
+       19.85
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.68,
+      "lc_s10": 10.5,
+      "lc_s25": 13.64,
+      "fine_s1_5": 4.541,
+      "sobel_mean": 27.68
+     }
+    }
+   ]
+  },
+  "9439 Bianca Ave": {
+   "client": "Chris Williams",
+   "analyzed": "2027-01-01",
+   "schema": 2,
+   "photos": [
+    {
+     "file": "9439 Bianca Ave- HsHProd-1.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      2.66,
+      13.3,
+      30.43,
+      49.08,
+      70.09,
+      80.88,
+      92.52
+     ],
+     "white_Lab": [
+      76.4,
+      -0.06,
+      -0.98
+     ],
+     "contrast": {
+      "global_95_5": 67.58,
+      "L_std": 22.62,
+      "mid_slope_75_25": 39.65,
+      "black_share_L15": 6.004,
+      "white_clip_L95": 0.533
+     },
+     "color": {
+      "chroma_mean": 16.76,
+      "chroma_p90": 37.31,
+      "warm_40_90": 19.05,
+      "green_100_160": 26.79,
+      "blue_220_290": 17.41,
+      "red_330_30": 8.32,
+      "white_tint_ab": [
+       -0.06,
+       -0.98
+      ],
+      "chroma_bright_L80": 16.9,
+      "chroma_mid_L40_70": 18.9,
+      "sky_Lab": [
+       71.69,
+       -14.18,
+       -23.23
+      ],
+      "lawn_Lab": [
+       38.3,
+       -13.17,
+       26.26
+      ]
+     },
+     "clarity": {
+      "lc_s4": 10.87,
+      "lc_s10": 13.02,
+      "lc_s25": 15.82,
+      "fine_s1_5": 7.816,
+      "sobel_mean": 49.38
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-9.jpg",
+     "type": "drone",
+     "camera": null,
+     "size": [
+      1024,
+      575
+     ],
+     "L_pct": [
+      1.64,
+      4.26,
+      15.78,
+      29.0,
+      46.05,
+      70.62,
+      77.8
+     ],
+     "white_Lab": null,
+     "contrast": {
+      "global_95_5": 66.36,
+      "L_std": 20.11,
+      "mid_slope_75_25": 30.27,
+      "black_share_L15": 23.411,
+      "white_clip_L95": 0.129
+     },
+     "color": {
+      "chroma_mean": 19.66,
+      "chroma_p90": 43.87,
+      "warm_40_90": 29.43,
+      "green_100_160": 15.91,
+      "blue_220_290": 20.4,
+      "red_330_30": null,
+      "white_tint_ab": null,
+      "chroma_bright_L80": 23.86,
+      "chroma_mid_L40_70": 33.61,
+      "sky_Lab": [
+       68.71,
+       -9.3,
+       -36.13
+      ],
+      "lawn_Lab": [
+       33.51,
+       -7.54,
+       23.9
+      ]
+     },
+     "clarity": {
+      "lc_s4": 8.26,
+      "lc_s10": 11.16,
+      "lc_s25": 13.99,
+      "fine_s1_5": 4.929,
+      "sobel_mean": 34.05
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-16.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      5.83,
+      14.54,
+      64.39,
+      75.05,
+      79.81,
+      85.35,
+      89.55
+     ],
+     "white_Lab": [
+      79.01,
+      0.99,
+      4.44
+     ],
+     "contrast": {
+      "global_95_5": 70.81,
+      "L_std": 22.46,
+      "mid_slope_75_25": 15.42,
+      "black_share_L15": 5.227,
+      "white_clip_L95": 0.539
+     },
+     "color": {
+      "chroma_mean": 6.94,
+      "chroma_p90": 11.92,
+      "warm_40_90": 9.78,
+      "green_100_160": 8.43,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.99,
+       4.44
+      ],
+      "chroma_bright_L80": 5.45,
+      "chroma_mid_L40_70": 9.43,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 4.86,
+      "lc_s10": 7.33,
+      "lc_s25": 10.4,
+      "fine_s1_5": 2.678,
+      "sobel_mean": 11.13
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-24.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      8.22,
+      30.24,
+      59.92,
+      75.85,
+      81.56,
+      87.31,
+      91.11
+     ],
+     "white_Lab": [
+      80.88,
+      0.39,
+      2.19
+     ],
+     "contrast": {
+      "global_95_5": 57.07,
+      "L_std": 18.24,
+      "mid_slope_75_25": 21.64,
+      "black_share_L15": 1.628,
+      "white_clip_L95": 0.185
+     },
+     "color": {
+      "chroma_mean": 8.97,
+      "chroma_p90": 28.15,
+      "warm_40_90": 17.39,
+      "green_100_160": 25.16,
+      "blue_220_290": 10.73,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.39,
+       2.19
+      ],
+      "chroma_bright_L80": 2.41,
+      "chroma_mid_L40_70": 18.04,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 7.68,
+      "lc_s10": 10.36,
+      "lc_s25": 13.11,
+      "fine_s1_5": 4.831,
+      "sobel_mean": 23.13
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-32.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      682
+     ],
+     "L_pct": [
+      6.56,
+      27.81,
+      59.99,
+      76.2,
+      81.79,
+      88.07,
+      93.95
+     ],
+     "white_Lab": [
+      80.59,
+      0.81,
+      2.79
+     ],
+     "contrast": {
+      "global_95_5": 60.27,
+      "L_std": 19.51,
+      "mid_slope_75_25": 21.8,
+      "black_share_L15": 2.24,
+      "white_clip_L95": 0.811
+     },
+     "color": {
+      "chroma_mean": 7.77,
+      "chroma_p90": 16.46,
+      "warm_40_90": 14.27,
+      "green_100_160": 36.51,
+      "blue_220_290": 11.15,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.81,
+       2.79
+      ],
+      "chroma_bright_L80": 4.71,
+      "chroma_mid_L40_70": 13.61,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 8.13,
+      "lc_s10": 10.86,
+      "lc_s25": 13.38,
+      "fine_s1_5": 5.016,
+      "sobel_mean": 23.34
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-39.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.07,
+      17.24,
+      41.57,
+      64.42,
+      74.7,
+      80.87,
+      86.4
+     ],
+     "white_Lab": [
+      76.11,
+      0.32,
+      0.92
+     ],
+     "contrast": {
+      "global_95_5": 63.63,
+      "L_std": 21.04,
+      "mid_slope_75_25": 33.13,
+      "black_share_L15": 4.258,
+      "white_clip_L95": 0.188
+     },
+     "color": {
+      "chroma_mean": 9.56,
+      "chroma_p90": 27.94,
+      "warm_40_90": 19.32,
+      "green_100_160": 18.59,
+      "blue_220_290": 10.02,
+      "red_330_30": 9.88,
+      "white_tint_ab": [
+       0.32,
+       0.92
+      ],
+      "chroma_bright_L80": 1.65,
+      "chroma_mid_L40_70": 14.99,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 6.63,
+      "lc_s10": 9.65,
+      "lc_s25": 12.99,
+      "fine_s1_5": 3.61,
+      "sobel_mean": 18.87
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-47.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      4.61,
+      16.53,
+      34.05,
+      48.97,
+      64.4,
+      89.54,
+      95.47
+     ],
+     "white_Lab": [
+      89.3,
+      0.85,
+      6.2
+     ],
+     "contrast": {
+      "global_95_5": 73.01,
+      "L_std": 21.67,
+      "mid_slope_75_25": 30.36,
+      "black_share_L15": 4.157,
+      "white_clip_L95": 1.579
+     },
+     "color": {
+      "chroma_mean": 28.93,
+      "chroma_p90": 46.49,
+      "warm_40_90": 31.33,
+      "green_100_160": 16.71,
+      "blue_220_290": null,
+      "red_330_30": 14.08,
+      "white_tint_ab": [
+       0.85,
+       6.2
+      ],
+      "chroma_bright_L80": 11.97,
+      "chroma_mid_L40_70": 35.19,
+      "sky_Lab": null,
+      "lawn_Lab": [
+       37.69,
+       -8.62,
+       23.31
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.51,
+      "lc_s10": 10.65,
+      "lc_s25": 13.91,
+      "fine_s1_5": 4.398,
+      "sobel_mean": 26.23
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-54.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      5.13,
+      17.08,
+      37.38,
+      59.34,
+      73.65,
+      85.8,
+      92.06
+     ],
+     "white_Lab": [
+      79.19,
+      -2.85,
+      -1.94
+     ],
+     "contrast": {
+      "global_95_5": 68.71,
+      "L_std": 22.11,
+      "mid_slope_75_25": 36.27,
+      "black_share_L15": 3.951,
+      "white_clip_L95": 0.21
+     },
+     "color": {
+      "chroma_mean": 20.94,
+      "chroma_p90": 42.42,
+      "warm_40_90": 14.6,
+      "green_100_160": 29.67,
+      "blue_220_290": 27.92,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -2.85,
+       -1.94
+      ],
+      "chroma_bright_L80": 26.98,
+      "chroma_mid_L40_70": 17.41,
+      "sky_Lab": [
+       76.74,
+       -13.57,
+       -29.04
+      ],
+      "lawn_Lab": [
+       41.61,
+       -14.77,
+       32.82
+      ]
+     },
+     "clarity": {
+      "lc_s4": 9.32,
+      "lc_s10": 11.34,
+      "lc_s25": 13.26,
+      "fine_s1_5": 6.32,
+      "sobel_mean": 35.52
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-62.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      684
+     ],
+     "L_pct": [
+      3.2,
+      11.64,
+      26.53,
+      36.92,
+      49.91,
+      79.97,
+      91.24
+     ],
+     "white_Lab": [
+      84.09,
+      -1.18,
+      0.28
+     ],
+     "contrast": {
+      "global_95_5": 68.33,
+      "L_std": 19.52,
+      "mid_slope_75_25": 23.38,
+      "black_share_L15": 7.801,
+      "white_clip_L95": 0.331
+     },
+     "color": {
+      "chroma_mean": 28.41,
+      "chroma_p90": 47.15,
+      "warm_40_90": 23.84,
+      "green_100_160": 31.36,
+      "blue_220_290": 23.73,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -1.18,
+       0.28
+      ],
+      "chroma_bright_L80": 35.51,
+      "chroma_mid_L40_70": 32.33,
+      "sky_Lab": [
+       71.9,
+       -15.86,
+       -22.68
+      ],
+      "lawn_Lab": [
+       38.38,
+       -19.47,
+       25.57
+      ]
+     },
+     "clarity": {
+      "lc_s4": 11.77,
+      "lc_s10": 13.74,
+      "lc_s25": 15.17,
+      "fine_s1_5": 8.232,
+      "sobel_mean": 56.86
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-70.jpg",
+     "type": "interior",
+     "camera": null,
+     "size": [
+      1023,
+      683
+     ],
+     "L_pct": [
+      8.77,
+      25.16,
+      69.33,
+      77.67,
+      81.23,
+      85.79,
+      90.13
+     ],
+     "white_Lab": [
+      79.52,
+      0.09,
+      1.71
+     ],
+     "contrast": {
+      "global_95_5": 60.63,
+      "L_std": 18.8,
+      "mid_slope_75_25": 11.9,
+      "black_share_L15": 2.167,
+      "white_clip_L95": 0.395
+     },
+     "color": {
+      "chroma_mean": 3.81,
+      "chroma_p90": 9.04,
+      "warm_40_90": 10.94,
+      "green_100_160": 20.6,
+      "blue_220_290": null,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.09,
+       1.71
+      ],
+      "chroma_bright_L80": 1.97,
+      "chroma_mid_L40_70": 8.37,
+      "sky_Lab": null,
+      "lawn_Lab": null
+     },
+     "clarity": {
+      "lc_s4": 5.78,
+      "lc_s10": 7.94,
+      "lc_s25": 10.28,
+      "fine_s1_5": 2.988,
+      "sobel_mean": 12.43
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-77.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      5.43,
+      16.06,
+      31.85,
+      53.09,
+      68.23,
+      79.74,
+      92.3
+     ],
+     "white_Lab": [
+      74.08,
+      -0.87,
+      2.08
+     ],
+     "contrast": {
+      "global_95_5": 63.68,
+      "L_std": 21.22,
+      "mid_slope_75_25": 36.38,
+      "black_share_L15": 4.386,
+      "white_clip_L95": 0.491
+     },
+     "color": {
+      "chroma_mean": 11.6,
+      "chroma_p90": 29.04,
+      "warm_40_90": 14.5,
+      "green_100_160": 17.45,
+      "blue_220_290": 23.88,
+      "red_330_30": null,
+      "white_tint_ab": [
+       -0.87,
+       2.08
+      ],
+      "chroma_bright_L80": 18.36,
+      "chroma_mid_L40_70": 11.33,
+      "sky_Lab": [
+       73.22,
+       -11.13,
+       -27.02
+      ],
+      "lawn_Lab": [
+       35.56,
+       -7.9,
+       20.26
+      ]
+     },
+     "clarity": {
+      "lc_s4": 7.77,
+      "lc_s10": 10.15,
+      "lc_s25": 13.24,
+      "fine_s1_5": 5.005,
+      "sobel_mean": 32.32
+     }
+    },
+    {
+     "file": "9439 Bianca Ave- HsHProd-85.jpg",
+     "type": "exterior",
+     "camera": null,
+     "size": [
+      1024,
+      683
+     ],
+     "L_pct": [
+      2.8,
+      15.73,
+      33.58,
+      52.4,
+      72.28,
+      87.62,
+      97.32
+     ],
+     "white_Lab": [
+      79.65,
+      0.54,
+      -0.21
+     ],
+     "contrast": {
+      "global_95_5": 71.89,
+      "L_std": 23.21,
+      "mid_slope_75_25": 38.7,
+      "black_share_L15": 4.611,
+      "white_clip_L95": 1.882
+     },
+     "color": {
+      "chroma_mean": 14.21,
+      "chroma_p90": 33.15,
+      "warm_40_90": 16.38,
+      "green_100_160": 23.46,
+      "blue_220_290": 21.0,
+      "red_330_30": null,
+      "white_tint_ab": [
+       0.54,
+       -0.21
+      ],
+      "chroma_bright_L80": 13.12,
+      "chroma_mid_L40_70": 15.82,
+      "sky_Lab": [
+       75.59,
+       -10.65,
+       -23.96
+      ],
+      "lawn_Lab": [
+       38.57,
+       -11.28,
+       23.96
+      ]
+     },
+     "clarity": {
+      "lc_s4": 10.67,
+      "lc_s10": 12.59,
+      "lc_s25": 14.91,
+      "fine_s1_5": 7.769,
+      "sobel_mean": 49.16
+     }
+    }
+   ]
   }
  },
  "note": "Raj MLS finals, LAB stats (OpenCV float LAB, resized to 1200 px wide). totals = schema-2 photos (2026-12-30 onward): mean / p10 / p90 / n per value and type. totals_legacy_all = the few values comparable with the first 4 properties (schema 1), all photos. Clarity: lc_sN = std(L - GaussianBlur(L, sigma N)); fine = sigma 1.5; sobel = mean Sobel magnitude on L. Caution: most MLS files are 1024 px wide (upscaled to 1200), some are 2000-6000 px (downscaled), which inflates their clarity numbers; check size before comparing. Method detail (checked 2026-12-31 against 12035 Magnolia #1): resize always with cv2.INTER_AREA; hue families (warm 40-90, green 100-160, blue 220-290, red 330-30 deg) = mean chroma of pixels with chroma>6, null if under 0.5 % of the image; sky = b<-12 & L>45; lawn = hue 100-160, chroma>12, L 20-75 (non-interiors). Photo types checked by eye (drone without DJI names set manually). totals now include lawn_Lab.",
  "totals": {
   "interior": {
-   "n_photos": 120,
-   "n_properties": 19,
+   "n_photos": 189,
+   "n_properties": 29,
    "L_pct[0]": {
-    "mean": 16.78,
-    "p10": 1.23,
-    "p90": 38.91,
-    "n": 120
+    "mean": 15.12,
+    "p10": 1.09,
+    "p90": 36.54,
+    "n": 189
    },
    "L_pct[1]": {
-    "mean": 32.96,
-    "p10": 11.69,
-    "p90": 53.77,
-    "n": 120
+    "mean": 31.58,
+    "p10": 10.69,
+    "p90": 52.74,
+    "n": 189
    },
    "L_pct[2]": {
-    "mean": 58.05,
-    "p10": 42.37,
-    "p90": 71.08,
-    "n": 120
+    "mean": 56.9,
+    "p10": 40.85,
+    "p90": 69.68,
+    "n": 189
    },
    "L_pct[3]": {
-    "mean": 72.5,
-    "p10": 63.84,
-    "p90": 79.06,
-    "n": 120
+    "mean": 71.31,
+    "p10": 61.95,
+    "p90": 78.85,
+    "n": 189
    },
    "L_pct[4]": {
-    "mean": 79.01,
-    "p10": 73.83,
-    "p90": 83.85,
-    "n": 120
+    "mean": 77.86,
+    "p10": 72.51,
+    "p90": 83.41,
+    "n": 189
    },
    "L_pct[5]": {
-    "mean": 85.67,
-    "p10": 80.76,
-    "p90": 91.02,
-    "n": 120
+    "mean": 84.85,
+    "p10": 79.51,
+    "p90": 90.53,
+    "n": 189
    },
    "L_pct[6]": {
-    "mean": 91.48,
-    "p10": 85.43,
-    "p90": 98.11,
-    "n": 120
+    "mean": 90.99,
+    "p10": 85.05,
+    "p90": 97.48,
+    "n": 189
    },
    "clarity.fine_s1_5": {
-    "mean": 2.65,
-    "p10": 1.48,
+    "mean": 2.71,
+    "p10": 1.49,
     "p90": 4.05,
-    "n": 120
+    "n": 189
    },
    "clarity.lc_s10": {
-    "mean": 6.71,
-    "p10": 3.79,
-    "p90": 9.71,
-    "n": 120
+    "mean": 6.84,
+    "p10": 4.01,
+    "p90": 9.76,
+    "n": 189
    },
    "clarity.lc_s25": {
-    "mean": 9.1,
-    "p10": 5.1,
-    "p90": 13.07,
-    "n": 120
+    "mean": 9.22,
+    "p10": 5.56,
+    "p90": 13.15,
+    "n": 189
    },
    "clarity.lc_s4": {
-    "mean": 4.64,
-    "p10": 2.53,
+    "mean": 4.76,
+    "p10": 2.79,
     "p90": 6.81,
-    "n": 120
+    "n": 189
    },
    "clarity.sobel_mean": {
-    "mean": 11.54,
-    "p10": 5.5,
-    "p90": 18.62,
-    "n": 120
+    "mean": 12.0,
+    "p10": 5.89,
+    "p90": 18.89,
+    "n": 189
    },
    "color.blue_220_290": {
-    "mean": 12.65,
-    "p10": 8.22,
-    "p90": 20.74,
-    "n": 87
+    "mean": 12.21,
+    "p10": 8.29,
+    "p90": 17.41,
+    "n": 138
    },
    "color.chroma_bright_L80": {
-    "mean": 2.94,
-    "p10": 1.05,
-    "p90": 5.6,
-    "n": 120
+    "mean": 2.93,
+    "p10": 0.8,
+    "p90": 5.91,
+    "n": 189
    },
    "color.chroma_mean": {
-    "mean": 6.32,
+    "mean": 6.34,
     "p10": 2.91,
-    "p90": 11.26,
-    "n": 120
+    "p90": 10.68,
+    "n": 189
    },
    "color.chroma_mid_L40_70": {
-    "mean": 10.81,
-    "p10": 4.17,
-    "p90": 20.77,
-    "n": 120
+    "mean": 10.69,
+    "p10": 4.2,
+    "p90": 18.69,
+    "n": 189
    },
    "color.chroma_p90": {
-    "mean": 15.04,
-    "p10": 5.67,
-    "p90": 30.85,
-    "n": 120
+    "mean": 15.34,
+    "p10": 5.96,
+    "p90": 29.46,
+    "n": 189
    },
    "color.green_100_160": {
-    "mean": 14.06,
-    "p10": 7.27,
+    "mean": 14.34,
+    "p10": 7.45,
     "p90": 24.56,
-    "n": 93
+    "n": 134
    },
    "color.red_330_30": {
-    "mean": 18.57,
-    "p10": 9.52,
-    "p90": 29.21,
-    "n": 40
+    "mean": 19.21,
+    "p10": 9.65,
+    "p90": 29.41,
+    "n": 54
    },
    "color.sky_Lab[0]": {
-    "mean": 65.77,
-    "p10": 56.45,
-    "p90": 76.52,
-    "n": 56
+    "mean": 66.0,
+    "p10": 55.84,
+    "p90": 77.76,
+    "n": 85
    },
    "color.sky_Lab[1]": {
-    "mean": -2.75,
-    "p10": -7.43,
-    "p90": 1.48,
-    "n": 56
+    "mean": -3.0,
+    "p10": -7.58,
+    "p90": 1.21,
+    "n": 85
    },
    "color.sky_Lab[2]": {
-    "mean": -19.92,
-    "p10": -26.23,
-    "p90": -14.72,
-    "n": 56
+    "mean": -19.26,
+    "p10": -25.94,
+    "p90": -14.62,
+    "n": 85
    },
    "color.warm_40_90": {
-    "mean": 13.92,
-    "p10": 8.31,
-    "p90": 23.44,
-    "n": 119
+    "mean": 14.25,
+    "p10": 8.46,
+    "p90": 22.37,
+    "n": 187
    },
    "color.white_tint_ab[0]": {
-    "mean": 0.12,
-    "p10": -0.29,
-    "p90": 0.78,
-    "n": 120
+    "mean": 0.16,
+    "p10": -0.26,
+    "p90": 0.79,
+    "n": 189
    },
    "color.white_tint_ab[1]": {
-    "mean": 1.7,
+    "mean": 1.47,
     "p10": -0.24,
-    "p90": 4.64,
-    "n": 120
+    "p90": 4.18,
+    "n": 189
    },
    "contrast.L_std": {
-    "mean": 17.08,
-    "p10": 10.74,
-    "p90": 23.52,
-    "n": 120
+    "mean": 17.29,
+    "p10": 10.97,
+    "p90": 23.19,
+    "n": 189
    },
    "contrast.black_share_L15": {
-    "mean": 2.66,
-    "p10": 0.05,
-    "p90": 6.19,
-    "n": 120
+    "mean": 3.05,
+    "p10": 0.08,
+    "p90": 7.05,
+    "n": 189
    },
    "contrast.global_95_5": {
-    "mean": 52.7,
-    "p10": 30.9,
-    "p90": 72.1,
-    "n": 120
+    "mean": 53.27,
+    "p10": 31.46,
+    "p90": 72.8,
+    "n": 189
    },
    "contrast.mid_slope_75_25": {
     "mean": 20.96,
-    "p10": 8.79,
-    "p90": 35.73,
-    "n": 120
+    "p10": 9.51,
+    "p90": 36.73,
+    "n": 189
    },
    "contrast.white_clip_L95": {
-    "mean": 0.84,
-    "p10": 0.03,
-    "p90": 2.02,
-    "n": 120
+    "mean": 0.73,
+    "p10": 0.02,
+    "p90": 1.99,
+    "n": 189
    },
    "white_Lab[0]": {
-    "mean": 79.41,
-    "p10": 75.91,
-    "p90": 83.62,
-    "n": 120
+    "mean": 78.95,
+    "p10": 75.45,
+    "p90": 83.18,
+    "n": 189
    },
    "white_Lab[1]": {
-    "mean": 0.12,
-    "p10": -0.29,
-    "p90": 0.78,
-    "n": 120
+    "mean": 0.16,
+    "p10": -0.26,
+    "p90": 0.79,
+    "n": 189
    },
    "white_Lab[2]": {
-    "mean": 1.7,
+    "mean": 1.47,
     "p10": -0.24,
-    "p90": 4.64,
-    "n": 120
+    "p90": 4.18,
+    "n": 189
    }
   },
   "exterior": {
-   "n_photos": 80,
-   "n_properties": 20,
+   "n_photos": 123,
+   "n_properties": 30,
    "L_pct[0]": {
-    "mean": 5.51,
-    "p10": 1.55,
-    "p90": 10.8,
-    "n": 80
+    "mean": 5.3,
+    "p10": 1.56,
+    "p90": 10.18,
+    "n": 123
    },
    "L_pct[1]": {
-    "mean": 16.48,
-    "p10": 7.69,
-    "p90": 23.42,
-    "n": 80
+    "mean": 15.88,
+    "p10": 7.19,
+    "p90": 23.1,
+    "n": 123
    },
    "L_pct[2]": {
-    "mean": 38.72,
-    "p10": 28.97,
-    "p90": 49.28,
-    "n": 80
+    "mean": 37.54,
+    "p10": 26.67,
+    "p90": 47.82,
+    "n": 123
    },
    "L_pct[3]": {
-    "mean": 56.11,
-    "p10": 47.77,
-    "p90": 65.49,
-    "n": 80
+    "mean": 55.32,
+    "p10": 44.32,
+    "p90": 65.5,
+    "n": 123
    },
    "L_pct[4]": {
-    "mean": 69.07,
-    "p10": 62.44,
-    "p90": 75.86,
-    "n": 80
+    "mean": 68.99,
+    "p10": 62.47,
+    "p90": 76.28,
+    "n": 123
    },
    "L_pct[5]": {
-    "mean": 83.35,
-    "p10": 76.15,
-    "p90": 91.16,
-    "n": 80
+    "mean": 83.36,
+    "p10": 75.9,
+    "p90": 90.8,
+    "n": 123
    },
    "L_pct[6]": {
-    "mean": 90.68,
-    "p10": 82.88,
-    "p90": 97.06,
-    "n": 80
+    "mean": 90.84,
+    "p10": 83.31,
+    "p90": 97.02,
+    "n": 123
    },
    "clarity.fine_s1_5": {
-    "mean": 5.32,
-    "p10": 3.54,
-    "p90": 7.05,
-    "n": 80
+    "mean": 5.24,
+    "p10": 3.58,
+    "p90": 7.19,
+    "n": 123
    },
    "clarity.lc_s10": {
-    "mean": 10.46,
-    "p10": 8.17,
-    "p90": 13.18,
-    "n": 80
+    "mean": 10.55,
+    "p10": 8.56,
+    "p90": 13.12,
+    "n": 123
    },
    "clarity.lc_s25": {
-    "mean": 12.91,
-    "p10": 10.21,
-    "p90": 15.2,
-    "n": 80
+    "mean": 13.1,
+    "p10": 10.79,
+    "p90": 15.23,
+    "n": 123
    },
    "clarity.lc_s4": {
-    "mean": 8.12,
-    "p10": 5.86,
-    "p90": 10.66,
-    "n": 80
+    "mean": 8.11,
+    "p10": 5.99,
+    "p90": 10.82,
+    "n": 123
    },
    "clarity.sobel_mean": {
-    "mean": 29.58,
-    "p10": 16.49,
-    "p90": 44.65,
-    "n": 80
+    "mean": 29.62,
+    "p10": 17.41,
+    "p90": 44.74,
+    "n": 123
    },
    "color.blue_220_290": {
-    "mean": 27.54,
-    "p10": 15.15,
-    "p90": 37.76,
-    "n": 80
+    "mean": 26.58,
+    "p10": 15.34,
+    "p90": 35.91,
+    "n": 122
    },
    "color.chroma_bright_L80": {
-    "mean": 11.13,
-    "p10": 3.71,
-    "p90": 19.17,
-    "n": 80
+    "mean": 11.22,
+    "p10": 3.57,
+    "p90": 18.52,
+    "n": 123
    },
    "color.chroma_mean": {
-    "mean": 18.37,
-    "p10": 11.71,
-    "p90": 24.65,
-    "n": 80
+    "mean": 17.85,
+    "p10": 11.28,
+    "p90": 24.57,
+    "n": 123
    },
    "color.chroma_mid_L40_70": {
-    "mean": 22.32,
-    "p10": 12.07,
-    "p90": 32.7,
-    "n": 80
+    "mean": 21.59,
+    "p10": 11.67,
+    "p90": 32.59,
+    "n": 123
    },
    "color.chroma_p90": {
-    "mean": 38.42,
-    "p10": 29.07,
-    "p90": 47.33,
-    "n": 80
+    "mean": 38.2,
+    "p10": 28.03,
+    "p90": 47.13,
+    "n": 123
    },
    "color.green_100_160": {
-    "mean": 23.8,
-    "p10": 17.38,
+    "mean": 23.72,
+    "p10": 15.75,
     "p90": 31.67,
-    "n": 80
+    "n": 121
    },
    "color.lawn_Lab[0]": {
-    "mean": 44.83,
-    "p10": 38.97,
-    "p90": 49.84,
-    "n": 75
+    "mean": 43.93,
+    "p10": 38.53,
+    "p90": 49.72,
+    "n": 114
    },
    "color.lawn_Lab[1]": {
-    "mean": -13.15,
-    "p10": -17.75,
-    "p90": -9.16,
-    "n": 75
+    "mean": -12.97,
+    "p10": -17.51,
+    "p90": -9.09,
+    "n": 114
    },
    "color.lawn_Lab[2]": {
-    "mean": 26.1,
-    "p10": 20.62,
-    "p90": 32.01,
-    "n": 75
+    "mean": 26.2,
+    "p10": 20.34,
+    "p90": 32.42,
+    "n": 114
    },
    "color.red_330_30": {
-    "mean": 16.88,
-    "p10": 8.52,
-    "p90": 29.93,
-    "n": 40
+    "mean": 17.02,
+    "p10": 8.5,
+    "p90": 30.28,
+    "n": 58
    },
    "color.sky_Lab[0]": {
-    "mean": 65.92,
-    "p10": 57.1,
-    "p90": 73.98,
-    "n": 79
+    "mean": 67.12,
+    "p10": 57.11,
+    "p90": 75.19,
+    "n": 120
    },
    "color.sky_Lab[1]": {
-    "mean": -3.7,
-    "p10": -6.82,
-    "p90": -0.96,
-    "n": 79
+    "mean": -4.41,
+    "p10": -8.78,
+    "p90": -0.3,
+    "n": 120
    },
    "color.sky_Lab[2]": {
-    "mean": -33.05,
-    "p10": -41.43,
-    "p90": -24.81,
-    "n": 79
+    "mean": -32.32,
+    "p10": -40.88,
+    "p90": -23.51,
+    "n": 120
    },
    "color.warm_40_90": {
-    "mean": 15.9,
-    "p10": 10.74,
-    "p90": 19.87,
-    "n": 79
+    "mean": 15.67,
+    "p10": 10.62,
+    "p90": 20.01,
+    "n": 122
    },
    "color.white_tint_ab[0]": {
-    "mean": -0.41,
-    "p10": -1.99,
-    "p90": 0.8,
-    "n": 80
+    "mean": -0.3,
+    "p10": -1.78,
+    "p90": 0.94,
+    "n": 123
    },
    "color.white_tint_ab[1]": {
-    "mean": 1.98,
-    "p10": -1.73,
-    "p90": 4.98,
-    "n": 80
+    "mean": 1.81,
+    "p10": -1.89,
+    "p90": 5.05,
+    "n": 123
    },
    "contrast.L_std": {
-    "mean": 20.75,
-    "p10": 16.55,
-    "p90": 25.02,
-    "n": 80
+    "mean": 21.06,
+    "p10": 17.15,
+    "p90": 25.08,
+    "n": 123
    },
    "contrast.black_share_L15": {
-    "mean": 5.5,
-    "p10": 1.82,
-    "p90": 11.93,
-    "n": 80
+    "mean": 5.94,
+    "p10": 1.83,
+    "p90": 11.85,
+    "n": 123
    },
    "contrast.global_95_5": {
-    "mean": 66.87,
-    "p10": 55.35,
-    "p90": 78.74,
-    "n": 80
+    "mean": 67.48,
+    "p10": 56.68,
+    "p90": 78.37,
+    "n": 123
    },
    "contrast.mid_slope_75_25": {
-    "mean": 30.35,
-    "p10": 18.6,
-    "p90": 44.7,
-    "n": 80
+    "mean": 31.45,
+    "p10": 19.31,
+    "p90": 44.53,
+    "n": 123
    },
    "contrast.white_clip_L95": {
-    "mean": 0.83,
+    "mean": 0.81,
     "p10": 0.02,
-    "p90": 1.72,
-    "n": 80
+    "p90": 1.7,
+    "n": 123
    },
    "white_Lab[0]": {
-    "mean": 81.69,
-    "p10": 76.88,
-    "p90": 87.0,
-    "n": 80
+    "mean": 81.43,
+    "p10": 76.49,
+    "p90": 86.99,
+    "n": 123
    },
    "white_Lab[1]": {
-    "mean": -0.41,
-    "p10": -1.99,
-    "p90": 0.8,
-    "n": 80
+    "mean": -0.3,
+    "p10": -1.78,
+    "p90": 0.94,
+    "n": 123
    },
    "white_Lab[2]": {
-    "mean": 1.98,
-    "p10": -1.73,
-    "p90": 4.98,
-    "n": 80
+    "mean": 1.81,
+    "p10": -1.89,
+    "p90": 5.05,
+    "n": 123
    }
   },
   "drone": {
-   "n_photos": 40,
-   "n_properties": 12,
+   "n_photos": 48,
+   "n_properties": 17,
    "L_pct[0]": {
-    "mean": 2.74,
-    "p10": 0.53,
-    "p90": 6.06,
-    "n": 40
+    "mean": 3.04,
+    "p10": 0.63,
+    "p90": 6.71,
+    "n": 48
    },
    "L_pct[1]": {
-    "mean": 8.53,
-    "p10": 3.54,
-    "p90": 15.68,
-    "n": 40
+    "mean": 8.81,
+    "p10": 3.53,
+    "p90": 15.95,
+    "n": 48
    },
    "L_pct[2]": {
-    "mean": 28.59,
-    "p10": 20.05,
-    "p90": 40.93,
-    "n": 40
+    "mean": 28.31,
+    "p10": 18.36,
+    "p90": 39.67,
+    "n": 48
    },
    "L_pct[3]": {
-    "mean": 46.09,
-    "p10": 36.28,
-    "p90": 55.46,
-    "n": 40
+    "mean": 45.94,
+    "p10": 34.89,
+    "p90": 57.23,
+    "n": 48
    },
    "L_pct[4]": {
-    "mean": 65.55,
-    "p10": 55.56,
-    "p90": 75.44,
-    "n": 40
+    "mean": 64.65,
+    "p10": 52.9,
+    "p90": 74.91,
+    "n": 48
    },
    "L_pct[5]": {
-    "mean": 83.63,
-    "p10": 73.23,
-    "p90": 92.81,
-    "n": 40
+    "mean": 82.86,
+    "p10": 72.06,
+    "p90": 91.91,
+    "n": 48
    },
    "L_pct[6]": {
-    "mean": 92.69,
-    "p10": 84.55,
-    "p90": 98.07,
-    "n": 40
+    "mean": 92.07,
+    "p10": 83.95,
+    "p90": 97.91,
+    "n": 48
    },
    "clarity.fine_s1_5": {
-    "mean": 6.26,
-    "p10": 4.43,
-    "p90": 7.81,
-    "n": 40
+    "mean": 6.11,
+    "p10": 4.39,
+    "p90": 7.85,
+    "n": 48
    },
    "clarity.lc_s10": {
-    "mean": 12.96,
-    "p10": 10.76,
-    "p90": 15.3,
-    "n": 40
+    "mean": 12.6,
+    "p10": 9.92,
+    "p90": 15.07,
+    "n": 48
    },
    "clarity.lc_s25": {
-    "mean": 16.0,
-    "p10": 13.47,
-    "p90": 18.37,
-    "n": 40
+    "mean": 15.6,
+    "p10": 12.74,
+    "p90": 18.27,
+    "n": 48
    },
    "clarity.lc_s4": {
-    "mean": 9.88,
-    "p10": 7.52,
-    "p90": 12.03,
-    "n": 40
+    "mean": 9.61,
+    "p10": 7.39,
+    "p90": 11.9,
+    "n": 48
    },
    "clarity.sobel_mean": {
-    "mean": 39.15,
-    "p10": 26.67,
-    "p90": 49.73,
-    "n": 40
+    "mean": 38.1,
+    "p10": 25.03,
+    "p90": 49.8,
+    "n": 48
    },
    "color.blue_220_290": {
-    "mean": 18.49,
-    "p10": 9.96,
-    "p90": 28.4,
-    "n": 40
+    "mean": 18.67,
+    "p10": 9.95,
+    "p90": 29.33,
+    "n": 48
    },
    "color.chroma_bright_L80": {
-    "mean": 9.59,
-    "p10": 3.78,
-    "p90": 15.79,
-    "n": 40
+    "mean": 9.96,
+    "p10": 3.91,
+    "p90": 16.92,
+    "n": 48
    },
    "color.chroma_mean": {
-    "mean": 15.36,
-    "p10": 9.93,
-    "p90": 23.82,
-    "n": 40
+    "mean": 15.79,
+    "p10": 10.1,
+    "p90": 23.42,
+    "n": 48
    },
    "color.chroma_mid_L40_70": {
-    "mean": 19.39,
-    "p10": 11.04,
-    "p90": 33.86,
-    "n": 40
+    "mean": 20.21,
+    "p10": 11.35,
+    "p90": 33.69,
+    "n": 48
    },
    "color.chroma_p90": {
-    "mean": 32.89,
-    "p10": 22.38,
-    "p90": 45.18,
-    "n": 40
+    "mean": 33.87,
+    "p10": 23.03,
+    "p90": 45.81,
+    "n": 48
    },
    "color.green_100_160": {
-    "mean": 22.36,
-    "p10": 16.38,
-    "p90": 30.17,
-    "n": 40
+    "mean": 22.23,
+    "p10": 16.07,
+    "p90": 30.22,
+    "n": 48
    },
    "color.lawn_Lab[0]": {
-    "mean": 43.15,
-    "p10": 37.64,
-    "p90": 48.53,
-    "n": 39
+    "mean": 42.71,
+    "p10": 37.07,
+    "p90": 48.39,
+    "n": 47
    },
    "color.lawn_Lab[1]": {
-    "mean": -11.67,
-    "p10": -16.92,
-    "p90": -8.35,
-    "n": 39
+    "mean": -11.49,
+    "p10": -16.4,
+    "p90": -8.19,
+    "n": 47
    },
    "color.lawn_Lab[2]": {
-    "mean": 24.85,
+    "mean": 24.98,
     "p10": 19.68,
-    "p90": 30.5,
-    "n": 39
+    "p90": 30.72,
+    "n": 47
    },
    "color.red_330_30": {
-    "mean": 14.23,
-    "p10": 9.86,
-    "p90": 20.42,
-    "n": 24
+    "mean": 14.55,
+    "p10": 9.88,
+    "p90": 20.38,
+    "n": 27
    },
    "color.sky_Lab[0]": {
-    "mean": 65.44,
-    "p10": 55.13,
-    "p90": 76.97,
-    "n": 35
+    "mean": 65.35,
+    "p10": 53.47,
+    "p90": 76.95,
+    "n": 41
    },
    "color.sky_Lab[1]": {
-    "mean": -5.02,
-    "p10": -7.72,
-    "p90": -1.91,
-    "n": 35
+    "mean": -4.86,
+    "p10": -7.97,
+    "p90": -1.96,
+    "n": 41
    },
    "color.sky_Lab[2]": {
-    "mean": -24.92,
-    "p10": -36.57,
-    "p90": -16.2,
-    "n": 35
+    "mean": -25.47,
+    "p10": -36.31,
+    "p90": -17.05,
+    "n": 41
    },
    "color.warm_40_90": {
-    "mean": 15.11,
-    "p10": 11.34,
-    "p90": 20.05,
-    "n": 40
+    "mean": 15.49,
+    "p10": 11.33,
+    "p90": 20.22,
+    "n": 48
    },
    "color.white_tint_ab[0]": {
-    "mean": -0.46,
-    "p10": -1.43,
-    "p90": 0.65,
-    "n": 40
+    "mean": -0.4,
+    "p10": -1.33,
+    "p90": 0.67,
+    "n": 47
    },
    "color.white_tint_ab[1]": {
-    "mean": 2.08,
-    "p10": -0.24,
-    "p90": 4.08,
-    "n": 40
+    "mean": 2.27,
+    "p10": -0.13,
+    "p90": 4.23,
+    "n": 47
    },
    "contrast.L_std": {
-    "mean": 23.45,
-    "p10": 19.92,
-    "p90": 27.81,
-    "n": 40
+    "mean": 23.16,
+    "p10": 19.89,
+    "p90": 27.61,
+    "n": 48
    },
    "contrast.black_share_L15": {
-    "mean": 11.47,
-    "p10": 4.49,
-    "p90": 17.73,
-    "n": 40
+    "mean": 11.81,
+    "p10": 4.35,
+    "p90": 20.54,
+    "n": 48
    },
    "contrast.global_95_5": {
-    "mean": 75.1,
-    "p10": 64.47,
-    "p90": 86.83,
-    "n": 40
+    "mean": 74.04,
+    "p10": 64.37,
+    "p90": 86.18,
+    "n": 48
    },
    "contrast.mid_slope_75_25": {
-    "mean": 36.96,
-    "p10": 26.24,
-    "p90": 48.89,
-    "n": 40
+    "mean": 36.34,
+    "p10": 26.31,
+    "p90": 48.71,
+    "n": 48
    },
    "contrast.white_clip_L95": {
-    "mean": 1.16,
-    "p10": 0.08,
-    "p90": 2.96,
-    "n": 40
+    "mean": 1.03,
+    "p10": 0.05,
+    "p90": 2.91,
+    "n": 48
    },
    "white_Lab[0]": {
-    "mean": 83.24,
-    "p10": 78.02,
-    "p90": 87.17,
-    "n": 40
+    "mean": 83.23,
+    "p10": 78.25,
+    "p90": 87.3,
+    "n": 47
    },
    "white_Lab[1]": {
-    "mean": -0.46,
-    "p10": -1.43,
-    "p90": 0.65,
-    "n": 40
+    "mean": -0.4,
+    "p10": -1.33,
+    "p90": 0.67,
+    "n": 47
    },
    "white_Lab[2]": {
-    "mean": 2.08,
-    "p10": -0.24,
-    "p90": 4.08,
-    "n": 40
+    "mean": 2.27,
+    "p10": -0.13,
+    "p90": 4.23,
+    "n": 47
    }
   }
  },
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "totals_legacy_all": {
   "interior": {
    "n": 91,
