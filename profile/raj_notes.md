@@ -258,39 +258,122 @@ Townhouse: white walls, grey LVP, pink patterned wallpaper, blue nursery wall, t
 ### Skipped / noted tonight (2027-01-01)
 - Nothing skipped. Mariel Sabado / 3826 Los Olivos Ln also has a normal "MLS RESOLUTION" folder (older shoot) besides the VS one – it will come up in a later run.
 
+## 18326 Lorne St (Steven Green) – studied 2027-01-02
+Flipped ranch: light grey walls, grey LVP, white shaker kitchen, white brick fireplace, lawns front and back. Files 2500 px; all ground exteriors delivered as "-sky" versions. 7 interiors, 5 exteriors.
+- **CONTRAST:** Very soft and airy: spread 36, slope 14, blacks 0.7 % (only the fireplace opening, which stays dense black), median L 71.
+- **COLOR:** Almost monochrome (chroma 2.6): whites L 77, a −0.2, b +1.2; grey floor stays cool grey, no warming.
+- **CLARITY:** Smooth (lc_s10 5.4, fine 2.4); LVP grain crisp at 100 %, walls clean, no halos at window frames.
+- Windows: living and bedroom windows show neighbour houses, shed and trees in colour, about as bright as the room; sun patches on the floor kept.
+- Exteriors: replaced skies (blue with big white cumulus, L 70, b −36); lawns the greenest tonight (L 46, a −18.6, b +29.5); crisp (lc_s10 9.9).
+
+## 13462 Mission Tierra Way (Ashkon Moradi) – studied 2027-01-02
+New remodel: white walls, light oak LVP and oak slab cabinets, black fixtures, marble fireplace, terraced hillside yard. 1024 px. 8 interiors, 4 exteriors.
+- **CONTRAST:** Moderate with real depth: spread 49, slope 26, blacks 1.7 % (black laundry floor, black taps and pendants kept dense), median L 66.
+- **COLOR:** Whites L 76, a +0.1, b +1.6 (neutral); oak cabinets natural light tan (warm 11.7), not pushed orange.
+- **CLARITY:** Moderate (lc_s10 6.3, fine 2.5); wood grain and tile crisp, walls smooth.
+- Windows: big sliders show lawn, trees and block wall fully, slightly darker than the room ("looking out"); leaves and shadows crisp.
+- Exteriors: punchy – deep sky (L 62, b −42, one of the deepest so far), chroma 29, lawn L 44, b +32; tree shade left dark (9 % deep shadow); foliage crisp (lc_s10 12).
+
+## 917 E Cypress Ave (Grace Miranda) – studied 2027-01-02
+Distressed Burbank house (tarped, damaged roof, overgrown yard) – exterior/drone only: 3 ground exteriors, 9 drone (most drone frames have no "drone" in the file name). 1024 px.
+- **CONTRAST:** The punchiest set so far: ground spread 86.5, slope 30, 3 % clipped whites (white stucco in sun); drone spread 78, slope 37, 15 % deep shadows (straight-down canopy shots).
+- **COLOR:** Sky very deep (ground L 60, b −47; drone b −32); greens strong but natural (26); white walls neutral (b +2); khaki hills left khaki.
+- **CLARITY:** Crispest set so far (ground lc_s10 13.3, fine 7.4; drone lc_s10 15, fine 8.1). Foliage looks crunchy/over-sharpened at 100 %, no halos at roof or mountain edges.
+- Drone: mountains and far valley hazy blue-grey but with detail; roof damage and debris left as is (no clean-up).
+
+## 9650 Laramie Ave (Stephanie Vitacco) – studied 2027-01-02
+Original-condition 1960s ranch: white walls, beige carpet, honey-oak kitchen, parquet bedroom, wood garage cabinets, covered patio and pool. Files 6000 px (drone 5272 px). 6 interiors, 4 exteriors, 2 drone.
+- **CONTRAST:** Soft: spread 41, slope 14, blacks 0.9 %, median L 71; the garage (open rafters) is the only dense frame.
+- **COLOR:** Whites L 77, a +0.6, b +3.4 (a touch warm – cream paint); honey oak kept honey (warm 16), garage cabinets stay orange-red; carpet beige.
+- **CLARITY:** Moderate (lc_s10 6.1, fine 3.4 after downscaling); at 100 % the 6000 px files look soft, like an upscale (soft door edges, carpet texture mushy).
+- Windows: entry view through the slider shows patio, plants and pool bright with colour; bedroom windows bright but readable.
+- Exteriors: sky L 65, b −28 with natural wispy cirrus (not replaced); pool saturated cyan; lawn less green (b +20, winter grass). Drone: city and hills hazy.
+
+## 39458 Chantilly Ln (Sean Sullivan) – studied 2027-01-02
+Tract home: white walls, dark grey-brown LVP, grey cabinets, black appliances, black-and-white tile, white plantation shutters, brick fireplace. 1024 px. 9 interiors, 3 exteriors.
+- **CONTRAST:** Bright but with depth from the dark floor: median L 73, L95 88, spread 53.5, slope 27, blacks 1.5 %. Floor stays dark with texture, not crushed; black appliances dense.
+- **COLOR:** Whites L 80, a +0.1, b +1.8 (clean); chroma only 4.8; grey cabinets stay grey, brick kept red-brown.
+- **CLARITY:** Smooth (lc_s10 5.6, fine 2.1); tile and floor grain clean.
+- Windows: sliders show fence, neighbour roof and blue sky, well exposed and crisp, slightly brighter than the room; shutters and blinds bright white.
+- Exteriors: sky L 65, b −37; front lawn green (b +23) but the dry brown back lawn left brown – not greened.
+
+## 5310 Zelzah Ave #204 (Mark Duban) – studied 2027-01-02
+Condo: greige walls, light oak LVP, white shaker kitchen, marble shower, lobby; building courtyard with koi pond and pool; 2 drone frames over Ventura Blvd. 1024 px. 7 interiors, 3 exteriors, 2 drone.
+- **CONTRAST:** The brightest and softest interiors tonight: median L 76, L95 90, spread 37, slope 15, blacks 0.5 %; 2.4 % of pixels above L 95 (bright ceilings and walls near windows) – a bit more clipping than usual.
+- **COLOR:** Whites L 81, a +0.7, b +2.9 (greige paint kept slightly warm); marble neutral grey-white.
+- **CLARITY:** Softest tonight (lc_s10 4.7, fine 1.9); marble veining still clean.
+- Windows: living-room window shows the next building's stucco with texture, not blown.
+- Exteriors: sky L 62, b −34; pool vivid cyan; koi-pond water and plants natural. Drone sky lighter (L 75, b −26), hills hazy.
+
+## 11553 N Vanport Ave (Stephanie Vitacco) – studied 2027-01-02
+Older house: teal and cream walls, wood-look tile and laminate, red curtains, covered patio, cluttered garage. Files 6000 px (drone 2800–4000 px). 7 interiors, 3 exteriors, 2 drone.
+- **CONTRAST:** Moderate: median L 69, spread 50, slope 19, blacks 0.9 %; garage and covered patio darker and punchier.
+- **COLOR:** Whites L 81, a +1.2, b +1.6; teal walls kept strongly teal and do not tint white ceilings; red curtains rich; cream walls stay cream. (Teal walls trip the "sky" mask – ignore interior sky values here.) Garage opener light warm orange.
+- **CLARITY:** Moderate (lc_s10 6.1, fine 2.9); files soft at 100 %.
+- Windows: the red-curtained bedroom window is close to blown (patio cover barely visible) – an exception; the teal room's slider behind security bars shows the patio with detail.
+- Exteriors: sky L 62, b −37; back lawn L 45, b +25.5. Drone top-down with dark tree shadows (12 % deep shadow).
+
+## 12708 Darla Ave (Gianna De Fonte) – studied 2027-01-02
+1970s hillside ranch, furnished: textured ceilings, white brick, brick-pattern wallpaper, wood paneling, glossy laminate, pool, cypress hedges. Files 1024×575 (16:9). 5 interiors, 5 exteriors, 2 drone.
+- **CONTRAST:** Moderate: median L 74, spread 47, slope 19, blacks 1.2 %; dark furniture keeps its density.
+- **COLOR:** Whites L 80, a +0.1, b +1.7; wood warm and natural (warm 16 – table, paneling, honey laminate); chandelier bulbs warm.
+- **CLARITY:** Moderate (lc_s10 6.1, fine 2.5); textured ceiling and wallpaper readable, not crunchy.
+- Windows: shutters bright white; bedroom and den windows show green yard and trees.
+- Exteriors: sky L 68, b −31; lawns muted (b +21.5); cypress dark green, shade under hedges deep. Drone: mountains hazy blue, top-down pool cyan.
+
+## 52 Lilac Way (Jennifer Chebi) – studied 2027-01-02
+Manufactured home in a mobile-home park, staged: white walls, pale oak LVP, white kitchen, black bedding, faux plants; park sign, pool, picnic area. 1024 px. 7 interiors, 5 exteriors.
+- **CONTRAST:** Very soft and airy: median L 72, spread 39, slope 13.5, blacks 1.1 % (black bedding and dresser only).
+- **COLOR:** Whites L 77, a +0.2, b +1.8; chroma 4.8; pale floor neutral beige; plants natural green.
+- **CLARITY:** Smooth (lc_s10 5.2, fine 2.2); rug texture clean.
+- Windows: big living-room windows show trees and blue sky in colour; sunroom windows show neighbour siding with detail, bright but not blown.
+- Exteriors: sky L 66.5, b −37; cacti and palms natural green; pool blue.
+
+## 10000 Melvin Ave (Dan Goshin) – studied 2027-01-02
+New modern build: white walls, white oak floors and cabinets, beige stone bath, pale green wall, blue metal roof, desert landscaping. 1024 px. 6 interiors, 5 exteriors, 1 drone.
+- **CONTRAST:** Very soft: median L 72, spread 39, slope 13, almost no blacks (0.1 %).
+- **COLOR:** Whites L 79, a −0.1, b +3.3 (slightly warm from the beige stone); white oak rich golden tan (warm 18); pale green wall kept green.
+- **CLARITY:** Smooth (lc_s10 4.9, fine 1.9); oak grain crisp, stone walls smooth.
+- Windows: bath and closet windows show trees and clear blue sky (L ~71, b −27) with detail, about room brightness.
+- Exteriors: sky L 67, b −37; gravel and DG neutral; blue roof saturated; pergola shadows kept. Drone: school field green, mountains hazy.
+
+### Noted tonight (2027-01-02)
+- Skipped: 183 La reina (outside the HsH Team Folder), Mariel Sabado VS and Menchie Harand VIRTUAL STAGE (virtual-staging versions), 764 E Los Angeles Ave APP TEST (already studied). Next in line: 10929 Remmet Ave.
+- Laramie and Vanport interiors are 6000 px and look upscaled/soft at 100 %; their clarity numbers are after downscaling to 1200 px.
+
 ---
 
 ## Patterns so far
-(updated 2027-01-01; 34 properties, of which 30 measured with the full contrast/colour/clarity set: 189 interior, 123 exterior, 48 drone photos. Numbers = mean [typical p10–p90] across photos.)
+(updated 2027-01-02; 44 properties, of which 40 measured with the full contrast/colour/clarity set: 251 interior, 163 exterior, 66 drone photos. Numbers = mean [typical p10–p90] across photos.)
 
 **CONTRAST**
-- Interiors are bright and moderately soft, not punchy: L 95–5 spread 53 [31–73], midtone slope 21 [9.5–37]. Median L* ~71.5, L95 ~85, L99 ~91. The softest sets (Prairie, Adele, Canwood St, Hamlin, Gault, Sancola) have slope 11–16; lived-in or dark-floored houses (Birchwood, Valerio, Oakdale, Eddleston) go to spread ~65–70, slope 23–30; commercial spaces (Hollywood restaurant) are the punchiest: spread 75, slope 38, median L 47.
-- He does NOT force a black point: deep blacks (L<15) only where something is truly black – 3 % of pixels [0–7], often ~0 in all-white rooms. Dark floors stay dark brown/grey with texture, not crushed. Real black objects (frames, TVs, black doors, appliances, black-painted ceilings) stay dense – he never lifts them to grey.
-- Highlights almost never clip: L>95 under 1 % on interiors (0.7 % mean); what clips is skylights and the brightest window glass. In all-white rooms he keeps walls at L ~76–80 so they still show shading (Gault: L95 only 81).
-- Exteriors are clearly punchier (spread 67.5 [57–78], slope 31.5 [19–45], 6 % deep shadows); drone the most (spread 74 [64–86], slope 36 [26–49], 12 % deep shadows). Tree shade on lawns, slopes and straight-down canopy shots goes very dark.
+- Interiors are bright and moderately soft, not punchy: L 95–5 spread 51 [30–72], midtone slope 20 [9–34]. Median L* ~71.5, L95 ~85, L99 ~91. Tonight's 10 houses averaged spread 44, slope 18 – on the soft side. The softest sets (Lorne, Lilac, Melvin, Laramie, Zelzah, Prairie, Adele, Sancola) have slope 13–16; dark-floored or lived-in houses (Chantilly, Mission Tierra, Birchwood, Valerio, Oakdale, Eddleston) go to spread ~50–70, slope 25–30; commercial spaces (Hollywood restaurant) are the punchiest: spread 75, slope 38, median L 47.
+- He does NOT force a black point: deep blacks (L<15) only where something is truly black – 2.5 % of pixels [0–6], often ~0 in all-white rooms (Melvin 0.1 %). Dark floors stay dark with texture, not crushed. Real black objects (frames, TVs, fireplace openings, black appliances and fixtures) stay dense – he never lifts them to grey.
+- Highlights rarely clip: L>95 under 1 % on interiors (0.7 % mean); what clips is skylights, the brightest window glass and, in very bright condos (Zelzah, 2.4 %), ceilings next to windows. In all-white rooms he keeps walls at L ~76–80 so they still show shading.
+- Exteriors are clearly punchier (spread 67 [56–78], slope 30 [18–42], 5.6 % deep shadows); drone the most (spread 74 [64–84], slope 35.5 [26–48], 12 % deep shadows). Tree shade on lawns, slopes and straight-down canopy shots goes very dark. Extreme case: 917 E Cypress (ground spread 86, 3 % clipped stucco).
 
 **COLOR**
-- Whites are neutral and clean: white surfaces L 79 inside [75.5–83], a* ~+0.2 [−0.3 to +0.8], b* ~+1.5 [−0.2 to +4.2]. Higher b* only when the paint really is cream/warm white. Highlights nearly colourless (chroma ~2.9 above L 80; 0.5–1.3 in the cleanest sets: Gault, Canwood St, Alonzo).
-- Coloured walls are left their colour (yellow at Quincy, blush at Del Rayo, blue and pink at Canwood St, Birchwood) and do not tint white ceilings or trim.
-- Interior colour is restrained: mean chroma ~6.3, p90 ~15. True colour of floors and cabinets kept (grey stays grey, honey/oak stays honey, espresso stays espresso) – no global warming. Warm wood chroma ~14 [8.5–22]; up to ~19–22 with oak/cherry cabinets.
+- Whites are neutral and clean: white surfaces L 79 inside [75.5–83], a* ~+0.2 [−0.3 to +0.8], b* ~+1.6 [−0.2 to +4.2]. Higher b* only when the paint or stone really is cream/greige (Laramie, Zelzah, Melvin b ~+3). Highlights nearly colourless (chroma ~3 above L 80).
+- Coloured walls are left their colour (teal at Vanport, yellow at Quincy, blush at Del Rayo, blue and pink at Canwood St, pale green at Melvin) and do not tint white ceilings or trim.
+- Interior colour is restrained: mean chroma ~6.5, p90 ~15. True colour of floors and cabinets kept (grey stays grey, honey oak stays honey, white oak golden tan) – no global warming. Warm wood chroma ~14 [8.5–22]; up to ~16–22 with honey oak, white oak or cherry.
 - Fluorescent and mixed light is corrected to neutral (offices, restaurant kitchen: stainless stays grey, no green cast).
-- Exteriors are where he pushes colour: chroma mean ~18 [11–25], p90 ~38. Sky deep blue: L ~67, a ~−4.4, b ~−32 [−41 to −23.5]. Lawns: L ~44, a ~−13, b ~+26 [20–32]. Greens chroma ~24. Dry grass and dry hills are not greened up. "-Sky" files = replaced sky: clean blue with soft cumulus. Golden-hour shoots keep the warm light (Bianca).
-- Blue sky seen through interior windows is lighter and less saturated (L ~66, b ~−19) – natural window, not a pasted sky.
+- Exteriors are where he pushes colour: chroma mean ~18.5 [11.5–25], p90 ~39. Sky deep blue: L ~67, a ~−4.5, b ~−33 [−41.5 to −24]; tonight even deeper (mean b −36, Cypress −47, Mission Tierra −42). Lawns: L ~44, a ~−13, b ~+26 [20–32]. Greens chroma ~24. Dry/brown lawns and dry hills are not greened up (Chantilly back yard). "-sky" files = replaced sky: clean blue with big soft cumulus (Lorne). Untouched skies keep their natural cirrus (Laramie). Golden-hour shoots keep the warm light (Bianca).
+- Blue sky seen through interior windows is lighter and less saturated (L ~68, b ~−20) – natural window, not a pasted sky.
 
 **CLARITY**
-- Interiors moderate and smooth: lc_s4 ~4.8, lc_s10 ~6.8 [4.0–9.8], lc_s25 ~9.2, fine (sigma 1.5) ~2.7 [1.5–4.05], Sobel ~12. Walls stay smooth, textures (floor grain, tile, stone, brick) crisp but not crunchy. No halos at window frames or ceiling lines in any set. Crispest interiors: Hollywood restaurant (lc_s10 10.5), Bianca (9.7), Eddleston (7.9).
-- Exteriors crisper: lc_s10 ~10.6 [8.6–13.1], fine ~5.2, Sobel ~30; drone lc_s10 ~12.6 [9.9–15.1], fine ~6.1, Sobel ~38. Foliage and palms can look slightly crunchy/over-sharpened at 100 % (Darro drone, Bianca, Del Rayo community drone), but no halos at roof/tree/horizon edges.
-- Caution: clarity values depend on file size (most are 1024 px; Woodman, Bellingham, Spanish Oak, Canwood (30501), Birchwood, 764 E Los Angeles, Quincy and the Canwood St pool shots were 2000–6200 px).
-- Method (fixed 2026-12-31): always resize with INTER_AREA to 1200 px; hue-family chroma = mean chroma of pixels with chroma > 6 in that hue range. Checked again 2027-01-01: recomputing totals from the stored photos reproduces the stored totals exactly.
+- Interiors moderate and smooth: lc_s4 ~4.6, lc_s10 ~6.5 [3.9–9.5], lc_s25 ~9, fine (sigma 1.5) ~2.6 [1.5–4.0], Sobel ~11.4. Tonight a bit softer (lc_s10 5.6, fine 2.4). Walls stay smooth, textures (floor grain, tile, stone, marble veining) crisp but not crunchy. No halos at window frames or ceiling lines in any set. Crispest interiors: Hollywood restaurant (lc_s10 10.5), Bianca (9.7), Eddleston (7.9); softest: Zelzah (4.7), Melvin (4.9).
+- Exteriors crisper: lc_s10 ~10.4 [8.2–13.1], fine ~5.2, Sobel ~29; drone lc_s10 ~12.8 [10–15.4], fine ~6.4, Sobel ~40. Foliage and palms can look crunchy/over-sharpened at 100 % (917 E Cypress – crispest set so far, Darro drone, Bianca, Del Rayo community drone), but no halos at roof/tree/horizon edges.
+- Caution: clarity values depend on file size (most are 1024 px; Woodman, Bellingham, Spanish Oak, Canwood (30501), Birchwood, 764 E Los Angeles, Quincy, Lorne (2500), Laramie and Vanport (6000) were larger). The 6000 px deliveries look soft/upscaled at 100 %.
+- Method (fixed 2026-12-31): always resize with INTER_AREA to 1200 px; hue-family chroma = mean chroma of pixels with chroma > 6 in that hue range. Checked again 2027-01-02: recomputing totals from the stored photos reproduces the stored totals (±0.01 rounding). Strong teal/aqua walls can fall into the "sky" mask (Vanport).
 
-**Windows and views** – almost always pulled: the view outside is visible with colour and detail, usually a bit brighter than the room, sometimes darker ("looking out" look: Hamlin, Bullock, Gault, Del Rayo), rarely blown (big arched windows at Eddleston left near-white). Shutters, roller shades, bamboo shades and sheer curtains stay bright white/cream; he doesn't force detail through slats or sheers. Tinted commercial glass kept tinted.
+**Windows and views** – almost always pulled: the view outside is visible with colour and detail, usually about as bright as the room or a bit brighter, sometimes darker ("looking out" look: Mission Tierra, Hamlin, Bullock, Gault, Del Rayo), rarely blown (big arched windows at Eddleston, red-curtained bedroom at Vanport). Shutters, roller shades, blinds and sheer curtains stay bright white/cream; he doesn't force detail through slats or sheers. Tinted commercial glass kept tinted.
 
-**Room brightness** – high and even (interior median L ~71.5; ~67–70 when walls are beige/yellow or the home is lived-in), sun patches and blind streaks on floors and walls kept.
+**Room brightness** – high and even (interior median L ~71.5; ~65–70 when walls are beige/yellow, floors dark or the home is lived-in; up to 76 in bright condos), sun patches and blind streaks on floors and walls kept.
 
 **Verticals** – straight on every interior and ground exterior checked.
 
-**Lamps and lights** – recessed lights small and neutral; pendants, table lamps and fireplaces keep a warm orange glow. Fires are sometimes added to empty fireplaces (files "_fire"). Dusk exteriors with warm window light appear occasionally (Eddleston).
+**Lamps and lights** – recessed lights small and neutral; pendants, chandeliers, table lamps, garage bulbs and fireplaces keep a warm orange glow. Fires are sometimes added to empty fireplaces (files "_fire"). Dusk exteriors with warm window light appear occasionally (Eddleston).
 
-**Drone** – contrasty, saturated greens/blues, deep tree shadows, distant hills left hazy blue-grey or natural khaki. Sky in drone frames a little less deep (b ~−25) than on ground exteriors.
+**Drone** – contrasty, saturated greens/blues, deep tree shadows, distant hills and mountains left hazy blue-grey or natural khaki. Sky in drone frames a little less deep (b ~−26) than on ground exteriors. Drone files are not always named "drone"/"DJI" (917 E Cypress, Darla, Vanport) – check by eye.
 
-**Not cleaned up** – clutter, junk in yards, Christmas decorations (wreaths, reindeer, trees) are left as shot (no object removal seen).
+**Not cleaned up** – clutter, junk in yards, damaged roofs and tarps, Christmas decorations are left as shot (no object removal seen).
